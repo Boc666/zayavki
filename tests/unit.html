@@ -170,6 +170,12 @@ function run(){
   T("един номер не може да е и на заявка, и на разписка",()=>eq(E(`(()=>{const R=[{id:"r1",number:"3",inv:{number:"0000000005"}}],S=[{id:"s1",number:"7",inv:{number:"0000000006"}}];
       return [invNoUsed("0000000005",R,S,"s1"),invNoUsed("0000000006",R,S,"r1"),invNoUsed("0000000006",R,S,"s1"),invNoUsed("0000000007",R,S,"s1")]})()`),["заявка № 3","стокова разписка № 7",null,null]));
 
+  G("Собствен адрес на агенция");
+  T("поддомейн дава кода на агенцията",()=>eq(E(`[siteCode("milenium.memoriox.eu",""),siteCode("MILENIUM.memoriox.eu","")]`),["milenium","milenium"]));
+  T("app, www и основният домейн не са агенция",()=>eq(E(`[siteCode("app.memoriox.eu",""),siteCode("www.memoriox.eu",""),siteCode("memoriox.eu",""),siteCode("milenium.memoriox.eu.evil.com","")]`),["","","",""]));
+  T("на localhost кодът идва от ?site=",()=>eq(E(`[siteCode("localhost","?site=Milenium"),siteCode("localhost",""),siteCode("localhost","?site=a b")]`),["milenium","",""]));
+  T("на чужд адрес ?site= не важи",()=>eq(E(`siteCode("example.com","?site=milenium")`),""));
+
   G("Помощ: ръководство");
   T("всяка тема има заглавие и поне един въпрос с отговор",()=>eq(E(`HELP.filter(t=>!t.t||!t.q.length||t.q.some(x=>!x[0]||!x[1])).map(t=>t.id)`),[]));
   T("темите сочат към истински раздели от менюто",()=>eq(E(`HELP.filter(t=>t.tab&&!document.querySelector('nav.tabs button[data-tab="'+t.tab+'"]')).map(t=>t.id)`),[]));

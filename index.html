@@ -2047,6 +2047,12 @@ const docPath=k=>AG.id+"/"+enc_(k); // Word файловете — в папка
 const AG_KEY="zayavki-agency",lastAgency=()=>{try{return localStorage.getItem(AG_KEY)||""}catch(e){return ""}};
 // линк от вида …/zayavki/?a=tangra попълва и запомня кода на агенцията
 try{const a=new URLSearchParams(location.search).get("a");if(a&&/^[a-z0-9-]{2,30}$/i.test(a))localStorage.setItem(AG_KEY,a.toLowerCase())}catch(e){}
+// собствен адрес на агенция: milenium.memoriox.eu → кодът е milenium (на localhost за проба: ?site=код)
+const SITE=siteCode(location.hostname,location.search);
+function siteCode(host,search){try{const h=String(host||"").toLowerCase(),m=/^([a-z0-9][a-z0-9-]{1,29})\.memoriox\.eu$/.exec(h);
+  if(m)return ["app","www"].includes(m[1])?"":m[1];
+  if(/^(localhost|127\.0\.0\.1)$/.test(h)){const x=new URLSearchParams(search||"").get("site");if(x&&/^[a-z0-9][a-z0-9-]{1,29}$/i.test(x))return x.toLowerCase()}}catch(e){}return ""}
+if(SITE)try{localStorage.setItem(AG_KEY,SITE)}catch(e){}
 const netErr=()=>{srvDown();const e=new Error("Няма интернет връзка. Промяната НЕ е записана.");e.net=true;return e};
 async function sbAuth(grant,body){
   let r;try{r=await fetch(SB.url+"/auth/v1/token?grant_type="+grant,{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json"},body:JSON.stringify(body)})}catch(e){throw netErr()}
@@ -2175,7 +2181,7 @@ async function cloudStart(){
         else startMsg=(cr&&cr.msg)||"Линкът е невалиден."}catch(e){if(e.net)throw e;startMsg=e.message}}
     if(SBS){try{await sbToken();
       // линк за друга агенция (…?a=код) — не отваряме запомнения вход, а показваме празен вход
-      const urlAg=(new URLSearchParams(location.search).get("a")||"").toLowerCase();
+      const urlAg=SITE||(new URLSearchParams(location.search).get("a")||"").toLowerCase();
       if(urlAg){const c=await rpc("my_context");if(!c||c.kind!=="agency"||c.code!==urlAg){sbSave(null);DB.db=null;authShow("login");return}}
       const u=await cloudContext();
       if(u.platform){platformShow(u);return}
@@ -6196,7 +6202,7 @@ function authShow(mode,opt={}){
       catch(x){er.textContent=x.message}};
   }
   else if(mode==="login"){
-    const lockedAg=opt.locked&&AG?AG.code:null; // при заключване — същата агенция
+    const lockedAg=opt.locked&&AG?AG.code:(SITE||null); // собствен адрес → кодът е заключен // при заключване — същата агенция
     const adm=CLOUD&&!!opt.admin&&!lockedAg;   // вход за администратор на платформата — без код на агенция
     $("#authSub").textContent=opt.locked?"Заключено поради бездействие":adm?"Вход за администратор на платформата":"Вход в програмата";
     if(CLOUD&&!opt.locked)$("#authTitle").textContent=adm?"Платформа „Memoriox“":"Memoriox";
@@ -6245,7 +6251,7 @@ function authShow(mode,opt={}){
       <div class="auth-err"></div><button class="btn primary" type="submit">Създай, 14 дни безплатно</button>
       <button type="button" class="auth-link" id="trBack">← Вече имам агенция? Вход</button></form>`;
     $("#trBack").onclick=()=>authShow("login");
-    const trAuto={v:true};
+    const trAuto={v:!SITE};if(SITE){$("#trC").value=SITE;$("#trC").readOnly=true}
     $("#trN").oninput=()=>{if(trAuto.v)$("#trC").value=translitCode($("#trN").value)};
     $("#trC").oninput=()=>{trAuto.v=false};
     setTimeout(()=>$("#trN").focus(),50);
@@ -6639,7 +6645,7 @@ function platformShow(P){
 }
 /* ---------- версия: показва се долу в менюто и при вход; ако сайтът е обновен, излиза лента ---------- */
 const APP_VERSION="1.0",APP_DATE="19.11.2026";
-const APP_BUILD="27"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
+const APP_BUILD="28"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
 /* „Какво ново“ — най-новата версия най-отгоре. При всяко публикуване: нов ред тук + APP_VERSION/APP_DATE.
    Пише се на езика на служителите (какво виждат/правят), не технически. */
 const CHANGELOG=[
