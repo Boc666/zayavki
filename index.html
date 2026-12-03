@@ -2053,6 +2053,9 @@ function siteCode(host,search){try{const h=String(host||"").toLowerCase(),m=/^([
   if(m)return ["app","www"].includes(m[1])?"":m[1];
   if(/^(localhost|127\.0\.0\.1)$/.test(h)){const x=new URLSearchParams(search||"").get("site");if(x&&/^[a-z0-9][a-z0-9-]{1,29}$/i.test(x))return x.toLowerCase()}}catch(e){}return ""}
 if(SITE)try{localStorage.setItem(AG_KEY,SITE)}catch(e){}
+// агенции със собствен адрес: след потвърждение на имейла или смяна на паролата (линковете водят към app.memoriox.eu) се връщат на своя адрес
+const OWN_SITES=["milenium"];
+const ownSiteUrl=code=>OWN_SITES.includes(code)&&SITE!==code&&/\.memoriox\.eu$/.test(location.hostname)?"https://"+code+".memoriox.eu/":"";
 const netErr=()=>{srvDown();const e=new Error("Няма интернет връзка. Промяната НЕ е записана.");e.net=true;return e};
 async function sbAuth(grant,body){
   let r;try{r=await fetch(SB.url+"/auth/v1/token?grant_type="+grant,{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json"},body:JSON.stringify(body)})}catch(e){throw netErr()}
@@ -2177,8 +2180,9 @@ async function cloudStart(){
     if(ctok||rtok){history.replaceState(null,"",location.pathname);
       if(rtok){authShow("reset",{token:rtok});return}
       try{const cr=await rpc("email_confirm",{p_token:ctok});
-        if(cr&&cr.ok){try{localStorage.setItem(AG_KEY,cr.code)}catch(_){}startNote="Имейлът е потвърден ✓"+(SBS?"":" Влезте с вашето потребителско име и парола.")}
+        if(cr&&cr.ok){try{localStorage.setItem(AG_KEY,cr.code)}catch(_){}const own=ownSiteUrl(cr.code);if(own){location.replace(own+"?confirmed=1");return}startNote="Имейлът е потвърден ✓"+(SBS?"":" Влезте с вашето потребителско име и парола.")}
         else startMsg=(cr&&cr.msg)||"Линкът е невалиден."}catch(e){if(e.net)throw e;startMsg=e.message}}
+    if(SITE&&qs0.get("confirmed")==="1"){history.replaceState(null,"",location.pathname);startNote="Имейлът е потвърден ✓ Влезте с потребителско име и парола."}
     if(SBS){try{await sbToken();
       // линк за друга агенция (…?a=код) — не отваряме запомнения вход, а показваме празен вход
       const urlAg=SITE||(new URLSearchParams(location.search).get("a")||"").toLowerCase();
@@ -2188,7 +2192,9 @@ async function cloudStart(){
       ME=u;await loadShared();lastAct=Date.now();applyUser();showTab(startTab());agencyBars();if(startNote)setTimeout(()=>toast(startNote),600);return}catch(e){if(e.net)throw e;
         if(e.confirm){authShow("confirm",{email:e.email,msg:startMsg});return}startMsg=e.message}
       sbSave(null);DB.db=null}
-    authShow(new URLSearchParams(location.search).has("trial")?"trial":((await rpc("needs_setup"))?"setup":"login"),{msg:startMsg,note:startNote,admin:new URLSearchParams(location.search).has("admin")});
+    // собствен адрес: докато агенцията не е регистрирана, отваряме направо регистрацията
+    let siteNew=false;if(SITE&&!startNote){try{siteNew=(await rpc("agency_registered",{p_code:SITE}))===false}catch(e){if(e.net)throw e}}
+    authShow(siteNew||new URLSearchParams(location.search).has("trial")?"trial":((await rpc("needs_setup"))?"setup":"login"),{msg:startMsg,note:startNote,admin:new URLSearchParams(location.search).has("admin")});
   }catch(e){authShow("offline")}
 }
 
@@ -6207,13 +6213,13 @@ function authShow(mode,opt={}){
     $("#authSub").textContent=opt.locked?"Заключено поради бездействие":adm?"Вход за администратор на платформата":"Вход в програмата";
     if(CLOUD&&!opt.locked)$("#authTitle").textContent=adm?"Платформа „Memoriox“":"Memoriox";
     B.innerHTML=`<form class="auth-form" id="fLogin">
-      ${CLOUD&&!adm?`<label class="f">Код на агенцията<input class="ui-in" id="liA" autocomplete="organization" autocapitalize="none" spellcheck="false" placeholder="напр. tangra" value="${esc(lockedAg??lastAgency())}" ${lockedAg?"readonly":""}></label>`:""}
+      ${CLOUD&&!adm&&SITE&&!opt.locked?`<input type="hidden" id="liA" value="${esc(SITE)}">`:CLOUD&&!adm?`<label class="f">Код на агенцията<input class="ui-in" id="liA" autocomplete="organization" autocapitalize="none" spellcheck="false" placeholder="напр. tangra" value="${esc(lockedAg??lastAgency())}" ${lockedAg?"readonly":""}></label>`:""}
       <label class="f">Потребителско име<input class="ui-in" id="liU" autocomplete="username" value="${esc(opt.user||"")}"></label>
       <label class="f">Парола<input class="ui-in" type="password" id="liP" autocomplete="current-password"></label>
       <div class="auth-err"></div><button class="btn primary" type="submit">Вход</button>
       ${CLOUD&&!adm?`<p class="auth-legal">С влизането приемате ${legalA("usloviya","Общите условия")} и ${legalA("poveritelnost","Политиката за поверителност")}.</p>`:""}
       <button type="button" class="auth-link" id="liRec">${adm?"Забравена парола":"Забравена парола на администратор"}</button>
-      ${CLOUD&&!opt.locked&&!adm?`<button type="button" class="auth-link" id="liTrial" style="font-weight:700;color:var(--bronze-hi,#d2b07a)">✨ Нова агенция? Пробвайте 14 дни безплатно</button><button type="button" class="auth-link auth-small" id="liSign">или заявете достъп по телефон</button>`:""}
+      ${CLOUD&&!opt.locked&&!adm&&!SITE?`<button type="button" class="auth-link" id="liTrial" style="font-weight:700;color:var(--bronze-hi,#d2b07a)">✨ Нова агенция? Пробвайте 14 дни безплатно</button><button type="button" class="auth-link auth-small" id="liSign">или заявете достъп по телефон</button>`:""}
       ${CLOUD&&!opt.locked?`<button type="button" class="auth-link auth-small" id="liAdm">${adm?"← Вход за агенция":"Вход за администратор"}</button>`:""}</form>`;
     if(opt.msg)$("#fLogin .auth-err").textContent=opt.msg;
     if(opt.note){const nt=document.createElement("p");nt.className="auth-note";nt.style.cssText="color:var(--ok);font-weight:600";nt.textContent=opt.note;$("#fLogin").prepend(nt)}
@@ -6345,6 +6351,7 @@ function authShow(mode,opt={}){
       b.disabled=true;
       try{const r=await rpc("password_reset_confirm",{p_token:opt.token,p_password:p});if(!r||!r.ok)throw new Error((r&&r.msg)||"Линкът е невалиден.");
         try{localStorage.setItem(AG_KEY,r.code)}catch(_){}
+        {const own=ownSiteUrl(r.code);if(own){location.replace(own);return}}
         const a=await cloudLogin(r.code,r.username,p);if(!a){authShow("login",{note:"Паролата е сменена ✓ Влезте с новата парола.",user:r.username});return}
         await loginAs(a,"Вход");audit("Паролата е сменена по линк от имейла",a.name);setTimeout(()=>toast("Паролата е сменена ✓"),500)}
       catch(x){b.disabled=false;if(x.confirm){authShow("confirm",{email:x.email});return}er.textContent=x.message}};
