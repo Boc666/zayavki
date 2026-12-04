@@ -176,6 +176,14 @@ function run(){
       const R=srAgReport(L,"2026-12-01","2026-12-31");return R.map(A=>[A.name,A.docs,A.sum,A.inv,A.items.map(I=>[I.name,I.qty,I.qtyInv,I.sum])])})()`),
       [["Агенция Мир",2,650,450,[["Ковчег",3,2,600],["Обличане",1,1,50]]],["Иван",1,30,0,[["Венец",1,0,30]]]]));
 
+  G("Милениум: Камера / Погребална агенция");
+  T("без модула всички разписки са на една фирма",()=>eq(E(`[curFirm(),srFirmOf({}),srFirmOf({firm:"b"}),srStockOk()]`),["","","",true]));
+  T("разписките без фирма са на камерата; отделни номера по фирма",()=>eq(E(`(()=>{const om=AGENCY_MODS.__t;AGENCY_MODS[""]=["firm2"];const oS=SR;try{
+      SR={items:{a:{id:"a",number:"5"},b:{id:"b",number:"2",firm:"b"},c:{id:"c",number:"9",firm:""}}};
+      localStorage.removeItem(firmKey());const cam=[curFirm(),srList().map(x=>x.id),srNextNo(),srStockOk()];
+      localStorage.setItem(firmKey(),"a");const ag=[curFirm(),srList().map(x=>x.id),srNextNo(),srStockOk()];
+      return [cam,ag]}finally{localStorage.removeItem(firmKey());delete AGENCY_MODS[""];SR=oS}})()`),[["b",["a","b"],"6",true],["",["c"],"10",false]]));
+
   G("Склад: две продажни цени");
   T("стоковата разписка взима цената за разписки, ако е въведена",()=>eq(E(`[srUnitPrice({salePrice:100,srPrice:80}),srUnitPrice({salePrice:100,srPrice:null}),srUnitPrice({salePrice:null})]`),[80,100,null]));
   T("старите артикули получават празна цена за разписки",()=>eq(E(`migrateInvd({items:[{id:"i1",name:"Ковчег",salePrice:100}],moves:[]}).items[0].srPrice`),null));

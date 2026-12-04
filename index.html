@@ -1204,6 +1204,8 @@ main>section.mx-enter .mxb{transform-box:fill-box;transform-origin:50% 100%;anim
 @media(max-width:700px){.mx-money{grid-template-columns:1fr}}
 /* камбанка, профил на клиента, навигация в настройките */
 .gs-row{display:flex;gap:8px;align-items:stretch}
+.firm-sel{display:block;margin-top:5px;max-width:100%;font:600 12.5px/1.2 var(--ui);padding:5px 8px;border-radius:8px;border:1px solid var(--border-strong);background:var(--field);color:var(--text);cursor:pointer}
+.firm-sel.hidden{display:none}
 .gs-row .gs-btn{flex:1;min-width:0}
 .gs-bell{position:relative;flex:none;width:38px;border:1px solid var(--border-soft);background:var(--panel);border-radius:9px;display:grid;place-items:center;color:var(--text2);cursor:pointer;transition:border-color .15s,transform .15s}
 .gs-bell:hover{border-color:var(--border-strong);color:var(--text)}
@@ -1337,7 +1339,7 @@ main>section.mx-enter .mx-axis .ev{animation:mxGrow .55s cubic-bezier(.2,.8,.2,1
 <aside class="side">
   <div class="brand">
     <div class="plate" id="sideLogo"><img alt=""></div>
-    <div><h1 id="appTitle">Погребална агенция</h1><small>Заявки и ритуали</small></div>
+    <div><h1 id="appTitle">Погребална агенция</h1><small id="appSub">Заявки и ритуали</small><select id="firmSel" class="firm-sel hidden" aria-label="От коя фирма работите" title="От коя фирма работите: камерата води склада; всяка фирма има свои стокови разписки и фактури"></select></div>
     <button class="side-burger" id="sideBurger" type="button" aria-label="Меню" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
   <div class="gs-row"><button class="gs-btn" id="gsBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>Търсене</span><kbd id="gsKbd">Ctrl K</kbd></button><button class="gs-bell" id="bellBtn" type="button" aria-label="Известия" title="Известия"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="bell-n hidden" id="bellN"></span></button></div>
@@ -2371,7 +2373,19 @@ function firmS(f){const S=SETTINGS;if(f!=="b")return S;const F=S.f2||{};
   return Object.assign({},S,{agency:F.name||"",short:"",addr:F.addr||"",gsm:F.gsm||"",city:F.city||S.city||"",logoMode:"none",showLily:false,tagline:"",
     invName:F.name||"",invAddr:F.addr||"",invEik:F.invEik||"",invMol:F.invMol||"",invBank:F.invBank||"",invIban:F.invIban||"",invBic:F.invBic||"",
     invVatOn:!!F.invVatOn,invVatNo:F.invVatNo||"",invVatRate:num(F.invVatRate)??20,invNext:S.f2Next||1})}
-const srFirm=()=>mod("firm2")?"b":"";
+/* режим „Камера“ / „Погребална агенция“ (модул firm2): от коя фирма се работи в момента.
+   Камерата (фирма „b“) води склада и е по подразбиране. Изборът се пази на това устройство. */
+const firmKey=()=>"mx-firm-"+((typeof AG!=="undefined"&&AG&&AG.code)||SITE||"");
+function curFirm(){if(!mod("firm2"))return "";try{return localStorage.getItem(firmKey())==="a"?"":"b"}catch(e){return "b"}}
+const firmName=f=>f==="b"?((SETTINGS.f2&&SETTINGS.f2.name)||"Хладилна камера"):(SETTINGS.short?"Агенция „"+SETTINGS.short+"“":SETTINGS.agency||"Погребална агенция");
+// разписките без отбелязана фирма (отпреди превключвателя) са на камерата
+const srFirmOf=x=>mod("firm2")?(x&&x.firm!=null?x.firm:"b"):"";
+const srMine=x=>srFirmOf(x)===curFirm();
+const srFirm=()=>curFirm();
+function renderFirmSel(){const sel=$("#firmSel");if(!sel)return;const on=mod("firm2");sel.classList.toggle("hidden",!on);$("#appSub").classList.toggle("hidden",on);if(!on)return;
+  const f=curFirm();sel.innerHTML=[["b",firmName("b")],["a",firmName("")]].map(([v,l])=>`<option value="${v}" ${(f==="b")===(v==="b")?"selected":""}>${esc(l)}</option>`).join("")}
+async function setFirm(v){try{await srFlush()}catch(e){}try{localStorage.setItem(firmKey(),v==="b"?"b":"a")}catch(e){}SRID=null;renderFirmSel();
+  const vis=[...document.querySelectorAll("main > section[id^=tab-]:not(.hidden)")].map(x=>x.id.slice(4))[0];if(vis)showTab(vis);toast("Работите като: "+firmName(curFirm()))}
 const NUM_NAME={nextNo:"request",invNext:"invoice",f2Next:"invoice_b"};
 function headHTML(S=SETTINGS){
   const logo=docLogoSrc(S);
@@ -4070,7 +4084,7 @@ const invNextNo=(f="")=>String((f==="b"?SETTINGS.f2Next:SETTINGS.invNext)||1).pa
 /* нова фактура към стокова разписка: перата, количествата и получателят — от разписката; после всичко се променя свободно */
 function srInvFrom(x){const one=l=>{const it=l.item?itemById(l.item):null,q=l.item&&num(l.qty)>0?num(l.qty):1;
     return {name:String(l.name||"").trim(),item:l.item&&fiscOn()?l.item:"",unit:it&&it.unit||"бр.",qty:q,price:num(l.price)!=null?r2(num(l.price)/q):null}};
-  const firm=srFirm(),FS=firmS(firm),ag=x.agId?PARTNERS.find(p=>p.id===x.agId):null;
+  const firm=srFirmOf(x),FS=firmS(firm),ag=x.agId?PARTNERS.find(p=>p.id===x.agId):null;
   const buyer=ag?{buyerType:"company",buyerName:ag.name,buyerAddr:ag.addr||"",buyerId:ag.eik||"",buyerVat:ag.vat||"",buyerMol:ag.mol||""}:{};
   return Object.assign(emptyInv(),{firm,date:todayISO(),taxDate:x.date||todayISO(),place:FS.city||"",buyerType:"person",buyerName:x.buyerName||"",
     vat:!!FS.invVatOn,author:FS.invMol||x.author||"",lines:(x.lines||[]).filter(l=>String(l.name||"").trim()||num(l.price)).map(one)},buyer)}
@@ -4230,9 +4244,11 @@ function buildInvPrint(r){
    се изписват (l.issued = реално изписаното), при промяна/изтриване се връщат.
    ===================================================================== */
 let SR={items:{}},SRID=null,srTimer=null,srPending=false;
+// разписка може да вади от склада само ако складът е достъпен за писане (при две фирми — само камерата)
+const srStockOk=()=>!mod("firm2")||curFirm()==="b";
 const srTotal=x=>r2((x.lines||[]).reduce((a,l)=>a+(num(l.price)||0),0));
-const srList=()=>Object.values(SR.items||{}).sort((a,b)=>(parseInt(b.number,10)||0)-(parseInt(a.number,10)||0)||String(b.created||"").localeCompare(String(a.created||"")));
-const srNextNo=()=>String(Object.values(SR.items||{}).reduce((m,x)=>Math.max(m,parseInt(x.number,10)||0),0)+1);
+const srList=()=>Object.values(SR.items||{}).filter(srMine).sort((a,b)=>(parseInt(b.number,10)||0)-(parseInt(a.number,10)||0)||String(b.created||"").localeCompare(String(a.created||"")));
+const srNextNo=()=>String(Object.values(SR.items||{}).filter(srMine).reduce((m,x)=>Math.max(m,parseInt(x.number,10)||0),0)+1);
 const srNorm=x=>{if(x.brand===undefined)x.brand=true;if(x.stock===undefined)x.stock=false;if(!Array.isArray(x.lines))x.lines=[];if(!Array.isArray(x.orphans))x.orphans=[];return x};
 async function srLoad(){try{const v=await getMeta("receipts",null);SR=Object.assign({items:{}},v||{});if(!SR.items||typeof SR.items!=="object")SR.items={};Object.values(SR.items).forEach(srNorm)}catch(e){toast("Разписките не се заредиха: "+e.message,true)}
   if((SRV||CLOUD)&&!INV_BUSY)try{INVD=migrateInvd(await getMeta("inventory",null))}catch(e){}}
@@ -4312,7 +4328,8 @@ async function renderSr(){await srFlush();await srLoad();
 }
 $("#srNew").onclick=async()=>{if(!needEdit("docs","издаване на стокови разписки"))return;await srLoad();
   const last=srList()[0]; // новата разписка взима настройките на последната
-  const id=uid(),x=srNorm({id,number:srNextNo(),date:todayISO(),buyerName:"",author:ME&&ME.name||"",brand:last?last.brand!==false:true,stock:last?!!last.stock:false,stats:last?!!last.stats:false,lines:[{name:"",price:null,item:"",qty:1}],created:new Date().toISOString()});
+  const id=uid(),x=srNorm({id,number:srNextNo(),date:todayISO(),buyerName:"",author:ME&&ME.name||"",brand:last?last.brand!==false:true,stock:last&&srStockOk()?!!last.stock:false,stats:last?!!last.stats:false,lines:[{name:"",price:null,item:"",qty:1}],created:new Date().toISOString()});
+  if(mod("firm2"))x.firm=curFirm();
   SR.items[id]=x;SRID=id;srPending=true;await srFlush();renderSr();setTimeout(()=>{const i=$('#srBody [data-f="name"]');if(i)i.focus()},50)};
 $("#srBack").onclick=async()=>{await srFlush();SRID=null;renderSr()};
 $("#srBody").addEventListener("click",e=>{const tr=e.target.closest("[data-open]");if(tr){SRID=tr.dataset.open;renderSr();return}
@@ -4333,7 +4350,7 @@ $("#srPrint").onclick=async()=>{if(!SRID||!needEdit("docs","издаване н�
   if(!x.lines.length){toast("Добавете поне едно перо с цена.",true);x.lines=[{name:"",price:null,item:"",qty:1}];srEditor();return}
   if(x.stock){const bad=x.lines.findIndex(l=>l.item&&!(num(l.qty)>0));if(bad>=0){alert("Невалидно количество на ред "+(bad+1)+".");return}}
   x.number=String(x.number||"").trim()||srNextNo();
-  const dup=Object.values(SR.items).find(o=>o.id!==x.id&&String(o.number).trim()===x.number);
+  const dup=Object.values(SR.items).find(o=>o.id!==x.id&&srFirmOf(o)===srFirmOf(x)&&String(o.number).trim()===x.number);
   if(dup&&!confirm(`Вече има стокова разписка № ${x.number}. Да продължа ли?`))return;
   if(!(await srStockSync(x)))return;
   srPending=true;await srFlush();srEditor();
@@ -4350,7 +4367,7 @@ function srEditor(){
   $("#srBody").innerHTML=`<div class="card">
   <div class="row" style="gap:22px;flex-wrap:wrap;margin-bottom:14px">
     <label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" data-t="brand" ${x.brand?"checked":""} ${dis}><span><b>С данните на агенцията</b><br><span class="muted" style="font-size:12px">лого горе и „Доставчик“ на разписката</span></span></label>
-    <label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" data-t="stock" ${x.stock?"checked":""} ${dis}><span><b>Изписва от склада</b><br><span class="muted" style="font-size:12px">стоката се вади от „Инвентар“ при печат</span></span></label>
+    ${srStockOk()?`<label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" data-t="stock" ${x.stock?"checked":""} ${dis}><span><b>Изписва от склада</b><br><span class="muted" style="font-size:12px">стоката се вади от „Инвентар“ при печат</span></span></label>`:""}
     <label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" data-t="stats" ${x.stats?"checked":""} ${dis}><span><b>Влиза в статистиката</b><br><span class="muted" style="font-size:12px">приход и печалба в „Отчети“ и „Статистика“</span></span></label>
   </div>
   <div class="grid">
@@ -4429,7 +4446,7 @@ function srReportModal(){const t=todayISO(),m0=t.slice(0,8)+"01";
   const m=openModal({title:"Отчет по агенции",body:`<div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px">
       <label class="f">От<input class="ui-in" type="date" id="srrF" value="${m0}"></label><label class="f">До<input class="ui-in" type="date" id="srrT" value="${t}"></label>
       <button type="button" class="btn ghost" id="srrCsv">Изтегли за Excel</button></div><div id="srrOut"></div>`,actions:[{label:"Затвори"}]});
-  const data=()=>srAgReport(Object.values(SR.items||{}),m.q("#srrF").value,m.q("#srrT").value);
+  const data=()=>srAgReport(Object.values(SR.items||{}).filter(srMine),m.q("#srrF").value,m.q("#srrT").value);
   const draw=()=>{const R=data();m.q("#srrOut").innerHTML=R.length?R.map(A=>`<details class="card" style="margin:0 0 10px;padding:12px 14px" ${R.length===1?"open":""}>
       <summary style="cursor:pointer;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap"><b>${esc(A.name)}</b><span class="muted">${A.docs} ${A.docs===1?"разписка":"разписки"}</span><span class="spacer"></span><b>${eur(A.sum)}</b><span class="muted">фактурирано ${eur(A.inv)}</span></summary>
       <table class="list" style="margin-top:8px"><thead><tr><th>Артикул</th><th class="money">Бройки</th><th class="money">С фактура</th><th class="money">Без фактура</th><th class="money">Сума</th></tr></thead><tbody>
@@ -4439,13 +4456,14 @@ function srReportModal(){const t=todayISO(),m0=t.slice(0,8)+"01";
   m.q("#srrCsv").onclick=()=>{const rows=[];data().forEach(A=>A.items.forEach(I=>rows.push([A.name,I.name,I.qty,I.qtyInv,qn(I.qty-I.qtyInv),I.sum])));
     downloadCsv(`agencii_${m.q("#srrF").value}_${m.q("#srrT").value}.csv`,["Агенция","Артикул","Бройки","С фактура","Без фактура","Сума"],rows)}}
 $("#srRep").onclick=srReportModal;
+$("#firmSel").onchange=e=>setFirm(e.target.value);
 function srSaveSoon(){srPending=true;const s=$("#srState");s.textContent="Записване…";s.classList.add("dirty");clearTimeout(srTimer);srTimer=setTimeout(srFlush,500)}
 async function srFlush(){clearTimeout(srTimer);if(!srPending)return;srPending=false;
   try{await setMeta("receipts",SR)}catch(e){srPending=true;toast("Разписката НЕ е записана: "+e.message,true);return}
   auditThrottled("sr","Промени в стокови разписки",SRID&&SR.items[SRID]?"№ "+SR.items[SRID].number:"");
   const s=$("#srState");s.textContent="Запазено ✓";s.classList.remove("dirty")}
 function buildSrPrint(x){
-  const A=firmS(srFirm()),L=(x.lines||[]).filter(l=>String(l.name||"").trim()||num(l.price)),tot=srTotal({lines:L}),br=x.brand!==false;
+  const A=firmS(srFirmOf(x)),L=(x.lines||[]).filter(l=>String(l.name||"").trim()||num(l.price)),tot=srTotal({lines:L}),br=x.brand!==false;
   return `<div class="sheet invp">${br?headHTML(A):`<div style="height:10mm"></div>`}
     <div class="inv-title">СТОКОВА РАЗПИСКА</div>
     <div class="inv-sub">№ <b>${esc(x.number||"")}</b> от ${bgDate(x.date)}</div>
@@ -5895,7 +5913,7 @@ $("#retRun").onclick=async()=>{const c=(await retCandidates()).length;if(!c)retu
   const n=await runRetention();toast(`Изтрити данни от ${n} ${n===1?"заявка":"заявки"}`);renderRetention()};
 function migrateSettings(s){const S=Object.assign(defaultSettings(),s||{});if(!s||!s.logoMode)S.logoMode=S.logo?"custom":isMulti()?"none":"default";
   if(!S.sideLogoMode)S.sideLogoMode=docLogoSrc(S)?"doc":"app";return S}
-function applyTitle(){LISTS.staff=SETTINGS.staff||[];
+function applyTitle(){LISTS.staff=SETTINGS.staff||[];renderFirmSel();
   $("#appTitle").textContent=SETTINGS.short?`Агенция „${SETTINGS.short}“`:"Погребална агенция";$("#appTitle").title=$("#appTitle").textContent;
   const sl=sideLogoSrc(SETTINGS),pl=$("#sideLogo"),im=pl.querySelector("img");
   im.src=sl.src;im.classList.toggle("hidden",!sl.src);im.classList.toggle("app-logo",sl.app);pl.classList.toggle("empty",!sl.src);pl.title=sl.src?"":"Логото се избира от Настройки";
@@ -6207,7 +6225,8 @@ const DEFAULT_PERMS={dash:"view",req:"edit",ws:"edit",docs:"edit",clients:"view"
 const TAB_AREA={showcase:"admin",partners:"req",cal:"req",dash:"dash",list:"req",edit:"req",wsl:"ws",ws:"ws",inv:"docs",sr:"docs",clients:"clients",necro:"necro",stock:"stock",files:"files",catalog:"catalog",fin:"fin",stats:"fin",costs:"fin",fridge:"req",settings:"admin",users:"admin"};
 const isAdmin=()=>!!ME&&ME.role==="admin";
 function can(area,lvl="view"){
-  if(!ME)return false;if(ME.role==="admin")return true;
+  if(!ME)return false;if((area==="stock"&&lvl==="edit"||area==="stockadj")&&mod("firm2")&&curFirm()!=="b")return false; // складът е на камерата
+  if(ME.role==="admin")return true;
   const p=ME.perms||{};if(FLAGS.some(f=>f[0]===area))return !!p[area];
   if(area==="admin")return false;const v=p[area]||"none";return lvl==="edit"?v==="edit":v!=="none";
 }
@@ -6772,7 +6791,7 @@ function platformShow(P){
 }
 /* ---------- версия: показва се долу в менюто и при вход; ако сайтът е обновен, излиза лента ---------- */
 const APP_VERSION="1.0",APP_DATE="19.11.2026";
-const APP_BUILD="29"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
+const APP_BUILD="30"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
 /* „Какво ново“ — най-новата версия най-отгоре. При всяко публикуване: нов ред тук + APP_VERSION/APP_DATE.
    Пише се на езика на служителите (какво виждат/правят), не технически. */
 const CHANGELOG=[
