@@ -1877,6 +1877,26 @@ main>section.mx-enter .mx-axis .ev{animation:mxGrow .55s cubic-bezier(.2,.8,.2,1
     </div>
     <div class="row"><span class="spacer"></span><button class="btn primary" id="btnSaveInvSet">Запази настройките</button></div>
   </div>
+  <div class="card hidden" id="f2Card">
+    <h2>Втора фирма</h2>
+    <p class="muted">Фирмата, на която е складът. От нея се издават стоковите разписки и фактурите към тях, със своя поредица номера.</p>
+    <div class="grid">
+      <label class="f full">Наименование на фирмата (както е регистрирана)<input id="f2name" class="ui-in"></label>
+      <label class="f full">Седалище и адрес<input id="f2addr" class="ui-in"></label>
+      <label class="f full">Телефони (за бланката)<input id="f2gsm" class="ui-in"></label>
+      <label class="f">Град (място на издаване)<input id="f2city" class="ui-in"></label>
+      <label class="f">ЕИК<input id="f2invEik" class="ui-in" inputmode="numeric"></label>
+      <label class="f">МОЛ (материално отговорно лице)<input id="f2invMol" class="ui-in"></label>
+      <label class="f">Банка<input id="f2invBank" class="ui-in"></label>
+      <label class="f">IBAN<input id="f2invIban" class="ui-in"></label>
+      <label class="f">BIC<input id="f2invBic" class="ui-in"></label>
+      <label class="f">Следващ номер на фактура<input id="f2Next" class="ui-in" inputmode="numeric"></label>
+      <label class="f full"><span><input type="checkbox" id="f2invVatOn"> Фирмата е регистрирана по ДДС и новите фактури да са <b>с ДДС</b></span></label>
+      <label class="f">ДДС номер<input id="f2invVatNo" class="ui-in" placeholder="BG…"></label>
+      <label class="f">ДДС ставка (%)<input id="f2invVatRate" class="ui-in" inputmode="decimal"></label>
+    </div>
+    <div class="row"><span class="spacer"></span><button class="btn primary" id="btnSaveF2">Запази втората фирма</button></div>
+  </div>
   <div class="card" id="phonesCard">
     <h2>📱 Приложение на телефона</h2>
     <div id="phonesBody"></div>
@@ -2055,6 +2075,9 @@ function siteCode(host,search){try{const h=String(host||"").toLowerCase(),m=/^([
 if(SITE)try{localStorage.setItem(AG_KEY,SITE)}catch(e){}
 // агенции със собствен адрес: след потвърждение на имейла или смяна на паролата (линковете водят към app.memoriox.eu) се връщат на своя адрес
 const OWN_SITES=["milenium"];
+// допълнителни модули по агенция. firm2: втора фирма (склад, стокови разписки и фактури към тях с отделна поредица); b2b: продажби на други агенции
+const AGENCY_MODS={milenium:["firm2","b2b"]};
+const mod=k=>(AGENCY_MODS[(typeof AG!=="undefined"&&AG&&AG.code)||SITE]||[]).includes(k);
 const ownSiteUrl=code=>OWN_SITES.includes(code)&&SITE!==code&&/\.memoriox\.eu$/.test(location.hostname)?"https://"+code+".memoriox.eu/":"";
 const netErr=()=>{srvDown();const e=new Error("Няма интернет връзка. Промяната НЕ е записана.");e.net=true;return e};
 async function sbAuth(grant,body){
@@ -2217,7 +2240,7 @@ async function srvRefresh(force){if(!(SRV||CLOUD)||!DB.db||!ME)return;
     SETTINGS=migrateSettings(await gm("settings"));CATALOG=migrateCatalog(await gm("catalog"));TEMPLATE=migrateTemplate(await gm("template"));applyTemplate();
     NECRO=migrateNecro(await gm("necro"));COSTS=migrateCosts(await gm("costs"));FRIDGE=migrateFridge(await gm("fridge"));SHOWCASE=migrateShowcase(await gm("showcase"));if(!INV_BUSY)INVD=migrateInvd(await gm("inventory"));
     if(us&&us.length){USERS=us;if(ME){const m=us.find(x=>x.id===ME.id);if(m&&m.active)ME=m}}
-    if(nums){HAS_NUMS=true;SETTINGS.nextNo=nums.request;SETTINGS.invNext=nums.invoice}
+    if(nums){HAS_NUMS=true;SETTINGS.nextNo=nums.request;SETTINGS.invNext=nums.invoice;if(nums.invoice_b!=null)SETTINGS.f2Next=nums.invoice_b}
     SRV_LAST=Date.now()}catch(e){}finally{SRV_P=null}})();
   return SRV_P}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){srvRefresh(true);if(DB.memRefresh&&ME)DB.memRefresh()}});
@@ -2340,8 +2363,15 @@ function ck(r,mode,k,label){
     ? `<span class="ck"><span class="box">${r[k]?"✕":""}</span>${label}</span>`
     : `<label class="ck"><input type="checkbox" data-k="${esc(k)}" ${r[k]?"checked":""}>${label}</label>`;
 }
-function headHTML(){
-  const S=SETTINGS;
+/* фирма „b“ = втората фирма; връща настройките, с които се печата нейната бланка и фактура */
+const F2_KEYS=["name","addr","gsm","city","invEik","invMol","invBank","invIban","invBic","invVatNo"];
+function firmS(f){const S=SETTINGS;if(f!=="b")return S;const F=S.f2||{};
+  return Object.assign({},S,{agency:F.name||"",short:"",addr:F.addr||"",gsm:F.gsm||"",city:F.city||S.city||"",logoMode:"none",showLily:false,tagline:"",
+    invName:F.name||"",invAddr:F.addr||"",invEik:F.invEik||"",invMol:F.invMol||"",invBank:F.invBank||"",invIban:F.invIban||"",invBic:F.invBic||"",
+    invVatOn:!!F.invVatOn,invVatNo:F.invVatNo||"",invVatRate:num(F.invVatRate)??20,invNext:S.f2Next||1})}
+const srFirm=()=>mod("firm2")?"b":"";
+const NUM_NAME={nextNo:"request",invNext:"invoice",f2Next:"invoice_b"};
+function headHTML(S=SETTINGS){
   const logo=docLogoSrc(S);
   return `<div class="s-head">
     <div class="s-logo">${logo?`<img src="${esc(logo)}" alt="">`:""}</div>
@@ -2615,6 +2645,7 @@ function stkRefresh(){
   $$("#sheets [data-stk]").forEach(el=>{const i=+el.dataset.stk,l=CURRENT.lines[i],id=l.item||(l.issued&&l.issued.itemId),it=itemById(id);
     const q=$(`#sheets [data-line="${i}"][data-f="qty"]`);
     if(!it){el.textContent="липсващ артикул";el.className="stk bad";return}
+    if(reqNoStock()){el.className="stk";el.textContent="в склада "+numIn(it.stock);el.title="Заявката не изписва от склада. Изписва се само със стокова разписка.";return}
     const issQ=l.issued&&l.issued.itemId===l.item?l.issued.qty:0,want=l.used&&l.item?qtyOf(l):0,avail=qn(it.stock+issQ),pend=plan.some(o=>o.i===i);
     const over=want>avail+1e-9;
     el.className="stk"+(over?" bad":pend?" pend":"");
@@ -3596,7 +3627,7 @@ function memChanged(s){clearTimeout(MEM_T);MEM_T=setTimeout(()=>{if(!ME||$("#mod
   ({list:renderList,cal:renderCal,dash:renderDash,fin:renderFin,wsl:renderWsl,clients:renderClients,days40:renderPomeni,stats:renderStats,partners:renderPartners,files:renderDocs})[vis]?.()},250)}
 // служителите увеличават само номерацията — четем свежите настройки и сменяме само нея
 async function bumpCounter(k,val){
-  if(HAS_NUMS){try{await rpc("bump_number",{p_name:k==="nextNo"?"request":"invoice",p_value:val-1});if((SETTINGS[k]||0)<val)SETTINGS[k]=val}catch(e){console.warn("номерация:",e.message)}return}
+  if(HAS_NUMS){try{await rpc("bump_number",{p_name:NUM_NAME[k],p_value:val-1});if((SETTINGS[k]||0)<val)SETTINGS[k]=val}catch(e){console.warn("номерация:",e.message)}return}
   try{const st=await getMeta("settings",null);if(!st){SETTINGS[k]=val;return}
   if((st[k]||0)>=val){SETTINGS[k]=st[k];return}st[k]=val;await setMeta("settings",st);SETTINGS[k]=val}catch(e){console.warn("номерация:",e.message)}}
 
@@ -3978,7 +4009,7 @@ const INV_PAY=["в брой","по банков път","с карта"];
 /* фактура с пера (към стокова разписка): цените са крайни, с ДДС, ако е с ДДС */
 const invLineSum=l=>r2((num(l.qty)??0)*(num(l.price)??0));
 function invCalc(r){
-  const I=r.inv,rate=num(SETTINGS.invVatRate)??20,total=Array.isArray(I.lines)?r2(I.lines.reduce((a,l)=>a+invLineSum(l),0)):r2(I.amount!=null?I.amount:calc(r).total);
+  const I=r.inv,rate=num(firmS(I.firm).invVatRate)??20,total=Array.isArray(I.lines)?r2(I.lines.reduce((a,l)=>a+invLineSum(l),0)):r2(I.amount!=null?I.amount:calc(r).total);
   const base=I.vat?r2(total/(1+rate/100)):total;
   return{total,base,rate,vat:r2(total-base)};
 }
@@ -4025,47 +4056,50 @@ $("#invBack").onclick=async()=>{if(INV&&INV._sr){await invFlush();SRID=INV.id;sh
 $("#invOpenReq").onclick=async()=>{await invFlush();if(INV&&INV._sr){SRID=INV.id;showTab("sr");return}
   if(DIRTY&&CURRENT&&CURRENT.id!==INV.id&&!confirm("Имате незапазени промени в друга заявка. Да продължа ли БЕЗ запис?"))return;
   openRequest(structuredClone(await DB.get("requests",INV.id)));showTab("edit")};
-const invNextNo=()=>String(SETTINGS.invNext||1).padStart(10,"0");
+const invNextNo=(f="")=>String((f==="b"?SETTINGS.f2Next:SETTINGS.invNext)||1).padStart(10,"0");
 /* нова фактура към стокова разписка: перата, количествата и получателят — от разписката; после всичко се променя свободно */
 function srInvFrom(x){const one=l=>{const it=l.item?itemById(l.item):null,q=l.item&&num(l.qty)>0?num(l.qty):1;
     return {name:String(l.name||"").trim(),unit:it&&it.unit||"бр.",qty:q,price:num(l.price)!=null?r2(num(l.price)/q):null}};
-  return Object.assign(emptyInv(),{date:todayISO(),taxDate:x.date||todayISO(),place:SETTINGS.city||"",buyerType:"person",buyerName:x.buyerName||"",
-    vat:!!SETTINGS.invVatOn,author:SETTINGS.invMol||x.author||"",lines:(x.lines||[]).filter(l=>String(l.name||"").trim()||num(l.price)).map(one)})}
+  const firm=srFirm(),FS=firmS(firm);
+  return Object.assign(emptyInv(),{firm,date:todayISO(),taxDate:x.date||todayISO(),place:FS.city||"",buyerType:"person",buyerName:x.buyerName||"",
+    vat:!!FS.invVatOn,author:FS.invMol||x.author||"",lines:(x.lines||[]).filter(l=>String(l.name||"").trim()||num(l.price)).map(one)})}
 /* един номер на фактура — само веднъж, независимо дали е към заявка или към разписка; връща къде е зает */
-function invNoUsed(no,reqs,receipts,exceptId){no=String(no||"").trim();if(!no)return null;
-  const r=(reqs||[]).find(x=>x.id!==exceptId&&!x.sample&&x.inv&&String(x.inv.number||"").trim()===no);if(r)return "заявка № "+r.number;
-  const x=(receipts||[]).find(x=>x.id!==exceptId&&x.inv&&String(x.inv.number||"").trim()===no);return x?"стокова разписка № "+x.number:null}
-async function invNoUsedNow(no,exceptId){let R=[],S=[];try{R=await DB.all("requests")}catch(e){}
+// всяка фирма има своя поредица: номерът се сравнява само с фактурите на същата фирма
+function invNoUsed(no,reqs,receipts,exceptId,firm=""){no=String(no||"").trim();if(!no)return null;const fm=x=>(x.inv.firm||"")===firm;
+  const r=(reqs||[]).find(x=>x.id!==exceptId&&!x.sample&&x.inv&&fm(x)&&String(x.inv.number||"").trim()===no);if(r)return "заявка № "+r.number;
+  const x=(receipts||[]).find(x=>x.id!==exceptId&&x.inv&&fm(x)&&String(x.inv.number||"").trim()===no);return x?"стокова разписка № "+x.number:null}
+async function invNoUsedNow(no,exceptId,firm=""){let R=[],S=[];try{R=await DB.all("requests")}catch(e){}
   try{const v=await getMeta("receipts",null);S=Object.values((v&&v.items)||{})}catch(e){S=Object.values(SR.items||{})}
-  return invNoUsed(no,R,S,exceptId)}
+  return invNoUsed(no,R,S,exceptId,firm)}
 async function invAssignNo(){
-  const I=INV.inv;I.number=I.number.trim();
+  const I=INV.inv;I.number=I.number.trim();const firm=I.firm||"",K=firm==="b"?"f2Next":"invNext";
   if(HAS_NUMS){if(!I.number){ // сървърът не знае за фактурите към разписки — прескачаме номер, ако е зает там
-      for(let k=0;k<50;k++){I.number=String(await takeNumber("invoice")).padStart(10,"0");if(!(await invNoUsedNow(I.number,INV.id)))break}
-      SETTINGS.invNext=parseInt(I.number,10)+1;return true}}
-  else{if(SRV||CLOUD){const s=await getMeta("settings",null);if(s&&(s.invNext||1)>(SETTINGS.invNext||1))SETTINGS.invNext=s.invNext}
-    if(!I.number){for(let k=0;k<50;k++){I.number=invNextNo();await bumpCounter("invNext",(SETTINGS.invNext||1)+1);if(!(await invNoUsedNow(I.number,INV.id)))break}return true}}
-  const dup=await invNoUsedNow(I.number,INV.id);
+      for(let k=0;k<50;k++){I.number=String(await takeNumber(NUM_NAME[K])).padStart(10,"0");if(!(await invNoUsedNow(I.number,INV.id,firm)))break}
+      SETTINGS[K]=parseInt(I.number,10)+1;return true}}
+  else{if(SRV||CLOUD){const s=await getMeta("settings",null);if(s&&(s[K]||1)>(SETTINGS[K]||1))SETTINGS[K]=s[K]}
+    if(!I.number){for(let k=0;k<50;k++){I.number=invNextNo(firm);await bumpCounter(K,(SETTINGS[K]||1)+1);if(!(await invNoUsedNow(I.number,INV.id,firm)))break}return true}}
+  const dup=await invNoUsedNow(I.number,INV.id,firm);
   if(dup&&!confirm(`Фактура № ${I.number} вече е издадена (${dup}). Да продължа ли?`))return false;
-  const n=parseInt(I.number,10);if(isFinite(n)&&n>=(SETTINGS.invNext||1)){await bumpCounter("invNext",n+1)}
+  const n=parseInt(I.number,10);if(isFinite(n)&&n>=(SETTINGS[K]||1)){await bumpCounter(K,n+1)}
   return true;
 }
 $("#invPrint").onclick=async()=>{if(!needEdit("docs","издаване на фактури"))return;
-  if(!SETTINGS.invEik&&!confirm("В „Настройки“ → „Данни за фактури“ липсва ЕИК на фирмата. Да отпечатам ли все пак?"))return;
+  if(!firmS(INV.inv.firm).invEik&&!confirm(`В „Настройки“ → „${INV.inv.firm==="b"?"Втора фирма":"Данни за фактури"}“ липсва ЕИК на фирмата. Да отпечатам ли все пак?`))return;
   if(!(await invAssignNo()))return;
   invPending=true;await invFlush();renderInv();
   $("#printArea").innerHTML=buildInvPrint(INV);
   audit("Печат на фактура","№ "+INV.inv.number+(INV._sr?" към стокова разписка № ":" към заявка № ")+INV.number+" · "+eur(invCalc(INV).total),INV._sr?undefined:INV.id);const old=document.title;document.title=`Фактура_${INV.inv.number}`;printNow(()=>{document.title=old})};
 
 function renderInv(){
-  const r=INV,I=r.inv,co=I.buyerType==="company",SRI=Array.isArray(I.lines),t=SRI?0:calc(r).total;
+  const r=INV,I=r.inv,FS=firmS(I.firm),co=I.buyerType==="company",SRI=Array.isArray(I.lines),t=SRI?0:calc(r).total;
   const iT=(k,label,ph="",cls="",type="text")=>`<label class="f ${cls}">${label}<input class="ui-in" type="${type}" data-i="${k}" value="${esc(I[k]??"")}" placeholder="${esc(ph)}"></label>`;
   $("#invTitle").textContent=SRI?`Фактура към стокова разписка № ${r.number}`:`Фактура към заявка № ${r.number}`;
   $("#invOpenReq").textContent=r._sr?"Отвори разписката":"Отвори заявката";
   $("#invBody").innerHTML=`
-  ${SETTINGS.invEik?"":`<div class="notice">Данните на фирмата (ЕИК, МОЛ, адрес…) още не са попълнени. Отидете в „Настройки“ → „Данни за фактури“.</div>`}
+  ${FS.invEik?"":`<div class="notice">Данните на фирмата (ЕИК, МОЛ, адрес…) още не са попълнени. Отидете в „Настройки“ → „${I.firm==="b"?"Втора фирма":"Данни за фактури"}“.</div>`}
+  ${I.firm==="b"?`<div class="notice">Издава се от <b>${esc(FS.invName||"втората фирма")}</b>, със своя поредица номера.</div>`:""}
   <div class="card"><div class="grid">
-    ${iT("number","Номер на фактура",I.number?"":"автоматично: "+invNextNo())}
+    ${iT("number","Номер на фактура",I.number?"":"автоматично: "+invNextNo(I.firm||""))}
     ${iT("date","Дата на издаване","","","date")}
     ${iT("taxDate","Дата на данъчното събитие","","","date")}
     ${iT("place","Място на издаване")}
@@ -4093,7 +4127,7 @@ function renderInv(){
     <label class="f">Сума за плащане (€)<input class="ui-in money" data-i="amount" value="${numIn(I.amount)}" placeholder="${numIn(t)} от заявката" inputmode="decimal"></label>`}
     <label class="f">Начин на плащане<select class="ui-in" data-i="payment">${INV_PAY.map(p=>`<option ${I.payment===p?"selected":""}>${p}</option>`).join("")}</select></label>
     ${iT("author","Съставил")}
-    <label class="f"><span><input type="checkbox" data-i="vat" ${I.vat?"checked":""}> С ДДС (${fmt(num(SETTINGS.invVatRate)??20).replace(/,00$/,"")} %)</span>
+    <label class="f"><span><input type="checkbox" data-i="vat" ${I.vat?"checked":""}> С ДДС (${fmt(num(FS.invVatRate)??20).replace(/,00$/,"")} %)</span>
       <span class="muted" style="font-size:11.5px">сумата остава същата и се разделя на основа + ДДС</span></label>
   </div></div>`;
   invPreview();
@@ -4131,10 +4165,10 @@ async function invFlush(){clearTimeout(invTimer);if(!invPending||!INV)return;inv
   const s=$("#invState");s.textContent="Запазено ✓";s.classList.remove("dirty")}
 
 function buildInvPrint(r){
-  const I=r.inv,S=SETTINGS,c=invCalc(r),co=I.buyerType==="company";
+  const I=r.inv,S=firmS(I.firm),c=invCalc(r),co=I.buyerType==="company";
   const row=(k,v)=>v?`<div><span class="k">${k}:</span> ${esc(v)}</div>`:"";
   const rate=fmt(c.rate).replace(/,00$/,"");
-  return `<div class="sheet invp">${headHTML()}
+  return `<div class="sheet invp">${headHTML(S)}
     <div class="inv-title">ФАКТУРА</div>
     <div class="inv-sub">№ <b>${esc(I.number||invNextNo())}</b></div>
     <div class="inv-orig">ОРИГИНАЛ</div>
@@ -4365,8 +4399,8 @@ async function srFlush(){clearTimeout(srTimer);if(!srPending)return;srPending=fa
   auditThrottled("sr","Промени в стокови разписки",SRID&&SR.items[SRID]?"№ "+SR.items[SRID].number:"");
   const s=$("#srState");s.textContent="Запазено ✓";s.classList.remove("dirty")}
 function buildSrPrint(x){
-  const A=SETTINGS,L=(x.lines||[]).filter(l=>String(l.name||"").trim()||num(l.price)),tot=srTotal({lines:L}),br=x.brand!==false;
-  return `<div class="sheet invp">${br?headHTML():`<div style="height:10mm"></div>`}
+  const A=firmS(srFirm()),L=(x.lines||[]).filter(l=>String(l.name||"").trim()||num(l.price)),tot=srTotal({lines:L}),br=x.brand!==false;
+  return `<div class="sheet invp">${br?headHTML(A):`<div style="height:10mm"></div>`}
     <div class="inv-title">СТОКОВА РАЗПИСКА</div>
     <div class="inv-sub">№ <b>${esc(x.number||"")}</b> от ${bgDate(x.date)}</div>
     <div class="inv-parties" style="margin-top:5mm;${br?"":"grid-template-columns:1fr"}">
@@ -4648,8 +4682,10 @@ function doDelivery(d,o){const it=d.items.find(x=>x.id===o.itemId);if(!it)throw 
    l.issued = какво РЕАЛНО е изписано: {itemId,itemName,qty,cost,unitCost,unitPrice,saleTotal,at}
    stockPlan сравнява двете и връща нужните движения. Нищо не се изписва при запис или отваряне. */
 const issuedCost=l=>l&&l.issued?l.issued.cost||0:0;
+// при продажби на други агенции (модул b2b) складът се изписва само със стокова разписка, никога от заявката
+const reqNoStock=()=>mod("b2b");
 function stockPlan(r){
-  const ops=[];
+  const ops=[];if(reqNoStock())return ops;
   r.lines.forEach((l,i)=>{const iss=l.issued&&l.issued.qty>0?l.issued:null,od=l.item&&(itemById(l.item)||{}).onDemand,want=l.used&&l.item&&!od?{itemId:l.item,qty:qtyOf(l)}:null;
     let base=0;
     if(iss&&(!want||want.itemId!==iss.itemId))ops.push({i,itemId:iss.itemId,kind:"return",qty:iss.qty,full:true});
@@ -5541,6 +5577,7 @@ async function renderSettings(){
   $$("input[name=logoMode]").forEach(x=>x.checked=x.value===S.logoMode);
   if(CLOUD)$("input[name=logoMode][value=default]").closest("label").classList.toggle("hidden",S.logoMode!=="default"); // вграденото лого е на Тангра — другите агенции качват свое
   INV_SET.forEach(([id,k])=>$("#"+id).value=S[k]??"");$("#sInvVatOn").checked=!!S.invVatOn;
+  {const F=S.f2||{};$("#f2Card").classList.toggle("hidden",!mod("firm2"));F2_KEYS.forEach(k=>$("#f2"+k).value=F[k]??"");$("#f2invVatOn").checked=!!F.invVatOn;$("#f2invVatRate").value=F.invVatRate??20;$("#f2Next").value=S.f2Next||1}
   const lp=$("#logoPrev");const src=docLogoSrc(S);lp.src=src||"";lp.classList.toggle("hidden",!src);
   $$("input[name=sideLogoMode]").forEach(x=>x.checked=x.value===(S.sideLogoMode||"app"));
   {const sl=sideLogoSrc(S),sp=$("#sideLogoPrev");sp.src=sl.src;sp.classList.toggle("hidden",!sl.src);sp.classList.toggle("app-logo",sl.app)}
@@ -5615,6 +5652,13 @@ $("#btnSaveSet").onclick=$("#btnSaveInvSet").onclick=async()=>{
     catch(e){alert("Номерацията не е сменена: "+e.message);SETTINGS.nextNo=oldNo.nextNo;SETTINGS.invNext=oldNo.invNext}
   try{await setMeta("settings",SETTINGS)}catch(e){alert("Настройките НЕ са запазени: "+e.message);return}
   await loadNums();audit("Запазени настройки");applyTitle();renderSettings();toast("Настройките са запазени ✔")};
+$("#btnSaveF2").onclick=async()=>{if(!isAdmin()){toast("Само администратор може да променя данните на фирмите.",true);return}
+  const F={};F2_KEYS.forEach(k=>F[k]=$("#f2"+k).value.trim());F.invVatOn=$("#f2invVatOn").checked;F.invVatRate=num($("#f2invVatRate").value)??20;
+  const old=SETTINGS.f2Next||1,nx=parseInt($("#f2Next").value,10)||1;
+  if(HAS_NUMS&&nx!==+old)try{await rpc("set_number",{p_name:"invoice_b",p_value:nx})}catch(e){alert("Номерацията не е сменена: "+e.message);return}
+  SETTINGS.f2=F;SETTINGS.f2Next=nx;
+  try{await setMeta("settings",SETTINGS)}catch(e){alert("Данните НЕ са запазени: "+e.message);return}
+  await loadNums();audit("Запазена втора фирма",F.name||"");renderSettings();toast("Втората фирма е запазена ✔")};
 $$("input[name=logoMode]").forEach(x=>x.onchange=async()=>{SETTINGS.logoMode=x.value;if(x.value==="custom"&&!SETTINGS.logo){$("#logoFile").click()}await setMeta("settings",SETTINGS);renderSettings()});
 $$("input[name=sideLogoMode]").forEach(x=>x.onchange=async()=>{SETTINGS.sideLogoMode=x.value;if(x.value==="custom"&&!SETTINGS.sideLogo){$("#sideLogoFile").click()}await setMeta("settings",SETTINGS);applyTitle();renderSettings()});
 $("#sideLogoFile").onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>1e6){alert("Файлът е над 1 MB. Изберете по-малко изображение.");return}
@@ -7114,7 +7158,7 @@ $("#lgUser").onchange=$("#lgFrom").onchange=$("#lgTo").onchange=renderLog;$("#lg
 let SHARED=false;
 // следващите номера от базата (миграция 9); без нея — постарому от настройките
 async function loadNums(){if(!CLOUD||HAS_NUMS===false)return;
-  try{const n=await rpc("peek_numbers");HAS_NUMS=true;SETTINGS.nextNo=n.request;SETTINGS.invNext=n.invoice}
+  try{const n=await rpc("peek_numbers");HAS_NUMS=true;SETTINGS.nextNo=n.request;SETTINGS.invNext=n.invoice;if(n.invoice_b!=null)SETTINGS.f2Next=n.invoice_b}
   catch(e){if(e.net)return;if(/peek_numbers|PGRST202|schema cache/i.test(e.message))HAS_NUMS=false}}
 async function takeNumber(name){const n=await rpc("take_number",{p_name:name});return Number(n)}
 async function loadShared(){ // настройки, каталог, некролози, склад (+ примерни заявки при първо пускане)
