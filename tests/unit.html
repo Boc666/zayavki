@@ -165,6 +165,18 @@ function run(){
   T("доставка без фактура: само физическата, после „Дойде фактурата“",()=>eq(E(`(()=>{const d=migrateInvd({items:[{id:"i1",name:"Ковчег",stock:0}]});
       const m=doDelivery(d,{itemId:"i1",qty:3,price:100,date:"2026-12-01",fiscal:false});const a=[d.items[0].stock,d.items[0].fstock,m.fiscal];
       fiscReceive(d,m.id,"F-1");let twice="";try{fiscReceive(d,m.id,"F-1")}catch(e){twice="грешка"}return a.concat([d.items[0].fstock,m.fiscal,m.fiscalDoc,twice])})()`),[3,0,"pending",3,"yes","F-1","грешка"]));
+  T("доставка: част с фактура, част чака; „Дойде фактурата“ по количество",()=>eq(E(`(()=>{const d=migrateInvd({items:[{id:"i1",name:"Ковчег",stock:0}]});
+      const m=doDelivery(d,{itemId:"i1",qty:10,price:100,date:"2026-12-01",fiscalQty:3});const a=[d.items[0].stock,d.items[0].fstock,m.fiscal,m.pendingQty];
+      fiscReceive(d,m.id,"F-2",4);const b=[d.items[0].fstock,m.fiscal,m.pendingQty];
+      let over="";try{fiscReceive(d,m.id,"F-3",5)}catch(e){over="грешка"}
+      fiscReceive(d,m.id,"F-3");return [a,b,over,d.items[0].fstock,m.fiscal,m.pendingQty]})()`),[[10,3,"partial",7],[7,"partial",3],"грешка",10,"yes",0]));
+  T("стара доставка „чака фактура“ без количество чака цялото",()=>eq(E(`(()=>{const d=migrateInvd({items:[{id:"i1",name:"Ковчег",stock:4}]});
+      d.moves.push({id:"m1",type:"delivery",itemId:"i1",itemName:"Ковчег",qty:4,fiscal:"pending"});fiscReceive(d,"m1","F",1);const m=d.moves[0];return [fiscPending(m),m.fiscal,d.items[0].fstock]})()`),[3,"partial",1]));
+  T("„Фактури за искане“: недостигът по фактура се разпределя по доставчици",()=>eq(E(`(()=>{const d=migrateInvd({items:[{id:"i1",name:"Ковчег",stock:0},{id:"i2",name:"Кръст",stock:0}]});
+      doDelivery(d,{itemId:"i1",qty:2,price:1,date:"2026-11-01",supplier:"Дърво ООД",fiscalQty:0});
+      doDelivery(d,{itemId:"i1",qty:5,price:1,date:"2026-11-20",supplier:"Иглика",fiscalQty:4});
+      d.items[0].fstock=-4;d.items[1].fstock=2;
+      return fiscAsk(d).map(r=>[r.itemName,r.need,r.rows.map(x=>[x.supplier,x.qty])])})()`),[["Ковчег",4,[["Дърво ООД",2],["Иглика",1],["",1]]]]));
   T("без модула доставката не пипа наличността по фактура",()=>eq(E(`(()=>{const d=migrateInvd({items:[{id:"i1",name:"Ковчег",stock:0}]});const m=doDelivery(d,{itemId:"i1",qty:2,price:1,date:"2026-12-01"});return [d.items[0].fstock,m.fiscal===undefined,d.fmoves.length]})()`),[0,true,0]));
   T("фактура към разписка вади само разликата спрямо предишния печат",()=>eq(E(`(()=>{const I={lines:[{item:"i1",qty:2},{item:"i1",qty:1},{item:"",qty:5},{item:"i2",qty:1}]};
       const a=invFiscDiff(I);I.fiscalOut=invFiscNeed(I);I.lines[0].qty=1;I.lines.pop();return [a,invFiscDiff(I)]})()`),[{i1:3,i2:1},{i1:-1,i2:-1}]));

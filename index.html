@@ -1431,6 +1431,7 @@ main>section.mx-enter .mx-axis .ev{animation:mxGrow .55s cubic-bezier(.2,.8,.2,1
   <div class="ph"><div><h2>Инвентар</h2><p>Каталог на артикулите: цена, разход, наличност, снимка и каталог за клиенти на едно място</p></div><span class="spacer"></span>
     <button class="btn" id="stkMovesBtn">Складови движения</button>
     <button class="btn" id="stkAdj">Корекция на наличност</button>
+    <button class="btn hidden" id="stkAsk" title="Артикули, продадени с фактура, за които още нямате фактура от доставчика">Фактури за искане</button>
     <button class="btn dark" id="stkDel">Нова доставка</button>
     <button class="btn primary" id="stkNew"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Нов артикул</button>
   </div>
@@ -1442,7 +1443,7 @@ main>section.mx-enter .mx-axis .ev{animation:mxGrow .55s cubic-bezier(.2,.8,.2,1
       <select id="stkCat" class="ui-in" style="width:auto"></select>
       <select id="stkFilter" class="ui-in" style="width:auto"><option value="all">Всякаква наличност</option><option value="in">В наличност</option><option value="low">Под минимума</option><option value="od">Купуват се при нужда</option><option value="zero">Изчерпани</option></select>
       <select id="stkStatus" class="ui-in" style="width:auto"><option value="active">Активни</option><option value="archived">Архивирани</option><option value="all">Всички</option></select>
-      <span class="spacer"></span><div class="mx-seg" id="stkView" role="group" aria-label="Изглед"><button type="button" data-sv="cards">Карти</button><button type="button" data-sv="table">Таблица</button></div>
+      <span class="spacer"></span><div class="mx-seg hidden" id="stkQv" role="group" aria-label="Наличност"><button type="button" data-qv="all">Обща наличност</button><button type="button" data-qv="fisc">По фактура</button></div><div class="mx-seg" id="stkView" role="group" aria-label="Изглед"><button type="button" data-sv="cards">Карти</button><button type="button" data-sv="table">Таблица</button></div>
     </div>
     <table class="list" id="stkTable"></table>
     <div class="mx-cards hidden" id="stkCards"></div>
@@ -4126,10 +4127,10 @@ $("#invPrint").onclick=async()=>{if(!needEdit("docs","издаване на фа
 async function invFiscApply(){const I=INV.inv;if(!INV._sr||I.firm!=="b"||!fiscOn())return true;
   const diff=invFiscDiff(I),ids=Object.keys(diff);if(!ids.length)return true;
   const short=ids.map(id=>{const it=itemById(id);return it&&diff[id]>0&&diff[id]>(it.fstock||0)+1e-9?`${it.name}: по фактура има ${numIn(it.fstock||0)}, фактурирате ${numIn(diff[id])}`:""}).filter(Boolean);
-  if(short.length&&!confirm("Няма достатъчно наличност по фактура:\n\n"+short.join("\n")+"\n\nДа издам ли фактурата все пак? Наличността по фактура ще стане отрицателна."))return false;
   try{await invCommit(d=>{ids.forEach(id=>{const it=d.items.find(x=>x.id===id);if(it)fiscMove(d,it,-diff[id],"Фактура № "+I.number+" към стокова разписка № "+INV.number,{invNo:I.number,srId:INV.id})})})}
   catch(e){alert("Наличността по фактура НЕ е обновена: "+e.message);return false}
-  I.fiscalOut=invFiscNeed(I);return true}
+  I.fiscalOut=invFiscNeed(I);
+  if(short.length)toast("Няма достатъчно по фактура — "+short.join("; ")+". Разликата влиза във „Фактури за искане“ в Инвентар.");return true}
 function renderInv(){
   const r=INV,I=r.inv,FS=firmS(I.firm),co=I.buyerType==="company",SRI=Array.isArray(I.lines),t=SRI?0:calc(r).total;
   const iT=(k,label,ph="",cls="",type="text")=>`<label class="f ${cls}">${label}<input class="ui-in" type="${type}" data-i="${k}" value="${esc(I[k]??"")}" placeholder="${esc(ph)}"></label>`;
@@ -4323,13 +4324,13 @@ async function renderSr(){await srFlush();await srLoad();
   $("#srBack").classList.toggle("hidden",!one);$("#srState").classList.toggle("hidden",!one);$("#srPrint").classList.toggle("hidden",!one);
   $("#srDel").classList.toggle("hidden",!one||!ed);
   $("#srRep").classList.toggle("hidden",!!one||!mod("b2b"));
-  {const x=one&&SR.items[SRID],b=$("#srInv"),has=!!(x&&x.inv);b.classList.toggle("hidden",!one||(!has&&!ed));b.textContent=has&&x.inv.number?"Фактура № "+x.inv.number:"Фактура"}$("#srNew").classList.toggle("hidden",one||!ed);$("#srPrevCard").classList.toggle("hidden",!one);
+  {const x=one&&SR.items[SRID],b=$("#srInv"),has=!!(x&&x.inv);b.classList.toggle("hidden",!one||(!has&&!ed));b.textContent=has&&x.inv.number?"Фактура № "+x.inv.number:fiscOn()&&srFirm()==="b"?"Фактурирай":"Фактура"}$("#srNew").classList.toggle("hidden",one||!ed);$("#srPrevCard").classList.toggle("hidden",!one);
   if(one){srEditor();return}
   $("#srTitle").textContent="Стокови разписки";
   const L=srList();
   $("#srBody").innerHTML=`<div class="card"><table class="list"><thead><tr><th style="width:70px">№</th><th style="width:110px">Дата</th><th>Получател</th><th>Пера</th><th style="text-align:right;width:120px">Сума</th></tr></thead>
     <tbody>${L.map(x=>`<tr class="click" data-open="${esc(x.id)}" style="cursor:pointer"><td><b>${esc(x.number||"—")}</b></td><td>${bgDate(x.date)}</td><td>${esc(x.buyerName||"")}${x.brand?"":` <span class="tag">без лого</span>`}</td>
-      <td class="muted">${esc((x.lines||[]).map(l=>l.name).filter(Boolean).join(", ").slice(0,80))}${srIssuedAny(x)?` <span class="tag ok">от склада</span>`:""}${x.stats?` <span class="tag">в статистиката</span>`:""}</td><td style="text-align:right"><b>${eur(srTotal(x))}</b></td></tr>`).join("")
+      <td class="muted">${esc((x.lines||[]).map(l=>l.name).filter(Boolean).join(", ").slice(0,80))}${srIssuedAny(x)?` <span class="tag ok">от склада</span>`:""}${x.stats?` <span class="tag">в статистиката</span>`:""}${fiscOn()&&srFirmOf(x)==="b"?x.inv&&x.inv.number?` <span class="tag ok">фактурирана</span>`:` <span class="tag">без фактура</span>`:""}</td><td style="text-align:right"><b>${eur(srTotal(x))}</b></td></tr>`).join("")
       ||`<tr><td colspan="5" class="empty">Още няма стокови разписки.${ed?" Натиснете „+ Нова разписка“.":""}</td></tr>`}</tbody></table></div>`;
 }
 $("#srNew").onclick=async()=>{if(!needEdit("docs","издаване на стокови разписки"))return;await srLoad();
@@ -4462,6 +4463,24 @@ function srReportModal(){const t=todayISO(),m0=t.slice(0,8)+"01";
   m.q("#srrCsv").onclick=()=>{const rows=[];data().forEach(A=>A.items.forEach(I=>rows.push([A.name,I.name,I.qty,I.qtyInv,qn(I.qty-I.qtyInv),I.sum])));
     downloadCsv(`agencii_${m.q("#srrF").value}_${m.q("#srrT").value}.csv`,["Агенция","Артикул","Бройки","С фактура","Без фактура","Сума"],rows)}}
 $("#srRep").onclick=srReportModal;
+// „Фактури за искане“: по доставчик — кои артикули и колко бройки да поискате с фактура
+function fiscAskGroups(A){const G={};A.forEach(r=>r.rows.forEach(x=>{const k=x.supplier||"";(G[k]=G[k]||{supplier:k,rows:[],qty:0}).rows.push({itemName:r.itemName,unit:r.unit,qty:x.qty,date:x.date,doc:x.doc});G[k].qty=qn(G[k].qty+x.qty)}));
+  return Object.values(G).sort((a,b)=>!a.supplier-!b.supplier||a.supplier.localeCompare(b.supplier,"bg"))}
+function fiscAskPrint(Gs){const t=todayISO(),A=firmS("b");
+  return `<div class="sheet invp"><div style="font-size:11pt;margin-bottom:4mm">${esc(A.invName||A.agency||"")}</div><div class="inv-title">ФАКТУРИ ЗА ИСКАНЕ</div><div class="inv-sub">към ${bgDate(t)}</div>
+    ${Gs.map(g=>`<h3 style="margin:5mm 0 2mm">${esc(g.supplier||"Без посочен доставчик")}</h3><table class="inv-t"><thead><tr><th>Артикул</th><th class="m">Бройки</th><th>Доставка от</th><th>Документ</th></tr></thead><tbody>
+      ${g.rows.map(x=>`<tr><td>${esc(x.itemName)}</td><td class="m">${numIn(x.qty)} ${esc(x.unit)}</td><td>${x.date?bgDate(x.date):"—"}</td><td>${esc(x.doc)||"—"}</td></tr>`).join("")}</tbody></table>`).join("")}</div>`}
+function fiscAskModal(){const A=fiscAsk(INVD),Gs=fiscAskGroups(A);
+  const m=openModal({title:"Фактури за искане",body:A.length?`<p class="muted" style="margin-top:0">Тези бройки са фактурирани към агенции, но още нямате фактура от доставчика за тях. Поискайте фактура за посоченото количество. Когато дойде, натиснете „Дойде фактурата“ в Инвентар.</p>
+      ${Gs.map(g=>`<div class="card" style="margin:0 0 10px;padding:12px 14px"><div style="display:flex;gap:10px;align-items:baseline"><b>${esc(g.supplier||"Без посочен доставчик")}</b><span class="spacer"></span><span class="muted">${numIn(g.qty)} бр. общо</span></div>
+        <table class="list" style="margin-top:8px"><thead><tr><th>Артикул</th><th class="money">Бройки</th><th>Доставка от</th><th>Документ</th></tr></thead><tbody>
+        ${g.rows.map(x=>`<tr><td>${esc(x.itemName)}</td><td class="money">${numIn(x.qty)} <span class="muted">${esc(x.unit)}</span></td><td class="num">${x.date?bgDate(x.date):"—"}</td><td>${esc(x.doc)||"—"}</td></tr>`).join("")}</tbody></table>
+        ${g.supplier?"":`<p class="muted" style="margin:8px 0 0;font-size:12px">Няма записана доставка без фактура за тези бройки — проверете от кой доставчик са.</p>`}</div>`).join("")}`
+      :`<div class="empty">Няма какво да искате: всичко фактурирано е покрито с фактури от доставчици.</div>`,
+    actions:A.length?[{label:"Затвори"},{label:"Изтегли за Excel",act:()=>{const rows=[];Gs.forEach(g=>g.rows.forEach(x=>rows.push([g.supplier||"Без посочен доставчик",x.itemName,x.qty,x.unit,x.date?bgDate(x.date):"",x.doc])));
+        downloadCsv(`faktury_za_iskane_${todayISO()}.csv`,["Доставчик","Артикул","Бройки","Мярка","Доставка от","Документ"],rows);return false}},
+      {label:"Печат",cls:"primary",act:()=>{$("#printArea").innerHTML=fiscAskPrint(Gs);const old=document.title;document.title=`Fakturi_za_iskane_${todayISO()}`;printNow(()=>{document.title=old});return false}}]:[{label:"Затвори"}]});
+  return m}
 $("#firmSeg").onclick=e=>{const b=e.target.closest("[data-firm]");if(b&&!b.classList.contains("on"))setFirm(b.dataset.firm)};
 function srSaveSoon(){srPending=true;const s=$("#srState");s.textContent="Записване…";s.classList.add("dirty");clearTimeout(srTimer);srTimer=setTimeout(srFlush,500)}
 async function srFlush(){clearTimeout(srTimer);if(!srPending)return;srPending=false;
@@ -4751,12 +4770,26 @@ function fiscMove(d,it,q,why,extra){it.fstock=qn((it.fstock||0)+q);d.fmoves.push
 function doDelivery(d,o){const it=d.items.find(x=>x.id===o.itemId);if(!it)throw new Error("Артикулът не е намерен.");
   const b=stkIn(it,o.qty,o.price);if(!it.lastBuy||o.date>=it.lastBuy){it.lastCost=o.price;it.lastBuy=o.date}
   const mv=addMove(d,{type:"delivery",itemId:it.id,itemName:it.name,qty:o.qty,before:b,after:it.stock,unitCost:o.price,total:r2(o.qty*o.price),date:o.date,supplier:o.supplier||"",doc:o.doc||"",note:o.note||""});
-  if(o.fiscal!==undefined){mv.fiscal=o.fiscal?"yes":"pending";if(o.fiscal)fiscMove(d,it,o.qty,"Доставка с фактура"+(o.doc?" № "+o.doc:""),{moveId:mv.id})}
+  // o.fiscalQty = колко от доставеното е с фактура (по-старо: o.fiscal true/false = всичко / нищо)
+  let fq=o.fiscalQty!==undefined?num(o.fiscalQty):o.fiscal===undefined?null:o.fiscal?o.qty:0;
+  if(fq!==null){fq=Math.max(0,Math.min(o.qty,fq));mv.fiscQty=fq;mv.pendingQty=qn(o.qty-fq);mv.fiscal=!mv.pendingQty?"yes":fq?"partial":"pending";
+    if(fq)fiscMove(d,it,fq,"Доставка с фактура"+(o.doc?" № "+o.doc:""),{moveId:mv.id})}
   return mv}
+// колко от доставката още чака фактура (старите записи „pending“ нямат pendingQty → чака цялата)
+const fiscPending=m=>!m||m.type!=="delivery"||!(m.fiscal==="pending"||m.fiscal==="partial")?0:m.pendingQty!=null?m.pendingQty:m.qty;
 // дошла е фактурата за доставка, записана без фактура
-function fiscReceive(d,moveId,doc){const mv=d.moves.find(m=>m.id===moveId);if(!mv||mv.fiscal!=="pending")throw new Error("Доставката вече е с фактура или е изтрита.");
+function fiscReceive(d,moveId,doc,q){const mv=d.moves.find(m=>m.id===moveId),left=fiscPending(mv);if(!left)throw new Error("Доставката вече е с фактура или е изтрита.");
   const it=d.items.find(x=>x.id===mv.itemId);if(!it)throw new Error("Артикулът не е намерен.");
-  mv.fiscal="yes";mv.fiscalDoc=doc||"";mv.fiscalAt=todayISO();fiscMove(d,it,mv.qty,"Дошла фактура"+(doc?" № "+doc:"")+" за доставка от "+bgDate(mv.date),{moveId:mv.id})}
+  q=q==null?left:num(q);if(!(q>0))throw new Error("Въведете количество.");if(q>left+1e-9)throw new Error(`За тази доставка чакат фактура само ${numIn(left)}.`);
+  mv.pendingQty=qn(left-q);mv.fiscal=mv.pendingQty?"partial":"yes";
+  mv.fiscalDocs=(mv.fiscalDocs||[]).concat([{doc:doc||"",qty:q,at:todayISO()}]);mv.fiscalDoc=mv.fiscalDocs.map(x=>x.doc).filter(Boolean).join(", ");mv.fiscalAt=todayISO();
+  fiscMove(d,it,q,"Дошла фактура"+(doc?" № "+doc:"")+" за доставка от "+bgDate(mv.date),{moveId:mv.id})}
+// „Фактури за искане“: артикулите с отрицателна наличност по фактура; недостигът се разпределя по доставките, които чакат фактура (най-старите първо)
+function fiscAsk(d){return d.items.filter(it=>(it.fstock||0)<-1e-9).map(it=>{let need=qn(-it.fstock),left=need;const rows=[];
+  d.moves.filter(m=>m.itemId===it.id&&fiscPending(m)>0).sort((a,b)=>(a.date||"").localeCompare(b.date||"")).forEach(m=>{if(left<=1e-9)return;const q=Math.min(left,fiscPending(m));left=qn(left-q);
+    rows.push({supplier:m.supplier||"",date:m.date||"",doc:m.doc||"",qty:q,moveId:m.id})});
+  if(left>1e-9)rows.push({supplier:"",date:"",doc:"",qty:left,moveId:""});
+  return {itemId:it.id,itemName:it.name,unit:it.unit||"",need,rows}})}
 // фактура към стокова разписка: колко от всеки артикул излиза по фактура (само редовете, свързани със склада)
 function invFiscNeed(I){const need={};(I.lines||[]).forEach(l=>{const q=num(l.qty);if(l.item&&q>0)need[l.item]=qn((need[l.item]||0)+q)});return need}
 function invFiscDiff(I){const need=invFiscNeed(I),done=I.fiscalOut||{},out={};
@@ -4848,17 +4881,26 @@ const isLow=it=>it.status==="active"&&!it.onDemand&&(it.minStock||0)>0&&it.stock
 const itemCost=it=>it.onDemand?(it.lastCost??null):(it.avgCost||it.lastCost||null);
 const lineNames=it=>(it.lines||[]).map(no=>itemOf(no)?itemOf(no).name:"ред "+no);
 async function usedInRequests(id){return(await DB.all("requests")).filter(r=>(r.lines||[]).some(l=>l.item===id||(l.issued&&l.issued.itemId===id)))}
+let STKQ=(()=>{try{return localStorage.getItem("mx-stk-q")||"all"}catch(e){return "all"}})();
+const fiscView=()=>fiscOn()&&STKQ==="fisc";
+// клетка „Наличност“: в изглед „По фактура“ водещо е fstock; отрицателното е „за искане“
+function stkQtyHtml(i){const u=` <span class="muted">${esc(i.unit)}</span>`,f=i.fstock||0;
+  if(fiscView())return f<-1e-9?`<span style="color:var(--err)">${numIn(f)}</span>${u}<div class="muted" style="font-weight:400;color:var(--err)">за искане ${numIn(-f)}</div><div class="muted" style="font-weight:400">общо ${numIn(i.stock)}</div>`
+    :`${numIn(f)}${u}<div class="muted" style="font-weight:400">общо ${numIn(i.stock)}</div>`;
+  return `${numIn(i.stock)}${u}${isLow(i)?'<div class="muted" style="color:var(--caution)">под минимума</div>':""}${fiscOn()?`<div class="muted" style="font-weight:400;${f<-1e-9?"color:var(--err)":""}" title="Наличност по фактура от доставчика">по фактура ${numIn(f)}</div>`:""}`}
 let STKV=(()=>{try{return localStorage.getItem("mx-stk-view")||"cards"}catch(e){return "cards"}})();
-function renderFisc(){const box=$("#stkFisc");if(!box)return;const P=fiscOn()?INVD.moves.filter(m=>m.type==="delivery"&&m.fiscal==="pending"):[];
+function renderFisc(){const box=$("#stkFisc");if(!box)return;const P=fiscOn()?INVD.moves.filter(m=>fiscPending(m)>0):[];
   box.classList.toggle("hidden",!P.length);if(!P.length){box.innerHTML="";return}const ed=can("stock","edit");
   box.innerHTML=`<h2>Чакат фактура от доставчика <span class="muted" style="font-weight:400">${P.length}</span></h2>
     <p class="muted" style="margin-top:-4px">Тези доставки са във физическата наличност, но още не са по фактура.</p>
-    <table class="list"><thead><tr><th>Дата</th><th>Артикул</th><th class="money">К-во</th><th>Доставчик</th><th></th></tr></thead><tbody>
-    ${P.map(m=>`<tr><td class="num">${bgDate(m.date)}</td><td>${esc(m.itemName)}</td><td class="money">${numIn(m.qty)}</td><td>${esc(m.supplier||"—")}</td>
+    <table class="list"><thead><tr><th>Дата</th><th>Артикул</th><th class="money">Чака фактура</th><th>Доставчик</th><th></th></tr></thead><tbody>
+    ${P.map(m=>`<tr><td class="num">${bgDate(m.date)}</td><td>${esc(m.itemName)}</td><td class="money">${numIn(fiscPending(m))}${fiscPending(m)!==m.qty?` <span class="muted">от ${numIn(m.qty)}</span>`:""}</td><td>${esc(m.supplier||"—")}</td>
       <td class="acts">${ed?`<button class="btn small" data-fisc="${esc(m.id)}">Дойде фактурата</button>`:""}</td></tr>`).join("")}</tbody></table>`;
   box.onclick=async e=>{const b=e.target.closest("[data-fisc]");if(!b)return;const mv=INVD.moves.find(m=>m.id===b.dataset.fisc);if(!mv)return;
-    const doc=prompt(`Номер на фактурата от доставчика за ${mv.itemName} (${numIn(mv.qty)}):`,"");if(doc===null)return;
-    try{await invCommit(d=>fiscReceive(d,mv.id,doc.trim()));audit("Дошла фактура за доставка",mv.itemName+" +"+numIn(mv.qty)+(doc.trim()?" · ф-ра "+doc.trim():""));renderStock();toast("Записано: наличността по фактура е увеличена ✔")}
+    const left=fiscPending(mv);let q=left;
+    if(left>1){const a=prompt(`Колко бройки ${mv.itemName} идват по тази фактура? (чакат ${numIn(left)})`,numIn(left));if(a===null)return;q=num(String(a).replace(",","."))}
+    const doc=prompt(`Номер на фактурата от доставчика за ${mv.itemName} (${numIn(q)}):`,"");if(doc===null)return;
+    try{await invCommit(d=>fiscReceive(d,mv.id,doc.trim(),q));audit("Дошла фактура за доставка",mv.itemName+" +"+numIn(q)+(doc.trim()?" · ф-ра "+doc.trim():""));renderStock();toast("Записано: наличността по фактура е увеличена ✔")}
     catch(err){toast(err.message,true)}}}
 function renderStock(){renderFisc();
   const act=INVD.items.filter(i=>i.status==="active"),low=act.filter(isLow),od=act.filter(i=>i.onDemand),stk=act.filter(i=>!i.onDemand);
@@ -4870,14 +4912,14 @@ function renderStock(){renderFisc();
   const q=$("#stkSearch").value.trim().toLowerCase(),fs=$("#stkFilter").value,st=$("#stkStatus").value,cat=cs.value;
   let rows=INVD.items.filter(i=>(st==="all"||i.status===st)&&(!cat||i.cat===cat)&&(!q||[i.name,i.sku].join(" ").toLowerCase().includes(q))
     &&(fs==="all"||(fs==="low"&&isLow(i))||(fs==="zero"&&!i.onDemand&&i.stock<=0)||(fs==="in"&&!i.onDemand&&i.stock>0)||(fs==="od"&&i.onDemand)));
-  const key={name:i=>i.name.toLowerCase(),stock:i=>i.stock,cost:i=>i.lastCost??-1,price:i=>i.salePrice??-1}[STK_SORT.k];
+  const key={name:i=>i.name.toLowerCase(),stock:i=>fiscView()?i.fstock||0:i.stock,cost:i=>i.lastCost??-1,price:i=>i.salePrice??-1}[STK_SORT.k];
   rows.sort((a,b)=>{const x=key(a),y=key(b);return(x<y?-1:x>y?1:0)*STK_SORT.dir});
   const th=(k,l,cls="")=>`<th class="${cls} sortable" data-sort="${k}">${l}${STK_SORT.k===k?(STK_SORT.dir>0?" ↑":" ↓"):""}</th>`;
   $("#stkTable").innerHTML=`<thead><tr><th>Код</th>${th("name","Артикул")}<th>Категория</th>${th("stock","Наличност","money")}<th class="money">Мин.</th>${th("cost","Посл. покупна","money")}${th("price","Продажна","money")}<th>Посл. доставка</th><th></th></tr></thead><tbody>${
     rows.map(i=>`<tr class="${i.status==="archived"?"arch":""}"><td class="num muted">${esc(i.sku)||"—"}</td>
       <td><b>${esc(i.name)}</b>${i.status==="archived"?' <span class="tag">архивиран</span>':""}${i.desc?`<div class="muted">${esc(i.desc)}</div>`:""}<div class="lnk">${lineNames(i).map(n=>`<span>${esc(n)}</span>`).join("")}</div></td>
       <td class="muted">${esc(i.cat)||"—"}</td>
-      <td class="money" style="font-weight:600;${!i.onDemand&&(isLow(i)||i.stock<=0)?"color:var(--caution)":""}">${i.onDemand?'<span class="tag">при нужда</span>':`${numIn(i.stock)} <span class="muted">${esc(i.unit)}</span>${isLow(i)?'<div class="muted" style="color:var(--caution)">под минимума</div>':""}${fiscOn()?`<div class="muted" style="font-weight:400" title="Наличност по фактура от доставчика">по фактура ${numIn(i.fstock||0)}</div>`:""}`}</td>
+      <td class="money" style="font-weight:600;${!i.onDemand&&(isLow(i)||i.stock<=0)?"color:var(--caution)":""}">${i.onDemand?'<span class="tag">при нужда</span>':stkQtyHtml(i)}</td>
       <td class="money muted">${numIn(i.minStock)||"—"}</td><td class="money">${i.lastCost!=null?eur(i.lastCost):"—"}</td><td class="money">${i.salePrice!=null?eur(i.salePrice):"—"}${i.srPrice!=null?`<div class="muted" title="Цена в стоковите разписки">разписка ${eur(i.srPrice)}</div>`:""}</td>
       <td class="num muted">${bgDate(i.lastBuy)||"—"}</td>
       <td class="acts"><button class="btn small" data-sa="del" data-id="${i.id}" ${i.status==="archived"||i.onDemand?"disabled":""}>Доставка</button>
@@ -4887,12 +4929,14 @@ function renderStock(){renderFisc();
   // изглед „Карти“: снимка, цена, разход, марж, наличност или „при нужда“, каталог за клиенти
   const cardsOn=STKV==="cards";$("#stkTable").classList.toggle("hidden",cardsOn);$("#stkCards").classList.toggle("hidden",!cardsOn);
   $$("#stkView [data-sv]").forEach(b=>b.classList.toggle("on",b.dataset.sv===STKV));
+  $("#stkQv").classList.toggle("hidden",!fiscOn());$$("#stkQv [data-qv]").forEach(b=>b.classList.toggle("on",b.dataset.qv===(fiscView()?"fisc":"all")));
+  {const n=fiscOn()?INVD.items.filter(i=>(i.fstock||0)<-1e-9).length:0,b=$("#stkAsk");b.classList.toggle("hidden",!fiscOn());b.textContent="Фактури за искане"+(n?` (${n})`:"")}
   const ed=can("stock","edit"),adm=isAdmin();
   if(cardsOn)$("#stkCards").innerHTML=rows.length?rows.map(i=>{const c=itemCost(i),m=i.salePrice&&c!=null?Math.round((i.salePrice-c)/i.salePrice*100):null;
-    const chip=i.onDemand?'<span class="mx-chip neu">при нужда</span>':i.stock<=0?'<span class="mx-chip bad">изчерпан</span>':isLow(i)?`<span class="mx-chip warn">${numIn(i.stock)} ${esc(i.unit)} · малко</span>`:`<span class="mx-chip ok">${numIn(i.stock)} ${esc(i.unit)}</span>`;
+    const F=i.fstock||0,chip=i.onDemand?'<span class="mx-chip neu">при нужда</span>':fiscView()?(F<-1e-9?`<span class="mx-chip bad">за искане ${numIn(-F)}</span>`:`<span class="mx-chip ${F>0?"ok":"neu"}">по фактура ${numIn(F)} ${esc(i.unit)}</span>`):i.stock<=0?'<span class="mx-chip bad">изчерпан</span>':isLow(i)?`<span class="mx-chip warn">${numIn(i.stock)} ${esc(i.unit)} · малко</span>`:`<span class="mx-chip ok">${numIn(i.stock)} ${esc(i.unit)}</span>`;
     const ini=esc(String(i.name||"?").trim().charAt(0).toUpperCase());
     return `<article class="mx-card${i.status==="archived"?" arch":""}"><div class="img" ${i.img?`style="background-image:url('${esc(scImgUrl(i.img))}')"`:""}>${i.img?"":`<span>${ini}</span>`}${chip}</div>
-      <div class="b"><div class="nm">${esc(i.name)}</div><div class="muted cat">${esc(i.cat||"Без категория")}${i.sku?" · "+esc(i.sku):""}</div>${fiscOn()&&!i.onDemand?`<div class="muted cat" title="Наличност по фактура от доставчика">по фактура: <b>${numIn(i.fstock||0)} ${esc(i.unit)}</b></div>`:""}
+      <div class="b"><div class="nm">${esc(i.name)}</div><div class="muted cat">${esc(i.cat||"Без категория")}${i.sku?" · "+esc(i.sku):""}</div>${fiscOn()&&!i.onDemand?`<div class="muted cat" title="${fiscView()?"Обща (физическа) наличност":"Наличност по фактура от доставчика"}">${fiscView()?`общо: <b>${numIn(i.stock)} ${esc(i.unit)}</b>`:`по фактура: <b style="${F<-1e-9?"color:var(--err)":""}">${numIn(F)} ${esc(i.unit)}</b>`}</div>`:""}
       <div class="kv"><div><span>Цена</span><b>${i.salePrice!=null?eur(i.salePrice):"—"}</b>${i.srPrice!=null?`<small class="muted" title="Цена в стоковите разписки">разписка ${eur(i.srPrice)}</small>`:""}</div><div><span>Разход</span><b>${c!=null?eur(c):"—"}</b></div><div><span>Марж</span><b style="color:${m==null?"inherit":m>=30?"var(--ok)":"var(--caution)"}">${m==null?"—":m+" %"}</b></div></div>
       ${ed&&i.status==="active"?`<div class="mx-seg sm"><button type="button" data-od="${i.id}" data-v="0" class="${i.onDemand?"":"on"}">На склад</button><button type="button" data-od="${i.id}" data-v="1" class="${i.onDemand?"on":""}">При нужда</button></div>`:""}
       ${CLOUD?`<div class="qr"><span>В каталога за клиенти</span><button type="button" class="mx-sw" role="switch" aria-checked="${!!i.qr}" data-qr="${i.id}" ${adm?"":"disabled title=\"Само администратор\""} aria-label="Каталог за клиенти: ${esc(i.name)}"></button></div>`:""}
@@ -4900,6 +4944,8 @@ function renderStock(){renderFisc();
     :`<div class="empty">${INVD.items.length?"Няма артикули по тези филтри.":"Още няма артикули. Натиснете „Нов артикул“."}</div>`;
   if(!$("#stkMovesCard").classList.contains("hidden"))renderMoves();permLock();
 }
+$("#stkQv").addEventListener("click",e=>{const b=e.target.closest("[data-qv]");if(!b)return;STKQ=b.dataset.qv;try{localStorage.setItem("mx-stk-q",STKQ)}catch(_){}renderStock()});
+$("#stkAsk").onclick=()=>fiscAskModal();
 $("#stkView").addEventListener("click",e=>{const b=e.target.closest("[data-sv]");if(!b)return;STKV=b.dataset.sv;try{localStorage.setItem("mx-stk-view",STKV)}catch(_){}renderStock()});
 $("#stkCards").addEventListener("click",async e=>{
   const sa=e.target.closest("[data-sa]");if(sa){const id=sa.dataset.id;({del:()=>deliveryModal(id),hist:()=>historyModal(id),edit:()=>itemModal(id)})[sa.dataset.sa]();return}
@@ -4991,17 +5037,18 @@ function deliveryModal(id){
       <label class="f">Дата на покупката *<input class="ui-in" type="date" id="fdDate" value="${todayISO()}"></label>
       <label class="f">Доставчик<input class="ui-in" id="fdSup"></label>
       <label class="f">№ на фактура / документ<input class="ui-in" id="fdDoc"></label>
-      ${fiscOn()?`<label class="f full"><span><input type="checkbox" id="fdFisc" checked> <b>Има фактура от доставчика</b></span><span class="muted" style="font-size:12px">Без отметка стоката влиза само във физическата наличност и чака фактура.</span></label>`:""}
+      ${fiscOn()?`<label class="f">От тях с фактура от доставчика<input class="ui-in" id="fdFq" inputmode="decimal" placeholder="всички"><span class="muted" style="font-size:12px">Останалите влизат само в общата наличност и чакат фактура.</span></label>`:""}
       <label class="f full">Бележка<input class="ui-in" id="fdNote"></label></div>
     <p class="muted" id="fdInfo" style="margin-top:12px"></p>`,
     actions:[{label:"Отказ"},{label:"Запиши доставката",cls:"primary",act:async m=>{
       const itemId=m.q("#fdItem").value,qty=posNum(m.q("#fdQty").value,"Количество"),price=posNum(m.q("#fdPrice").value,"Покупна цена",true),date=m.q("#fdDate").value;
       if(!date)throw new Error("Въведете дата на покупката.");
-      const o={itemId,qty,price,date,supplier:m.q("#fdSup").value.trim(),doc:m.q("#fdDoc").value.trim(),note:m.q("#fdNote").value.trim()};if(m.q("#fdFisc"))o.fiscal=m.q("#fdFisc").checked;
+      const o={itemId,qty,price,date,supplier:m.q("#fdSup").value.trim(),doc:m.q("#fdDoc").value.trim(),note:m.q("#fdNote").value.trim()};if(m.q("#fdFq")){const v=m.q("#fdFq").value.trim();const fq=v===""?qty:num(v.replace(",","."));
+        if(!(fq>=0)||fq>qty+1e-9)throw new Error("„От тях с фактура“ трябва да е между 0 и "+numIn(qty)+".");o.fiscalQty=fq}
       const dup=INVD.moves.find(x=>x.type==="delivery"&&x.itemId===itemId&&x.qty===qty&&x.unitCost===price&&x.date===date&&(x.doc||"")===o.doc&&Date.now()-new Date(x.ts)<10*60e3);
       if(dup&&!confirm("Преди малко е записана същата доставка (същият артикул, количество, цена и дата). Да я запиша ли ВТОРИ път?"))return false;
       const it=itemById(itemId);
-      await invCommit(d=>doDelivery(d,o));audit("Доставка",it.name+" +"+numIn(qty)+" "+it.unit+" × "+eur(price)+(o.supplier?" · "+o.supplier:"")+(o.doc?" · док. "+o.doc:"")+(o.fiscal===false?" · без фактура":""));renderStock();toast(`Доставката е записана: ${it.name} +${numIn(qty)} ${it.unit}. Наличност: ${numIn(itemById(itemId).stock)}.`)}}]});
+      await invCommit(d=>doDelivery(d,o));audit("Доставка",it.name+" +"+numIn(qty)+" "+it.unit+" × "+eur(price)+(o.supplier?" · "+o.supplier:"")+(o.doc?" · док. "+o.doc:"")+(o.fiscalQty!==undefined&&o.fiscalQty<qty?" · с фактура "+numIn(o.fiscalQty)+" от "+numIn(qty):""));renderStock();toast(`Доставката е записана: ${it.name} +${numIn(qty)} ${it.unit}. Наличност: ${numIn(itemById(itemId).stock)}.`)}}]});
   const upd=()=>{const it=itemById($("#fdItem").value);$("#fdInfo").textContent=it?`Сега: ${numIn(it.stock)} ${it.unit} · последна покупна ${it.lastCost!=null?eur(it.lastCost):"—"} · средна ${eur(it.avgCost||0)}`:""};
   $("#fdItem").onchange=upd;upd();
 }
@@ -6797,7 +6844,7 @@ function platformShow(P){
 }
 /* ---------- версия: показва се долу в менюто и при вход; ако сайтът е обновен, излиза лента ---------- */
 const APP_VERSION="1.0",APP_DATE="19.11.2026";
-const APP_BUILD="31"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
+const APP_BUILD="32"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
 /* „Какво ново“ — най-новата версия най-отгоре. При всяко публикуване: нов ред тук + APP_VERSION/APP_DATE.
    Пише се на езика на служителите (какво виждат/правят), не технически. */
 const CHANGELOG=[
