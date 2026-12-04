@@ -2858,7 +2858,10 @@ $("#d40Date").oninput=$("#d40Date").onchange=renderDays40;
 /* ---------- партньори (store „partners“): само администраторът добавя и променя ---------- */
 KEYPATH.partners="id";
 const PT_CATS=[["cemetery","Гробищен парк"],["church","Храм / свещеник"],["hall","Ритуална зала"],["morgue","Болница / морга"],["office","Община / ЕСГРАОН"],
-  ["supplier","Доставчик (ковчези, венци…)"],["flowers","Цветя"],["catering","Кетъринг / помен"],["music","Музика"],["stone","Каменоделец"],["transport","Транспорт"],["other","Друго"]];
+  ["supplier","Доставчик (ковчези, венци…)"],["flowers","Цветя"],["catering","Кетъринг / помен"],["music","Музика"],["stone","Каменоделец"],["transport","Транспорт"],["agency","Погребална агенция (клиент)"],["other","Друго"]];
+// агенциите-клиенти (на които се продава със стокови разписки) — само при модула b2b
+const ptCats=keep=>PT_CATS.filter(c=>c[0]!=="agency"||mod("b2b")||c[0]===keep);
+const agClients=()=>PARTNERS.filter(x=>x.cat==="agency").sort((a,b)=>a.name.localeCompare(b.name,"bg"));
 const ptCat=v=>(PT_CATS.find(x=>x[0]===v)||PT_CATS[PT_CATS.length-1])[1];
 let PARTNERS=[];
 async function loadPartners(){try{PARTNERS=await DB.all("partners")}catch(e){PARTNERS=[]}
@@ -2867,7 +2870,7 @@ async function loadPartners(){try{PARTNERS=await DB.all("partners")}catch(e){PAR
 function ptPhones(p){return String(p||"").split(/[,;]|\sили\s/).map(x=>x.trim()).filter(Boolean)}
 async function renderPartners(){
   await loadPartners();const adm=isAdmin();$("#ptAdd").classList.toggle("hidden",!adm);
-  const sel=$("#ptCat"),cv=sel.value;sel.innerHTML=`<option value="">Всички категории</option>`+PT_CATS.map(([v,l])=>`<option value="${v}">${l}</option>`).join("");sel.value=cv;
+  const sel=$("#ptCat"),cv=sel.value;sel.innerHTML=`<option value="">Всички категории</option>`+ptCats().map(([v,l])=>`<option value="${v}">${l}</option>`).join("");sel.value=cv;
   const q=$("#ptSearch").value,list=PARTNERS.filter(x=>(!sel.value||x.cat===sel.value)&&(!q.trim()||gsMatch(q,[x.name,x.person,x.phone,x.addr,x.note,ptCat(x.cat)])))
     .sort((a,b)=>PT_CATS.findIndex(c=>c[0]===a.cat)-PT_CATS.findIndex(c=>c[0]===b.cat)||a.name.localeCompare(b.name,"bg"));
   if(!PARTNERS.length){$("#ptList").innerHTML=`<div class="empty">Още няма партньори.${adm?" Натиснете „+ Партньор“, за да добавите първия гробищен парк, храм или доставчик.":" Администраторът може да ги добави."}</div>`;return}
@@ -2882,10 +2885,14 @@ async function renderPartners(){
 function openPartner(x){if(!isAdmin())return;const isNew=!x;x=x?structuredClone(x):{id:uid(),name:"",cat:$("#ptCat").value||"cemetery",person:"",phone:"",addr:"",note:""};
   openModal({title:isNew?"Нов партньор":"Партньор",body:`<div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
       <label class="f" style="grid-column:1/-1">Име<input class="ui-in" id="ptN" value="${esc(x.name)}" placeholder="напр. Гробищен парк „Бакърена фабрика“"></label>
-      <label class="f">Категория<select class="ui-in" id="ptC">${PT_CATS.map(([v,l])=>`<option value="${v}" ${x.cat===v?"selected":""}>${l}</option>`).join("")}</select></label>
+      <label class="f">Категория<select class="ui-in" id="ptC">${ptCats(x.cat).map(([v,l])=>`<option value="${v}" ${x.cat===v?"selected":""}>${l}</option>`).join("")}</select></label>
       <label class="f">Лице за контакт<input class="ui-in" id="ptP" value="${esc(x.person||"")}" placeholder="напр. отец Иван"></label>
       <label class="f" style="grid-column:1/-1">Телефони<input class="ui-in" id="ptT" value="${esc(x.phone||"")}" placeholder="няколко, разделени със запетая" inputmode="tel"></label>
       <label class="f" style="grid-column:1/-1">Адрес<input class="ui-in" id="ptA" value="${esc(x.addr||"")}"></label>
+      ${mod("b2b")?`<div class="f" style="grid-column:1/-1;margin-top:4px"><b>За фактури</b> <span class="muted" style="font-size:12px">(при агенция-клиент: излизат в „Получател“ на фактурата)</span></div>
+      <label class="f">ЕИК<input class="ui-in" id="ptE" value="${esc(x.eik||"")}" inputmode="numeric"></label>
+      <label class="f">ДДС №<input class="ui-in" id="ptV" value="${esc(x.vat||"")}" placeholder="BG…"></label>
+      <label class="f" style="grid-column:1/-1">МОЛ<input class="ui-in" id="ptM" value="${esc(x.mol||"")}"></label>`:""}
       <label class="f" style="grid-column:1/-1">Бележка<textarea class="ui-in" id="ptO" rows="2" placeholder="напр. работно време, цени, особености">${esc(x.note||"")}</textarea></label></div>
       <p class="muted" style="margin:10px 0 0;font-size:12.5px">Гробищните паркове, храмовете и залите излизат като избор в заявката (полета „Гробища“ и „Място на ритуала“).</p>`,
     actions:[{label:"Отказ"},
@@ -2894,6 +2901,7 @@ function openPartner(x){if(!isAdmin())return;const isNew=!x;x=x?structuredClone(
       {label:isNew?"Добави":"Запази",cls:"primary",act:async m=>{const n=m.q("#ptN").value.trim();if(!n)throw new Error("Напишете име.");
         Object.assign(x,{name:n,cat:m.q("#ptC").value,person:m.q("#ptP").value.trim(),phone:m.q("#ptT").value.trim(),addr:m.q("#ptA").value.trim(),note:m.q("#ptO").value.trim(),
           updated:new Date().toISOString(),updatedBy:ME?ME.name:""});if(isNew)x.created=x.updated;
+        if(m.q("#ptE"))Object.assign(x,{eik:m.q("#ptE").value.trim(),vat:m.q("#ptV").value.trim(),mol:m.q("#ptM").value.trim()});
         await DB.put("partners",x);audit(isNew?"Нов партньор":"Променен партньор",n+" · "+ptCat(x.cat));toast(isNew?"Партньорът е добавен ✔":"Запазено ✔");renderPartners()}}]})}
 $("#ptAdd").onclick=()=>openPartner(null);
 $("#ptSearch").oninput=$("#ptCat").onchange=renderPartners;
@@ -4060,9 +4068,10 @@ const invNextNo=(f="")=>String((f==="b"?SETTINGS.f2Next:SETTINGS.invNext)||1).pa
 /* нова фактура към стокова разписка: перата, количествата и получателят — от разписката; после всичко се променя свободно */
 function srInvFrom(x){const one=l=>{const it=l.item?itemById(l.item):null,q=l.item&&num(l.qty)>0?num(l.qty):1;
     return {name:String(l.name||"").trim(),unit:it&&it.unit||"бр.",qty:q,price:num(l.price)!=null?r2(num(l.price)/q):null}};
-  const firm=srFirm(),FS=firmS(firm);
+  const firm=srFirm(),FS=firmS(firm),ag=x.agId?PARTNERS.find(p=>p.id===x.agId):null;
+  const buyer=ag?{buyerType:"company",buyerName:ag.name,buyerAddr:ag.addr||"",buyerId:ag.eik||"",buyerVat:ag.vat||"",buyerMol:ag.mol||""}:{};
   return Object.assign(emptyInv(),{firm,date:todayISO(),taxDate:x.date||todayISO(),place:FS.city||"",buyerType:"person",buyerName:x.buyerName||"",
-    vat:!!FS.invVatOn,author:FS.invMol||x.author||"",lines:(x.lines||[]).filter(l=>String(l.name||"").trim()||num(l.price)).map(one)})}
+    vat:!!FS.invVatOn,author:FS.invMol||x.author||"",lines:(x.lines||[]).filter(l=>String(l.name||"").trim()||num(l.price)).map(one)},buyer)}
 /* един номер на фактура — само веднъж, независимо дали е към заявка или към разписка; връща къде е зает */
 // всяка фирма има своя поредица: номерът се сравнява само с фактурите на същата фирма
 function invNoUsed(no,reqs,receipts,exceptId,firm=""){no=String(no||"").trim();if(!no)return null;const fm=x=>(x.inv.firm||"")===firm;
@@ -4334,6 +4343,7 @@ function srEditor(){
   </div>
   <div class="grid">
     ${iT("number","Номер")}${iT("date","Дата","","","date")}
+    ${mod("b2b")?`<label class="f full">Агенция-клиент<select class="ui-in" data-ag ${dis}><option value="">— друг получател (пише се на ръка) —</option>${agClients().map(p=>`<option value="${esc(p.id)}" ${x.agId===p.id?"selected":""}>${esc(p.name)}</option>`).join("")}${x.agId&&!agClients().some(p=>p.id===x.agId)?`<option value="${esc(x.agId)}" selected>${esc(x.buyerName||"изтрита агенция")}</option>`:""}</select>${agClients().length?"":`<span class="muted" style="font-size:12px">Агенциите се добавят в „Партньори“ с категория „Погребална агенция (клиент)“.</span>`}</label>`:""}
     ${iT("buyerName","Получател","име или фирма","full")}${iT("author","Предал")}
   </div>
   <h3>Пера</h3>
@@ -4360,6 +4370,7 @@ $("#srBody").addEventListener("input",e=>{const el=e.target,x=SR.items[SRID];if(
   else return;srPreview();srSaveSoon()});
 $("#srBody").addEventListener("change",e=>{const el=e.target,x=SR.items[SRID];if(!x)return;
   if(el.dataset.t){x[el.dataset.t]=el.checked;srEditor();srSaveSoon();return}
+  if(el.hasAttribute("data-ag")){const p=PARTNERS.find(q=>q.id===el.value);x.agId=p?p.id:"";if(p)x.buyerName=p.name;srEditor();srPreview();srSaveSoon();return}
 });
 $("#srBody").addEventListener("keydown",e=>{const el=e.target;
   if(el.dataset.f==="name"){const box=$("#srAc"),open=box&&!box.classList.contains("hidden");
