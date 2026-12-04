@@ -154,6 +154,28 @@ function run(){
   T("стар запис без сървърни данни: показва записаното",()=>eq(E(`(()=>{const o=USERS;USERS=[];try{return auditWho({user:"Мария"})}finally{USERS=o}})()`),"Мария"));
   T("часът е от сървъра, когато го има",()=>eq(E(`auditTime({ts:"2020-01-01T00:00:00Z",serverTs:"2026-05-05T10:00:00Z"}).toISOString()`),"2026-05-05T10:00:00.000Z"));
 
+  G("Милениум: две фирми, две наличности, отчет по агенции");
+  T("модулите са само за milenium",()=>eq(E(`[AGENCY_MODS.milenium.includes("firm2"),AGENCY_MODS.milenium.includes("b2b"),mod("firm2")]`),[true,true,false]));
+  T("втората фирма печата своите данни и без лого",()=>eq(E(`(()=>{const o=SETTINGS.f2,n=SETTINGS.f2Next;SETTINGS.f2={name:"Камера ЕООД",invEik:"123",invVatOn:true,invVatRate:9};SETTINGS.f2Next=7;
+      try{const F=firmS("b");return [F.invName,F.agency,F.invEik,F.invVatOn,F.invVatRate,F.logoMode,F.showLily,invNextNo("b"),firmS("")===SETTINGS]}finally{SETTINGS.f2=o;SETTINGS.f2Next=n}})()`),["Камера ЕООД","Камера ЕООД","123",true,9,"none",false,"0000000007",true]));
+  T("номерата на фактурите са отделни за всяка фирма",()=>eq(E(`(()=>{const R=[{id:"r1",number:"3",inv:{number:"0000000005"}}],S=[{id:"s1",number:"7",inv:{number:"0000000005",firm:"b"}}];
+      return [invNoUsed("0000000005",R,S,"x",""),invNoUsed("0000000005",R,S,"x","b"),invNoUsed("0000000006",R,S,"x","b")]})()`),["заявка № 3","стокова разписка № 7",null]));
+  T("доставка с фактура увеличава и двете наличности",()=>eq(E(`(()=>{const d=migrateInvd({items:[{id:"i1",name:"Ковчег",stock:0}]});
+      const m=doDelivery(d,{itemId:"i1",qty:5,price:100,date:"2026-12-01",fiscal:true});return [d.items[0].stock,d.items[0].fstock,m.fiscal,d.fmoves.length]})()`),[5,5,"yes",1]));
+  T("доставка без фактура: само физическата, после „Дойде фактурата“",()=>eq(E(`(()=>{const d=migrateInvd({items:[{id:"i1",name:"Ковчег",stock:0}]});
+      const m=doDelivery(d,{itemId:"i1",qty:3,price:100,date:"2026-12-01",fiscal:false});const a=[d.items[0].stock,d.items[0].fstock,m.fiscal];
+      fiscReceive(d,m.id,"F-1");let twice="";try{fiscReceive(d,m.id,"F-1")}catch(e){twice="грешка"}return a.concat([d.items[0].fstock,m.fiscal,m.fiscalDoc,twice])})()`),[3,0,"pending",3,"yes","F-1","грешка"]));
+  T("без модула доставката не пипа наличността по фактура",()=>eq(E(`(()=>{const d=migrateInvd({items:[{id:"i1",name:"Ковчег",stock:0}]});const m=doDelivery(d,{itemId:"i1",qty:2,price:1,date:"2026-12-01"});return [d.items[0].fstock,m.fiscal===undefined,d.fmoves.length]})()`),[0,true,0]));
+  T("фактура към разписка вади само разликата спрямо предишния печат",()=>eq(E(`(()=>{const I={lines:[{item:"i1",qty:2},{item:"i1",qty:1},{item:"",qty:5},{item:"i2",qty:1}]};
+      const a=invFiscDiff(I);I.fiscalOut=invFiscNeed(I);I.lines[0].qty=1;I.lines.pop();return [a,invFiscDiff(I)]})()`),[{i1:3,i2:1},{i1:-1,i2:-1}]));
+  T("отчетът по агенции събира по агенция и артикул, с и без фактура",()=>eq(E(`(()=>{const L=[
+      {id:"a",date:"2026-12-02",agId:"p1",buyerName:"Агенция Мир",lines:[{name:"Ковчег",item:"i1",qty:2,price:400},{name:"Обличане",price:50}],inv:{number:"0000000001"}},
+      {id:"b",date:"2026-12-05",agId:"p1",buyerName:"Агенция Мир",lines:[{name:"Ковчег",item:"i1",qty:1,price:200}]},
+      {id:"c",date:"2026-12-06",buyerName:"Иван",lines:[{name:"Венец",price:30}]},
+      {id:"d",date:"2026-11-30",agId:"p1",buyerName:"Агенция Мир",lines:[{name:"Ковчег",item:"i1",qty:9,price:9}]}];
+      const R=srAgReport(L,"2026-12-01","2026-12-31");return R.map(A=>[A.name,A.docs,A.sum,A.inv,A.items.map(I=>[I.name,I.qty,I.qtyInv,I.sum])])})()`),
+      [["Агенция Мир",2,650,450,[["Ковчег",3,2,600],["Обличане",1,1,50]]],["Иван",1,30,0,[["Венец",1,0,30]]]]));
+
   G("Склад: две продажни цени");
   T("стоковата разписка взима цената за разписки, ако е въведена",()=>eq(E(`[srUnitPrice({salePrice:100,srPrice:80}),srUnitPrice({salePrice:100,srPrice:null}),srUnitPrice({salePrice:null})]`),[80,100,null]));
   T("старите артикули получават празна цена за разписки",()=>eq(E(`migrateInvd({items:[{id:"i1",name:"Ковчег",salePrice:100}],moves:[]}).items[0].srPrice`),null));
