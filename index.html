@@ -656,6 +656,35 @@ html.mx-calm main>section:not(.hidden),html.mx-calm body.intro #tab-dash .kpis,h
 .mfp .tot .nv{min-height:22mm;font-family:Arial,Helvetica,sans-serif;font-size:10pt;white-space:pre-wrap}
 .mfp .tot .sum{border:1px solid #111;padding:2mm 2mm 0}
 .mfp .church{text-align:center;font-size:10pt}
+/* Милениум: същият договор за попълване на екрана */
+.sheet.em.mfp .mf-r{margin-bottom:2.4mm}
+.sheet.em.mfp .in{height:6.4mm;border:0;border-bottom:1px solid #8d857a;border-radius:0;background:#fbf8f1;font-family:Arial,Helvetica,sans-serif;font-size:10pt;padding:0 1.5mm}
+.sheet.em.mfp .in:focus{background:#fff;box-shadow:0 2px 0 #8a7b66}
+.sheet.em.mfp .cb{flex:1 1 0;min-width:10mm}.sheet.em.mfp .mf-r>.in:not([class*=" w"]):not(.mfbx){flex:1 1 0;width:auto}.sheet.em.mfp .cb.w18,.sheet.em.mfp .cb.w22{flex:0 0 auto}
+.sheet.em.mfp .in.mfbx{flex:0 0 calc(var(--n)*5.4mm + 1px);width:calc(var(--n)*5.4mm + 1px);padding:0 0 0 calc((5.4mm - 1ch)/2);letter-spacing:calc(5.4mm - 1ch);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11pt;border:1.5px solid #111;background:#fff repeating-linear-gradient(to right,transparent 0 calc(5.4mm - 1px),#111 calc(5.4mm - 1px) 5.4mm);overflow:hidden}
+.mfp .mf-no{display:flex;align-items:flex-end;gap:1.6mm;justify-content:flex-end;margin:-4mm 0 2mm;font-size:9.5pt}
+.mfp .mf-kind{display:grid;grid-template-columns:1fr 1fr;margin:1mm 0 0;border:1px solid #111;border-bottom:0}
+.mfp .mf-kind button{font:italic 700 12pt "Times New Roman",Times,serif;letter-spacing:.5pt;padding:2mm;border:0;background:#f3eee6;color:#6f6a63;cursor:pointer}
+.mfp .mf-kind button+button{border-left:1px solid #111}
+.mfp .mf-kind button.on{background:#fff;color:#111;box-shadow:inset 0 -3px 0 #8a6d3b}
+.mfp .mf-kind button:focus-visible{outline:2px solid #8a6d3b;outline-offset:-3px}
+.mfp .one{border:1px solid #111;padding:2.5mm 4mm .5mm;margin:0 0 2mm}
+.mfp .mf-pick{color:#6f6a63;font-style:italic;text-align:center;padding:5mm}
+.mfp .mf-area{display:inline-flex;gap:3mm}
+.mfp .mf-area button{font:italic 700 11pt "Times New Roman",Times,serif;border:1.5px solid transparent;border-radius:999px;background:none;padding:.3mm 3mm;cursor:pointer;color:#111}
+.mfp .mf-area button.on{border-color:#111}
+.mfp .me td{height:7mm;padding:.3mm 1.5mm;vertical-align:middle}
+.mfp .me th{text-align:center}.mfp .me th:first-child{text-align:left}
+.mfp .me td.q,.mfp .me td.a{width:auto;padding:.3mm 1mm}
+.mfp .me td.s{text-align:right;font-family:Arial,Helvetica,sans-serif;font-style:normal;font-weight:400}
+.mfp .me tr.used td{background:#f6f9f4}
+.mfp .me .in{text-align:right}
+.mfp .me .ck{font-weight:700}
+.mfp .me .lamw,.mfp .me select.nec{margin-left:2mm;font:400 8.5pt Arial,Helvetica,sans-serif}
+.mfp .me .lamw{display:inline-flex;align-items:center;gap:1mm}.sheet.em.mfp .me .lamw .in{flex:0 0 14mm;width:14mm;height:5mm;display:inline-flex}.mfp .me select.nec{display:inline-flex;width:30mm;height:5.4mm}
+.mfp .p2e{display:grid;grid-template-columns:1fr;gap:3mm}
+.sheet.em.mfp .tot textarea.in{height:auto;min-height:18mm;width:100%;display:block;white-space:pre-wrap;padding:1.5mm;border:1px solid #cfc8bd}
+.sheet.em.mfp .tot .sum .v{font-family:Arial,Helvetica,sans-serif;text-align:right}
 .inv-title{text-align:center;font-weight:700;font-size:20pt;letter-spacing:5pt;margin:4mm 0 .5mm}
 .inv-sub{text-align:center;font-size:11pt;margin-bottom:1mm}
 .inv-orig{text-align:center;font-size:9pt;letter-spacing:2pt;color:#5d564d;margin-bottom:3mm}
@@ -2562,7 +2591,7 @@ function page1(r,mode){
     <div class="t-main"><div class="t-title">${esc(TEMPLATE.title)}</div><div class="t-sub">${esc(TEMPLATE.sub)}</div></div>
     <div class="t-side"><span class="lb">№</span>${P("number")}<span class="lb">Дата</span>${P("reqDate",{type:"date"})}<span class="lb">гр.</span>${P("reqCity")}</div>
   </div>
-${TEMPLATE.p1.map(b=>(b.t==="bottom"?mfExtra(r,mode):"")+p1Block(r,mode,b,b.t==="sec"?++n:n)).join("")}
+${TEMPLATE.p1.map(b=>p1Block(r,mode,b,b.t==="sec"?++n:n)).join("")}
   <div class="s-foot">Страница 1 / 2</div>
   </div>`;
 }
@@ -2651,80 +2680,107 @@ const mfName=x=>{const a=String(x||"").trim().split(/\s+/).filter(Boolean);retur
 const mfISO=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const mf40=iso=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(iso||"");return m?mfISO(d40add(new Date(+m[1],m[2]-1,+m[3]),39)):""};
 function mfGroups(r){const G={fees:[],svc:[],san:[],goods:[]};
-  G.fees.push({name:"Услуга на фирмата",note:"",amount:r2(r.orgFee||0),used:r.orgFee!=null&&r.orgFee!==""});
-  G.svc.push({name:"Лекар",note:"",amount:r2(r.doctorFee||0),used:!!r.doctorOn});
+  G.fees.push({name:"Услуга на фирмата",k:"orgFee",note:"",amount:r2(r.orgFee||0),used:r.orgFee!=null&&r.orgFee!==""});
+  G.svc.push({name:"Лекар",k:"doctor",note:"",amount:r2(r.doctorFee||0),used:!!r.doctorOn});
   CATALOG.items.forEach((it,i)=>{const l=r.lines[i]||{},q=l.used&&l.qty!=null&&l.qty!==1?numIn(l.qty)+" × "+fmt(l.price||0):"";
-    G[mfSecOf(it)].push({name:it.name,note:[l.used?l.note||"":"",q].filter(Boolean).join(" · "),amount:lineAmount(l),used:!!l.used})});
+    G[mfSecOf(it)].push({name:it.name,note:[l.used?l.note||"":"",q].filter(Boolean).join(" · "),amount:lineAmount(l),used:!!l.used,i})});
   return G}
 const mfBrandName=()=>String(SETTINGS.agency||"").trim()||("Погребална агенция „"+(SETTINGS.short||"")+"“");
 // клетки за цифри (ЕГН, дати, лична карта)
 const mfBoxes=(x,n)=>{const c=String(x||"").replace(/\s/g,"").split("");return `<span class="bx">${Array.from({length:n},(_,i)=>`<i>${esc(c[i]||"")}</i>`).join("")}</span>`};
 const mfDateBoxes=iso=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(iso||"");return mfBoxes(m?m[3]+m[2]+m[1]:"",8)};
-function mfPage1(r,brand){const V=(k,cls="")=>`<span class="v ${cls}">${esc(r[k]??"")}</span>`,D=(k,cls="")=>`<span class="v ${cls}">${esc(bgDate(r[k])||"")}</span>`,L=t=>`<span class="lb">${t}</span>`;
+const mfJoin=a=>a.map(x=>String(x||"").trim()).filter(Boolean).join(" ");
+/* mode "print" — печат; "edit" — същият формуляр за попълване на екрана (полетата са data-k, като в другите листове) */
+function mfPage1(r,brand,mode="print"){const E=mode!=="print",L=t=>`<span class="lb">${t}</span>`;
+  const V=(k,cls="",o={})=>E?fld(r,"edit",k,{...o,w:cls}):`<span class="v ${cls}">${esc(r[k]??"")}</span>`;
+  const D=(k,cls="")=>E?fld(r,"edit",k,{type:"date",w:cls||"w34"}):`<span class="v ${cls}">${esc(bgDate(r[k])||"")}</span>`;
+  const B=(k,n)=>E?`<input class="in mfbx" data-k="${k}" value="${esc(r[k]??"")}" maxlength="${n}" inputmode="numeric" autocomplete="off" style="--n:${n}">`:mfBoxes(r[k],n);
+  const DB=k=>E?fld(r,"edit",k,{type:"date",w:"w38"}):mfDateBoxes(r[k]);
+  const NM=(i,v)=>E?`<input class="in" data-nm="${i}" value="${esc(v)}" autocomplete="off">`:`<span class="v">${esc(v)}</span>`;
+  const LI=(k,list)=>LISTS[list]&&LISTS[list].length?{list}:{};
   const [f,m,l]=mfName(r.decName),cr=/крем/i.test(r.kind||""),bu=/погреб/i.test(r.kind||""),d40=mf40(r.deathDate);
   const area=a=>r.burialArea===a?`<span class="circ">${a}</span>`:a;
-  return `<div class="sheet pm mfp">
+  const BLANK=(...a)=>a.map(x=>`<div class="mf-r">${x}</div>`).join("");
+  const burial=()=>`<div class="mf-r" style="justify-content:center;gap:8mm">${E?`<span class="mf-area">${["София","Провинция"].map(a=>`<button type="button" data-mfarea="${a}" class="${r.burialArea===a?"on":""}" aria-pressed="${r.burialArea===a}">${a}</button>`).join("")}</span>`:L(area("София"))+L(area("Провинция"))}</div>
+      <div class="mf-r">${L("Черква:")}${V("church")}</div><div class="mf-r">${L("Ритуал:")}${V("ritual","",LI("ritual","ritual"))}</div><div class="mf-r">${L("гробищен парк")}${V("cemetery","",LI("cemetery","cemetery"))}</div>
+      <div class="mf-r">${L("дата")}${D("ritDate")}${L("ден")}${V("ritDay","",E?{list:"day"}:{})}${L("час")}${V("ritTime","w18",E?{list:"time"}:{})}</div>
+      <div class="mf-r">${L("парцел")}${V("cemParcel")}${L("ред")}${V("cemRow")}${L("гроб")}${V("cemGrave")}</div>`;
+  const crem=()=>`<div class="mf-r">${L("Ритуал:")}${V("ritual","",LI("ritual","ritual"))}</div><div class="mf-r">${L("Зала рит.:")}${V("ritualPlace","",LI("ritualPlace","ritualPlace"))}</div><div class="mf-r">${L("Черква:")}${V("church")}</div>
+      <div class="mf-r">${L("дата")}${D("ritDate")}${L("час")}${V("ritTime","w18",E?{list:"time"}:{})}${L("ден")}${V("ritDay","",E?{list:"day"}:{})}</div>
+      <div class="mf-r">${L("Място на полагане")}${V("urnPlace")}</div><div class="mf-r">${L("дата")}${D("urnDate")}${L("час")}${V("urnTime","w18")}</div>
+      <div class="mf-r">${L("парцел/блок")}${V("urnParcel")}${L("ред")}${V("urnRow")}${L("гроб/ниша")}${V("urnNiche")}</div>`;
+  const e=`<span class="v"></span>`;
+  // на екрана: бутон кое от двете; на хартия: и двете, неизбраното е зачеркнато (както на техния договор)
+  const kindBox=E
+    ?`<div class="mf-kind" role="group" aria-label="Погребение или кремация">${[["погребение","ПОГРЕБЕНИЕ"],["кремация","КРЕМАЦИЯ"]].map(([v,t])=>`<button type="button" data-mfkind="${v}" class="${r.kind===v?"on":""}" aria-pressed="${r.kind===v}">${t}</button>`).join("")}</div>
+      ${bu||cr?`<div class="one">${bu?burial():crem()}</div>`:`<div class="one mf-pick">Изберете погребение или кремация</div>`}`
+    :`<div class="two">
+    <div class="${cr?"x":""}"><h4>ПОГРЕБЕНИЕ</h4>${bu||!cr?burial():`<div class="mf-r" style="justify-content:center;gap:8mm">${L("София")}${L("Провинция")}</div>`+BLANK(L("Черква:")+e,L("Ритуал:")+e,L("гробищен парк")+e,L("дата")+e+L("ден")+e+L("час")+e,L("парцел")+e+L("ред")+e+L("гроб")+e)}</div>
+    <div class="${bu?"x":""}"><h4>КРЕМАЦИЯ</h4>${cr?crem():BLANK(L("Ритуал:")+e,L("Зала рит.:")+e,L("Черква:")+e,L("дата")+e+L("час")+e+L("ден")+e,L("Място на полагане")+e,L("парцел/блок")+e+L("ред")+e+L("гроб/ниша")+e)}</div>
+  </div>`;
+  return `<div class="sheet ${E?"em":"pm"} mfp">
   ${brand?`<div class="mf-brand">${esc(mfBrandName())}</div>`:""}
+  ${E?`<div class="mf-no">${L("Заявка №")}${V("number","w22")}${L("гр.")}${V("reqCity","w34")}</div>`:""}
   <div class="mf-h1">АГЕНЦИЯ ЗА ТРАУРНИ УСЛУГИ</div>
-  <div class="mf-today">Днес на <span class="v w30">${esc(bgDate(r.reqDate)||"")}</span> се сключи настоящият</div>
+  <div class="mf-today">Днес на ${E?D("reqDate","w38"):`<span class="v w30">${esc(bgDate(r.reqDate)||"")}</span>`} се сключи настоящият</div>
   <div class="mf-h2">ДОГОВОР</div>
   <div class="mf-p"><b>за извършване на траурна услуга м/у представителят на фирмата и подписаният Заявител. С подписа си Заявителя упълномощава Фирмата да извърши от негово име и за негова сметка следната услуга описана по надолу и всички административни действия свързани с тази услуга.</b><div class="mf-s">/не е необходима нотариална заверка/</div></div>
-  <div class="mf-r">${L("Име:")}<span class="v">${esc(f)}</span>${L("Презиме:")}<span class="v">${esc(m)}</span>${L("Фамилия:")}<span class="v">${esc(l)}</span></div>
-  <div class="mf-r">${L("ЕГН")}${mfBoxes(r.decEgn,10)}${L("Семейно положение:")}${V("decMarital")}</div>
-  <div class="mf-r">${L("Дата на раждане:")}${mfDateBoxes(r.decBirth)}${L("Месторождение:")}${V("birthPlace")}</div>
-  <div class="mf-r">${L("Адрес: гр.")}${V("resPlace")}${L("ул./ж.к.")}${V("resStreet")}${L("№/бл.")}${V("resNo","w14")}${L("вх.")}${V("resEntr","w8")}${L("ет.")}${V("resFloor","w8")}${L("ап.")}${V("resApt","w8")}</div>
-  <div class="mf-r">${L("Община:")}${V("resMun")}${L("Образование:")}${V("decEdu")}${L("Социална група:")}${V("decSoc")}</div>
-  <div class="mf-r">${L("Дата на смъртта:")}${mfDateBoxes(r.deathDate)}${L("Акт за смърт №")}${V("actNo")}${L("от дата")}${D("actDate","w22")}</div>
+  <div class="mf-r">${L("Име:")}${NM(0,f)}${L("Презиме:")}${NM(1,m)}${L("Фамилия:")}${NM(2,l)}</div>
+  <div class="mf-r">${L("ЕГН")}${B("decEgn",10)}${L("Семейно положение:")}${V("decMarital","",E?{list:"marital"}:{})}</div>
+  <div class="mf-r">${L("Дата на раждане:")}${DB("decBirth")}${L("Месторождение:")}${V("birthPlace")}</div>
+  <div class="mf-r">${L("Адрес: гр.")}${V("resPlace")}${L("ул./ж.к.")}${V("resStreet")}${L("№/бл.")}${V("resNo","w14")}${L("вх.")}${V("resEntr",E?"w10":"w8")}${L("ет.")}${V("resFloor",E?"w10":"w8")}${L("ап.")}${V("resApt",E?"w10":"w8")}</div>
+  <div class="mf-r">${L("Община:")}${V("resMun")}${L("Образование:")}${V("decEdu","",E?{list:"edu"}:{})}${L("Социална група:")}${V("decSoc","",E?{list:"soc"}:{})}</div>
+  <div class="mf-r">${L("Дата на смъртта:")}${DB("deathDate")}${L("Акт за смърт №")}${V("actNo")}${L("от дата")}${D("actDate","w22")}</div>
   <div class="mf-r">${L("Място на смъртта:")}${V("deathPlace")}${L("Съобщение за смърт №")}${V("noticeNo","w18")}${L("от дата")}${D("noticeDate","w22")}</div>
-  <div class="mf-r"><span class="d40">${L("40 дни се навършват на")}<span class="v w30">${esc(bgDate(d40)||"")}</span></span>${L("Лекар издал съобщ.:")}${V("noticeDoctor")}</div>
-  <div class="two">
-    <div class="${cr?"x":""}"><h4>ПОГРЕБЕНИЕ</h4><div class="mf-r" style="justify-content:center;gap:8mm">${L(area("София"))}${L(area("Провинция"))}</div>
-      ${bu||!cr?`<div class="mf-r">${L("Черква:")}${V("church")}</div><div class="mf-r">${L("Ритуал:")}${V("ritual")}</div><div class="mf-r">${L("гробищен парк")}${V("cemetery")}</div>
-      <div class="mf-r">${L("дата")}${D("ritDate")}${L("ден")}${V("ritDay")}${L("час")}${V("ritTime","w14")}</div>
-      <div class="mf-r">${L("парцел")}${V("cemParcel")}${L("ред")}${V("cemRow")}${L("гроб")}${V("cemGrave")}</div>`
-      :`<div class="mf-r">${L("Черква:")}<span class="v"></span></div><div class="mf-r">${L("Ритуал:")}<span class="v"></span></div><div class="mf-r">${L("гробищен парк")}<span class="v"></span></div><div class="mf-r">${L("дата")}<span class="v"></span>${L("ден")}<span class="v"></span>${L("час")}<span class="v"></span></div><div class="mf-r">${L("парцел")}<span class="v"></span>${L("ред")}<span class="v"></span>${L("гроб")}<span class="v"></span></div>`}</div>
-    <div class="${bu?"x":""}"><h4>КРЕМАЦИЯ</h4>
-      ${cr?`<div class="mf-r">${L("Ритуал:")}${V("ritual")}</div><div class="mf-r">${L("Зала рит.:")}${V("ritualPlace")}</div><div class="mf-r">${L("Черква:")}${V("church")}</div>
-      <div class="mf-r">${L("дата")}${D("ritDate")}${L("час")}${V("ritTime","w14")}${L("ден")}${V("ritDay")}</div>
-      <div class="mf-r">${L("Място на полагане")}${V("urnPlace")}</div><div class="mf-r">${L("дата")}${D("urnDate")}${L("час")}${V("urnTime","w14")}</div>
-      <div class="mf-r">${L("парцел/блок")}${V("urnParcel")}${L("ред")}${V("urnRow")}${L("гроб/ниша")}${V("urnNiche")}</div>`
-      :`<div class="mf-r">${L("Ритуал:")}<span class="v"></span></div><div class="mf-r">${L("Зала рит.:")}<span class="v"></span></div><div class="mf-r">${L("Черква:")}<span class="v"></span></div><div class="mf-r">${L("дата")}<span class="v"></span>${L("час")}<span class="v"></span>${L("ден")}<span class="v"></span></div><div class="mf-r">${L("Място на полагане")}<span class="v"></span></div><div class="mf-r">${L("парцел/блок")}<span class="v"></span>${L("ред")}<span class="v"></span>${L("гроб/ниша")}<span class="v"></span></div>`}</div>
-  </div>
+  <div class="mf-r"><span class="d40">${L("40 дни се навършват на")}<span class="v w30" data-mirror="d40">${esc(bgDate(d40)||"")}</span></span>${L("Лекар издал съобщ.:")}${V("noticeDoctor")}</div>
+  ${kindBox}
   <div class="mf-grave"><div class="crosses"><span>†</span><span>†</span><span>†</span></div>
     <div class="gi"><div class="mf-r">${L("Гроба е за н-ците на")}${V("graveOwner")}</div><div class="mf-r">${L("Последен погребан:")}${V("lastBuried")}</div><div class="mf-r">${L("Състояние на гробното място:")}${V("graveState")}</div></div></div>
   <div class="mf-r" style="margin-top:2.5mm">${L("Заявител:")}${V("appName")}</div><div class="mf-s" style="text-align:center;margin:-1.5mm 0 1.2mm">/име, презиме и фамилия/</div>
-  <div class="mf-r">${L("ЕГН")}${mfBoxes(r.appEgn,10)}${L("Л.К.№")}${mfBoxes(r.appLk,9)}${L("изд. на")}${D("appLkDate")}</div>
-  <div class="mf-r">${L("Адрес: гр./с.")}${V("appCity")}${L("ж.к./ул.")}${V("appStreet")}${L("бл./№")}${V("appNo","w14")}${L("вх.")}${V("appEntr","w8")}${L("ет.")}${V("appFloor","w8")}${L("ап.")}${V("appApt","w8")}</div>
-  <div class="mf-r">${L("Родствена връзка с покойния")}${V("appRelation")}${L("Телефон за контакти")}${V("appPhone")}</div>
+  <div class="mf-r">${L("ЕГН")}${B("appEgn",10)}${L("Л.К.№")}${B("appLk",9)}${L("изд. на")}${D("appLkDate")}</div>
+  <div class="mf-r">${L("Адрес: гр./с.")}${V("appCity")}${L("ж.к./ул.")}${V("appStreet")}${L("бл./№")}${V("appNo","w14")}${L("вх.")}${V("appEntr",E?"w10":"w8")}${L("ет.")}${V("appFloor",E?"w10":"w8")}${L("ап.")}${V("appApt",E?"w10":"w8")}</div>
+  <div class="mf-r">${L("Родствена връзка с покойния")}${V("appRelation","",E?{list:"relation"}:{})}${L("Телефон за контакти")}${V("appPhone")}</div>
   <div class="mf-r" style="margin-top:2.5mm"><span style="flex:1"></span>${L("Заявител подпис:")}<span class="v" style="flex:0 0 55mm"></span></div>
   </div>`}
-function mfPage2(r,brand){const G=mfGroups(r),c=calc(r),notes=String(r.notes||"").trim();
-  const tb=(k,t)=>`<table class="mt"><thead><tr><th colspan="2">${t}</th></tr></thead><tbody>${G[k].map(x=>`<tr><td>${esc(x.name)}${x.note?`<span class="nt">${esc(x.note)}</span>`:""}</td><td class="a">${x.used?fmt(x.amount):"—"}</td></tr>`).join("")}</tbody></table>`;
-  return `<div class="sheet pm mfp mf2">
-  ${brand?`<div class="mf-brand sm">${esc(mfBrandName())}</div>`:""}
-  ${tb("fees",MF_SECS[0][1])}${tb("svc",MF_SECS[1][1])}${tb("san",MF_SECS[2][1])}
-  <div class="p2">${tb("goods",MF_SECS[3][1])}
-    <div class="tot"><div class="nb"><span class="lb">Забележка:</span><div class="nv">${esc(notes)}</div></div>
+function mfPage2(r,brand,mode="print"){const E=mode!=="print",G=mfGroups(r),c=calc(r),notes=String(r.notes||"").trim();
+  const P=(k,o={})=>fld(r,"edit",k,o);
+  const pRow=x=>`<tr><td>${esc(x.name)}${x.note?`<span class="nt">${esc(x.note)}</span>`:""}</td><td class="a">${x.used?fmt(x.amount):"—"}</td></tr>`;
+  const eRow=x=>{
+    if(x.k==="orgFee")return `<tr class="${x.used?"used":""}"><td>${esc(x.name)}</td><td class="q"></td><td class="a">${P("orgFee")}</td><td class="s">${x.used?fmt(x.amount):"–"}</td><td></td></tr>`;
+    if(x.k==="doctor")return `<tr class="${x.used?"used":""}"><td>${ck(r,"edit","doctorOn",esc(x.name))}</td><td class="q"></td><td class="a">${r.doctorOn?P("doctorFee"):""}</td><td class="s">${x.used?fmt(x.amount):"–"}</td><td></td></tr>`;
+    const i=x.i,l=r.lines[i],it=CATALOG.items[i],isLam=it.no===CATALOG.lamNo,isTr=it.no===CATALOG.trNo;
+    const ex=isTr?`<span class="lamw">такса <input class="in lam tr" data-line="${i}" data-f="base" value="${numIn(l.base)}" inputmode="decimal" placeholder="${CATALOG.transportFee!=null?numIn(CATALOG.transportFee):""}"> €</span>`
+      :isLam?`<select class="in nec" data-line="${i}" data-f="necType">${[["","вид…"],...NEC_TYPES].map(([v,t])=>`<option value="${v}" ${(l.necType||"")===v?"selected":""}>${t}</option>`).join("")}</select><span class="lamw">ламинирани <input class="in lam" data-line="${i}" data-f="lam" value="${numIn(l.lam)}" inputmode="numeric"> бр.</span>`:"";
+    const hasStk=l.item||l.issued||linkedItems(it.no).length;
+    return `<tr class="${l.used?"used":""}" data-row="${i}"><td><span class="nmt">${esc(it.name)}${l.note?`<span class="nt">${esc(l.note)}</span>`:""}</span>${l.item||l.issued?`<span class="stk" data-stk="${i}"></span>`:""}${ex}</td>
+      <td class="q"><input class="in" data-line="${i}" data-f="qty" value="${numIn(l.qty)}" placeholder="${l.used?"1":""}" inputmode="decimal" title="Количество"></td>
+      <td class="a"><input class="in" data-line="${i}" data-f="price" value="${numIn(l.price)}" placeholder="${it.price!=null?numIn(it.price):""}" inputmode="decimal" title="Цена"></td>
+      <td class="s" data-sum="${i}">${l.used?fmt(lineAmount(l)):"–"}</td>
+      <td><div class="act">${l.used?`<button class="ib" data-act="clear" data-i="${i}" title="Изчисти реда">${gl("trash","🗑")}</button>`:`<button class="ib" data-act="add" data-i="${i}" title="Добави с цената от каталога">${gl("plus","＋")}</button>`}<button class="ib ${l.note?"has":""}" data-act="note" data-i="${i}" title="Добави информация (модел, номер)">${gl("info","ℹ ▾")}</button>${hasStk?`<button class="ib stkb" data-act="stk" data-i="${i}" title="Избери артикул от склада">${gl("box","📦")}</button>`:""}</div></td></tr>`};
+  const tb=(k,t)=>E
+    ?`<table class="mt me"><colgroup><col><col style="width:12mm"><col style="width:22mm"><col style="width:20mm"><col style="width:24mm"></colgroup><thead><tr><th>${t}</th><th>к-во</th><th>цена</th><th>сума</th><th></th></tr></thead><tbody>${G[k].map(eRow).join("")}</tbody></table>`
+    :`<table class="mt"><thead><tr><th colspan="2">${t}</th></tr></thead><tbody>${G[k].map(pRow).join("")}</tbody></table>`;
+  const tot=E
+    ?`<div class="tot"><div class="nb"><span class="lb">Забележка:</span><textarea class="in" data-k="notes" rows="4">${esc(r.notes||"")}</textarea></div>
+      <div class="sum"><div class="mf-r">${L2("Обща сума")}<span class="v" data-t="sub">${fmt(c.sub)}</span>${L2("€")}</div>
+        <div class="mf-r">${L2("Отстъпка")}${P("discountPct",{list:"discount",w:"w22"})}${L2("%")}${L2("общо")}<span class="v" data-t="disc">${c.discount?"− "+fmt(c.discount):"–"}</span>${L2("€")}</div>
+        <div class="mf-r">${L2("Авансово изплатени")}${P("advance",{ro:Array.isArray(r.payments)})}${L2("€")}</div>
+        <div class="mf-r">${L2("Доплащане в деня на ритуала")}<span class="v" data-t="rest">${fmt(c.rest)}</span>${L2("€")}</div></div>
+      <div class="church">Църковните такси <b>НЕ СА ВКЛ.</b> В ЦЕНАТА НА ДОГОВОРА</div></div>`
+    :`<div class="tot"><div class="nb"><span class="lb">Забележка:</span><div class="nv">${esc(notes)}</div></div>
       <div class="sum"><div class="mf-r">${L2("Обща сума")}<span class="v">${fmt(c.sub)}</span>${L2("€")}</div>
         <div class="mf-r">${L2("Отстъпка")}<span class="v w14">${c.pct?numIn(c.pct):""}</span>${L2("%")}${L2("общо")}<span class="v">${c.discount?fmt(c.discount):""}</span>${L2("€")}</div>
         <div class="mf-r">${L2("Авансово изплатени")}<span class="v">${c.advance?fmt(c.advance):""}</span>${L2("€")}</div>
         <div class="mf-r">${L2("Доплащане в деня на ритуала")}<span class="v">${fmt(c.rest)}</span>${L2("€")}</div></div>
       <div class="church">Църковните такси <b>НЕ СА ВКЛ.</b> В ЦЕНАТА НА ДОГОВОРА</div>
-      <div class="mf-r" style="margin-top:8mm">${L2("Заявител подпис:")}<span class="v"></span></div></div></div>
+      <div class="mf-r" style="margin-top:8mm">${L2("Заявител подпис:")}<span class="v"></span></div></div>`;
+  return `<div class="sheet ${E?"em":"pm"} mfp mf2">
+  ${brand?`<div class="mf-brand sm">${esc(mfBrandName())}</div>`:""}
+  ${tb("fees",MF_SECS[0][1])}${tb("svc",MF_SECS[1][1])}${tb("san",MF_SECS[2][1])}
+  <div class="${E?"p2e":"p2"}">${tb("goods",MF_SECS[3][1])}
+    ${tot}</div>
   </div>`}
 const L2=t=>`<span class="lb">${t}</span>`;
-// допълнителни полета при попълване (печатат се само във формуляра на агенцията)
-function mfExtra(r,mode){if(mode==="print"||!mod("mform"))return "";const cr=/крем/i.test(r.kind||""),Rw=f=>p1Row(r,mode,{t:"row",f});
-  return `<div class="sec"><span class="n">+</span>ЗА ДОГОВОРА (печата се във вашия формуляр)</div>`
-    +Rw([{k:"deathDate",l:"Дата на смъртта",type:"date",w:"w34"},{k:"deathPlace",l:"Място на смъртта"}])
-    +Rw([{k:"actNo",l:"Акт за смърт №",w:"w26"},{k:"actDate",l:"от дата",type:"date",w:"w34"},{k:"church",l:"Черква"}])
-    +(cr?Rw([{k:"urnPlace",l:"Място на полагане"},{k:"urnDate",l:"дата",type:"date",w:"w34"},{k:"urnTime",l:"час",w:"w18"}])
-        +Rw([{k:"urnParcel",l:"Парцел/блок",w:"w18"},{k:"urnRow",l:"ред",w:"w14"},{k:"urnNiche",l:"гроб/ниша",w:"w18"}])
-      :Rw([{k:"burialArea",l:"Погребение в",type:"select",opts:[["","—"],["София","София"],["Провинция","Провинция"]],w:"w30"}]))
-    +Rw([{k:"graveOwner",l:"Гробът е за н-ците на"}])
-    +Rw([{k:"lastBuried",l:"Последен погребан"},{k:"graveState",l:"Състояние на гроба"}])
-    +Rw([{k:"appEgn",l:"ЕГН на заявителя",w:"w34"},{k:"appLk",l:"Л.К. №",w:"w30"},{k:"appLkDate",l:"изд. на",type:"date",w:"w34"}])
-    +Rw([{l:"Адрес на заявителя:"},{k:"appEntr",l:"вх.",w:"w10"},{k:"appFloor",l:"ет.",w:"w10"},{k:"appApt",l:"ап.",w:"w10"}])}
 // при печат / преглед: с името на агенцията най-горе или без
 function mfAskBrand(){return new Promise(res=>{let done=false;const fin=v=>{if(!done){done=true;res(v)}};
   openModal({title:"Кой формуляр?",body:`<p style="margin-top:0">Как да излезе заявката?</p><p class="muted" style="margin-bottom:0">„${esc(mfBrandName())}“ се изписва най-горе на първата страница. Без брандировка горе пише само „Агенция за траурни услуги“.</p>`,
@@ -2787,7 +2843,7 @@ function mobileForm(r){
 function renderSheets(){
   const y=window.scrollY,a=document.activeElement,ak=a&&(a.dataset.k||(a.dataset.line?a.dataset.line+"/"+a.dataset.f:""));
   const form=mfWanted();
-  $("#sheets").innerHTML=mfSwitch(form)+(form?mobileForm(CURRENT):page1(CURRENT,"edit")+page2(CURRENT,"edit"));
+  $("#sheets").innerHTML=mfSwitch(form)+(form?mobileForm(CURRENT):mod("mform")?mfPage1(CURRENT,false,"edit")+mfPage2(CURRENT,false,"edit"):page1(CURRENT,"edit")+page2(CURRENT,"edit"));
   $("#sheets").classList.toggle("mf-on",form);
   refresh(); window.scrollTo(0,y);permLock();
   if(ak){const el=ak.includes("/")?$(`[data-line="${ak.split("/")[0]}"][data-f="${ak.split("/")[1]}"]`):$(`#sheets [data-k="${ak}"]`);el&&el.focus()}
@@ -2805,6 +2861,7 @@ function refresh(){ // преизчислява сумите без да пре�
   const mk=$('#sheets [data-mirror=kindText]');if(mk)mk.textContent=CURRENT.kind||"погребение/кремация";
   const m1=$('#sheets [data-mirror=number]');if(m1)m1.textContent=CURRENT.number;
   const m2=$('#sheets [data-mirror=reqDate]');if(m2)m2.textContent=bgDate(CURRENT.reqDate);
+  const m4=$('#sheets [data-mirror=d40]');if(m4)m4.textContent=bgDate(mf40(CURRENT.deathDate))||"";
   $("#chipTotal").textContent=eur(c.total);$("#chipRest").textContent=eur(c.rest);
   $("#chipPaid").classList.toggle("hidden",!CURRENT.paid);
   const bp=$("#btnPaid");bp.textContent="Плащания"+(Array.isArray(CURRENT.payments)&&CURRENT.payments.length?" ("+CURRENT.payments.length+")":"");bp.classList.toggle("on",!!CURRENT.paid);
@@ -2867,6 +2924,7 @@ function lineInput(i,f,val){
 const sheets=$("#sheets");
 sheets.addEventListener("input",e=>{const el=e.target;if(!CURRENT)return;
   if(el.dataset.line!==undefined){lineInput(+el.dataset.line,el.dataset.f,el.value)}
+  else if(el.dataset.nm!==undefined){CURRENT.decName=mfJoin([0,1,2].map(i=>($(`#sheets [data-nm="${i}"]`)||{}).value))}
   else if(el.dataset.k&&el.type!=="checkbox"&&el.tagName!=="SELECT"){setField(el.dataset.k,MONEY.has(el.dataset.k)?num(el.value):el.value)}
   refresh();setDirty(true)});
 sheets.addEventListener("change",e=>{const el=e.target;if(!CURRENT)return;
@@ -2878,6 +2936,8 @@ sheets.addEventListener("change",e=>{const el=e.target;if(!CURRENT)return;
   else setField(el.dataset.k,MONEY.has(el.dataset.k)?num(el.value):el.value);
   refresh();setDirty(true)});
 sheets.addEventListener("click",e=>{
+  const mk=e.target.closest("[data-mfkind],[data-mfarea]"); // Милениум: погребение / кремация, София / провинция
+  if(mk){if(mk.dataset.mfkind)CURRENT.kind=mk.dataset.mfkind;else CURRENT.burialArea=CURRENT.burialArea===mk.dataset.mfarea?"":mk.dataset.mfarea;refresh();setDirty(true);renderSheets();return}
   const sw=e.target.closest("[data-mfv]");if(sw){try{localStorage.setItem(MF_KEY,sw.dataset.mfv)}catch(x){}renderSheets();return}
   const cb=e.target.closest("[data-combo]");
   if(cb){e.preventDefault();const k=cb.dataset.for,inp=$(`#sheets [data-k="${k}"]`);
@@ -6997,7 +7057,7 @@ function platformShow(P){
 }
 /* ---------- версия: показва се долу в менюто и при вход; ако сайтът е обновен, излиза лента ---------- */
 const APP_VERSION="1.0",APP_DATE="19.11.2026";
-const APP_BUILD="34"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
+const APP_BUILD="35"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
 /* „Какво ново“ — най-новата версия най-отгоре. При всяко публикуване: нов ред тук + APP_VERSION/APP_DATE.
    Пише се на езика на служителите (какво виждат/правят), не технически. */
 const CHANGELOG=[

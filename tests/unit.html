@@ -201,6 +201,14 @@ function run(){
       ["Услуга на фирмата",300,"Лекар",100,250,"02 ум",1]));
   T("тихият вид е само за milenium; другаде остават старите знаци",()=>eq(E(`[AGENCY_MODS.milenium.includes("calm"),calmOn(),gl("trash","🗑")]`),[true,false,"🗑"]));
   T("печатният формуляр не ползва класа на мобилната форма",()=>eq(E(`(()=>{const r=newRequest();return [/class="sheet pm mfp"/.test(mfPage1(r,false)),/class="sheet pm mf[" ]/.test(mfPage1(r,false)+mfPage2(r,true))]})()`),[true,false]));
+  T("екранът за попълване е като договора, с бутон Погребение / Кремация",()=>eq(E(`(()=>{const r=newRequest();r.kind="погребение";const a=mfPage1(r,false,"edit");
+      r.kind="кремация";const b=mfPage1(r,false,"edit");r.kind="";const c=mfPage1(r,false,"edit");
+      return [/data-mfkind="погребение"/.test(a)&&/data-mfkind="кремация"/.test(a),/data-k="deathDate"/.test(a),/data-k="cemetery"/.test(a),/data-k="urnPlace"/.test(a),
+        /data-k="urnPlace"/.test(b),/data-k="cemetery"/.test(b),/data-k="cemetery"/.test(c)||/data-k="urnPlace"/.test(c),/data-nm="0"/.test(a)]})()`),
+      [true,true,true,false,true,false,false,true]));
+  T("страница 2 на екрана: цени по раздели, организация, аванс",()=>eq(E(`(()=>{const r=newRequest();const h=mfPage2(r,false,"edit");
+      return [/data-line="0" data-f="price"/.test(h),/data-k="orgFee"/.test(h),/data-k="notes"/.test(h),/data-k="advance"/.test(h),/data-t="rest"/.test(h)]})()`),[true,true,true,true,true]));
+  T("име, презиме и фамилия се събират обратно в едно име",()=>eq(E(`[mfJoin(["Стоян","Иванов","Стойков"]),mfJoin(["Стоян"," ","Стойков "]),mfJoin(["","",""])]`),["Стоян Иванов Стойков","Стоян Стойков",""]));
   T("посрещащият екран е само за milenium",()=>eq(E(`[AGENCY_MODS.milenium.includes("welcome"),welcomeShow({name:"Иван"}),document.getElementById("welcome")]`),[true,null,null]));
   G("Милениум: Камера / Погребална агенция");
   T("без модула всички разписки са на една фирма",()=>eq(E(`[curFirm(),srFirmOf({}),srFirmOf({firm:"b"}),srStockOk()]`),["","","",true]));
