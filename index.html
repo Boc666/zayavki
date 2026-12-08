@@ -2734,8 +2734,8 @@ function mfPage1(r,brand,mode="print"){const E=mode!=="print",L=t=>`<span class=
   <div class="mf-r">${L("Място на смъртта:")}${V("deathPlace")}${L("Съобщение за смърт №")}${V("noticeNo","w18")}${L("от дата")}${D("noticeDate","w22")}</div>
   <div class="mf-r"><span class="d40">${L("40 дни се навършват на")}<span class="v w30" data-mirror="d40">${esc(bgDate(d40)||"")}</span></span>${L("Лекар издал съобщ.:")}${V("noticeDoctor")}</div>
   ${kindBox}
-  <div class="mf-grave"><div class="crosses"><span>†</span><span>†</span><span>†</span></div>
-    <div class="gi"><div class="mf-r">${L("Гроба е за н-ците на")}${V("graveOwner")}</div><div class="mf-r">${L("Последен погребан:")}${V("lastBuried")}</div><div class="mf-r">${L("Състояние на гробното място:")}${V("graveState")}</div></div></div>
+  ${E&&cr?"":`<div class="mf-grave"><div class="crosses"><span>†</span><span>†</span><span>†</span></div>
+    <div class="gi"><div class="mf-r">${L("Гроба е за н-ците на")}${V("graveOwner")}</div><div class="mf-r">${L("Последен погребан:")}${V("lastBuried")}</div><div class="mf-r">${L("Състояние на гробното място:")}${V("graveState")}</div></div></div>`}
   <div class="mf-r" style="margin-top:2.5mm">${L("Заявител:")}${V("appName")}</div><div class="mf-s" style="text-align:center;margin:-1.5mm 0 1.2mm">/име, презиме и фамилия/</div>
   <div class="mf-r">${L("ЕГН")}${B("appEgn",10)}${L("Л.К.№")}${B("appLk",9)}${L("изд. на")}${D("appLkDate")}</div>
   <div class="mf-r">${L("Адрес: гр./с.")}${V("appCity")}${L("ж.к./ул.")}${V("appStreet")}${L("бл./№")}${V("appNo","w14")}${L("вх.")}${V("appEntr",E?"w10":"w8")}${L("ет.")}${V("appFloor",E?"w10":"w8")}${L("ап.")}${V("appApt",E?"w10":"w8")}</div>
