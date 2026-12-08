@@ -206,6 +206,9 @@ function run(){
       return [/data-mfkind="погребение"/.test(a)&&/data-mfkind="кремация"/.test(a),/data-k="deathDate"/.test(a),/data-k="cemetery"/.test(a),/data-k="urnPlace"/.test(a),
         /data-k="urnPlace"/.test(b),/data-k="cemetery"/.test(b),/data-k="cemetery"/.test(c)||/data-k="urnPlace"/.test(c),/data-nm="0"/.test(a),/data-k="graveOwner"/.test(a),/data-k="graveOwner"/.test(b),/Последен погребан/.test(mfPage1(r,false))]})()`),
       [true,true,true,false,true,false,false,true,true,false,true]));
+  T("кое от трите гробни места се използва: избира се на екрана, отбелязва се при печат",()=>eq(E(`(()=>{const r=newRequest();r.kind="погребение";r.graveSlot=2;
+      const a=mfPage1(r,false,"edit"),p=mfPage1(r,false);
+      return [(a.match(/data-mfslot="\\d"/g)||[]).length,/data-mfslot="2" class="on"/.test(a),/data-mfslot="1" class="on"/.test(a),(p.match(/<span class="on">/g)||[]).length]})()`),[3,true,false,1]));
   T("страница 2 на екрана: цени по раздели, организация, аванс",()=>eq(E(`(()=>{const r=newRequest();const h=mfPage2(r,false,"edit");
       return [/data-line="0" data-f="price"/.test(h),/data-k="orgFee"/.test(h),/data-k="notes"/.test(h),/data-k="advance"/.test(h),/data-t="rest"/.test(h)]})()`),[true,true,true,true,true]));
   T("име, презиме и фамилия се събират обратно в едно име",()=>eq(E(`[mfJoin(["Стоян","Иванов","Стойков"]),mfJoin(["Стоян"," ","Стойков "]),mfJoin(["","",""])]`),["Стоян Иванов Стойков","Стоян Стойков",""]));

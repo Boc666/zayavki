@@ -645,7 +645,9 @@ html.mx-calm main>section:not(.hidden),html.mx-calm body.intro #tab-dash .kpis,h
 .mfp .x::after{content:"";position:absolute;inset:9mm 10mm 3mm;background:linear-gradient(to top right,transparent calc(50% - .7px),#111 50%,transparent calc(50% + .7px)),linear-gradient(to top left,transparent calc(50% - .7px),#111 50%,transparent calc(50% + .7px))}
 .mfp .circ{border:1.5px solid #111;border-radius:50%;padding:0 2mm}
 .mfp .mf-grave{display:grid;grid-template-columns:auto 1fr;gap:6mm;align-items:center}
-.mfp .crosses{display:flex;gap:5mm}.mfp .crosses span{width:18mm;height:22mm;border:1px solid #111;display:flex;justify-content:center;padding-top:2mm;font-size:14pt}
+.mfp .crosses{display:flex;gap:5mm}.mfp .crosses>*{width:18mm;height:22mm;border:1px solid #111;display:flex;flex-direction:column;align-items:center;gap:2mm;padding-top:2mm;font:14pt "Times New Roman",Times,serif;color:#111;background:#fff}
+.mfp .crosses>* b{font:700 15pt Arial,Helvetica,sans-serif}.mfp .crosses>.on{border:2.5px solid #111}
+.mfp .crosses button{cursor:pointer}.mfp .crosses button.on{background:#f3eee6;box-shadow:inset 0 -3px 0 #8a6d3b}.mfp .crosses button:focus-visible{outline:2px solid #8a6d3b;outline-offset:1px}
 .mfp table.mt{width:100%;border-collapse:collapse;font-size:9.5pt;margin:0 0 3mm}
 .mfp .mt th{text-align:left;font-style:italic;text-decoration:underline;padding:.5mm 2mm;border:1px solid #111;font-size:9.5pt}
 .mfp .mt td{border:1px solid #111;padding:.4mm 2mm;font-style:italic;font-weight:700;height:5.2mm;line-height:1.2}
@@ -2734,7 +2736,7 @@ function mfPage1(r,brand,mode="print"){const E=mode!=="print",L=t=>`<span class=
   <div class="mf-r">${L("Място на смъртта:")}${V("deathPlace")}${L("Съобщение за смърт №")}${V("noticeNo","w18")}${L("от дата")}${D("noticeDate","w22")}</div>
   <div class="mf-r"><span class="d40">${L("40 дни се навършват на")}<span class="v w30" data-mirror="d40">${esc(bgDate(d40)||"")}</span></span>${L("Лекар издал съобщ.:")}${V("noticeDoctor")}</div>
   ${kindBox}
-  ${E&&cr?"":`<div class="mf-grave"><div class="crosses"><span>†</span><span>†</span><span>†</span></div>
+  ${E&&cr?"":`<div class="mf-grave"><div class="crosses">${[1,2,3].map(n=>{const on=+r.graveSlot===n;return E?`<button type="button" data-mfslot="${n}" class="${on?"on":""}" aria-pressed="${on}" title="Гробно място ${n}">†<b>${on?"✓":""}</b></button>`:`<span class="${on?"on":""}">†<b>${on?"✓":""}</b></span>`}).join("")}</div>
     <div class="gi"><div class="mf-r">${L("Гроба е за н-ците на")}${V("graveOwner")}</div><div class="mf-r">${L("Последен погребан:")}${V("lastBuried")}</div><div class="mf-r">${L("Състояние на гробното място:")}${V("graveState")}</div></div></div>`}
   <div class="mf-r" style="margin-top:2.5mm">${L("Заявител:")}${V("appName")}</div><div class="mf-s" style="text-align:center;margin:-1.5mm 0 1.2mm">/име, презиме и фамилия/</div>
   <div class="mf-r">${L("ЕГН")}${B("appEgn",10)}${L("Л.К.№")}${B("appLk",9)}${L("изд. на")}${D("appLkDate")}</div>
@@ -2936,8 +2938,8 @@ sheets.addEventListener("change",e=>{const el=e.target;if(!CURRENT)return;
   else setField(el.dataset.k,MONEY.has(el.dataset.k)?num(el.value):el.value);
   refresh();setDirty(true)});
 sheets.addEventListener("click",e=>{
-  const mk=e.target.closest("[data-mfkind],[data-mfarea]"); // Милениум: погребение / кремация, София / провинция
-  if(mk){if(mk.dataset.mfkind)CURRENT.kind=mk.dataset.mfkind;else CURRENT.burialArea=CURRENT.burialArea===mk.dataset.mfarea?"":mk.dataset.mfarea;refresh();setDirty(true);renderSheets();return}
+  const mk=e.target.closest("[data-mfkind],[data-mfarea],[data-mfslot]"); // Милениум: погребение / кремация, София / провинция, кое гробно място
+  if(mk){if(mk.dataset.mfkind)CURRENT.kind=mk.dataset.mfkind;else if(mk.dataset.mfslot)CURRENT.graveSlot=+CURRENT.graveSlot===+mk.dataset.mfslot?null:+mk.dataset.mfslot;else CURRENT.burialArea=CURRENT.burialArea===mk.dataset.mfarea?"":mk.dataset.mfarea;refresh();setDirty(true);renderSheets();return}
   const sw=e.target.closest("[data-mfv]");if(sw){try{localStorage.setItem(MF_KEY,sw.dataset.mfv)}catch(x){}renderSheets();return}
   const cb=e.target.closest("[data-combo]");
   if(cb){e.preventDefault();const k=cb.dataset.for,inp=$(`#sheets [data-k="${k}"]`);
