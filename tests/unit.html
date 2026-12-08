@@ -201,6 +201,7 @@ function run(){
       ["Услуга на фирмата",300,"Лекар",100,250,"02 ум",1]));
   T("тихият вид е само за milenium; другаде остават старите знаци",()=>eq(E(`[AGENCY_MODS.milenium.includes("calm"),calmOn(),gl("trash","🗑")]`),[true,false,"🗑"]));
   T("печатният формуляр не ползва класа на мобилната форма",()=>eq(E(`(()=>{const r=newRequest();return [/class="sheet pm mfp"/.test(mfPage1(r,false)),/class="sheet pm mf[" ]/.test(mfPage1(r,false)+mfPage2(r,true))]})()`),[true,false]));
+  T("посрещащият екран е само за milenium",()=>eq(E(`[AGENCY_MODS.milenium.includes("welcome"),welcomeShow({name:"Иван"}),document.getElementById("welcome")]`),[true,null,null]));
   G("Милениум: Камера / Погребална агенция");
   T("без модула всички разписки са на една фирма",()=>eq(E(`[curFirm(),srFirmOf({}),srFirmOf({firm:"b"}),srStockOk()]`),["","","",true]));
   T("разписките без фирма са на камерата; отделни номера по фирма",()=>eq(E(`(()=>{const om=AGENCY_MODS.__t;AGENCY_MODS[""]=["firm2"];const oS=SR;try{

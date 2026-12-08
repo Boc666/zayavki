@@ -609,6 +609,16 @@ table.wsp-t .d{color:#4b5a8a;font-style:italic;font-size:9.5pt}
 html.mx-calm :is(nav.tabs .nsec,.card h3,table.list th,table.cat th,.pd-sec,.perm-grid .h,.kpi .k,.mf-sec,.tb-gl,.gs-grp,.wh-k,.whint,.sr-ac .g,.tile .k,#menu .mh,.cal-h,.wn-old){text-transform:none;letter-spacing:0}
 html.mx-calm :is(nav.tabs .nsec,.kpi .k,.tile .k,.wh-k,table.list th,table.cat th){font-size:12px}
 html.mx-calm main>section:not(.hidden),html.mx-calm body.intro #tab-dash .kpis,html.mx-calm body.intro #tab-dash .card,html.mx-calm main>section.mx-enter *{animation:none!important}
+#welcome{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;-webkit-backdrop-filter:blur(14px) saturate(.9);backdrop-filter:blur(14px) saturate(.9);background:color-mix(in srgb,var(--bg) 62%,transparent);opacity:0;transition:opacity .25s ease}
+#welcome.on{opacity:1}
+#welcome .w{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:24px}
+#welcome img{width:64px;height:64px;object-fit:contain;border-radius:12px;margin-bottom:8px}
+#welcome .ag{font:500 20px var(--ui);color:var(--text)}
+#welcome .hi{font-size:14px;color:var(--text2)}
+#welcome .bar{width:160px;height:2px;background:var(--border-soft);border-radius:2px;overflow:hidden;margin-top:12px}
+#welcome .bar i{display:block;height:100%;width:0;background:var(--bronze);animation:wBar 1s ease-out forwards}
+@keyframes wBar{to{width:100%}}
+@media(prefers-reduced-motion:reduce){#welcome{transition:none}#welcome .bar i{animation:none;width:100%}}
 .gly{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;flex:0 0 auto}
 .sr-link .gly{margin-right:4px}
 .mfp{font-family:"Times New Roman",Times,serif;color:#111;font-size:10.5pt}
@@ -2127,7 +2137,7 @@ if(SITE)try{localStorage.setItem(AG_KEY,SITE)}catch(e){}
 // агенции със собствен адрес: след потвърждение на имейла или смяна на паролата (линковете водят към app.memoriox.eu) се връщат на своя адрес
 const OWN_SITES=["milenium"];
 // допълнителни модули по агенция. firm2: втора фирма (склад, стокови разписки и фактури към тях с отделна поредица); b2b: продажби на други агенции
-const AGENCY_MODS={milenium:["firm2","b2b","mform","calm"]};
+const AGENCY_MODS={milenium:["firm2","b2b","mform","calm","welcome"]};
 // „тих“ вид (модул calm): без поздрав, без главни разредени етикети, иконки вместо емоджита, без анимация при отваряне
 const calmOn=()=>mod("calm");
 const calmSync=()=>document.documentElement.classList.toggle("mx-calm",calmOn());
@@ -6987,7 +6997,7 @@ function platformShow(P){
 }
 /* ---------- версия: показва се долу в менюто и при вход; ако сайтът е обновен, излиза лента ---------- */
 const APP_VERSION="1.0",APP_DATE="19.11.2026";
-const APP_BUILD="33"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
+const APP_BUILD="34"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
 /* „Какво ново“ — най-новата версия най-отгоре. При всяко публикуване: нов ред тук + APP_VERSION/APP_DATE.
    Пише се на езика на служителите (какво виждат/правят), не технически. */
 const CHANGELOG=[
@@ -7131,15 +7141,24 @@ async function agencyBars(){
   $$("#noteBars [data-own]").forEach(b=>b.onclick=()=>ownGo(b.dataset.own));
   $$("#noteBars [data-nx]").forEach(b=>b.onclick=()=>{try{const s=JSON.parse(sessionStorage.getItem("zayavki-seen")||"[]");s.push(+b.dataset.nx);sessionStorage.setItem("zayavki-seen",JSON.stringify(s))}catch(e){}b.closest(".nbar").style.display="none"});
 }
+// посрещащ екран след вход (модул welcome): размазан фон, логото и името на агенцията, тънка лента ~1 сек.
+function welcomeShow(u){if(!mod("welcome"))return null;
+  const w=document.createElement("div");w.id="welcome";w.setAttribute("role","status");
+  const src=($("#sideLogo img")||{}).src||"",first=String((u&&u.name)||"").trim().split(/\s+/)[0];
+  w.innerHTML=`<div class="w">${src&&!/\/$/.test(src)?`<img src="${esc(src)}" alt="">`:""}<div class="ag">${esc(SETTINGS.agency||SETTINGS.short||"")}</div><div class="hi">Добре дошли${first?", "+esc(first):""}</div><div class="bar"><i></i></div></div>`;
+  document.body.appendChild(w);void w.offsetWidth;w.classList.add("on");return {t0:Date.now(),w}}
+async function welcomeHide(h){if(!h)return;const left=1100-(Date.now()-h.t0);if(left>0)await new Promise(r=>setTimeout(r,left));
+  h.w.classList.remove("on");setTimeout(()=>h.w.remove(),300)}
 const playIntro=()=>{document.body.classList.add("intro");setTimeout(()=>document.body.classList.remove("intro"),900)};
 async function loginAs(u,why){
+  const wh=welcomeShow(u);
   ME=u;u.lastLogin=new Date().toISOString();sessionStorage.setItem("uid",u.id);
   if(CLOUD){rpc("touch_login").catch(()=>{});if(!SHARED)await loadShared()}else await saveUsers();
   if(why==="Вход")audit("Вход");
   $("#auth").classList.add("hidden");lastAct=Date.now();
   if(CLOUD&&PAID_RETURN)setTimeout(()=>toast("Благодарим! Плащането е прието. Достъпът се обновява до минута."),900);
   setTimeout(()=>mxBellRefresh(),1500);
-  playIntro();applyUser();showTab(firstTab());agencyBars();
+  playIntro();applyUser();showTab(firstTab());agencyBars();welcomeHide(wh);
   let _nt=null;try{_nt=localStorage.getItem("memoriox-newtour")}catch(e){}
   if(_nt)setTimeout(()=>startTour(()=>{if(needsOnboarding())openOnboarding(0)}),500);
   else if(needsOnboarding()&&!sessionStorage.getItem("zayavki-ob-later"))setTimeout(()=>openOnboarding(0),500);
