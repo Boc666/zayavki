@@ -641,7 +641,7 @@ html.mx-calm main>section:not(.hidden),html.mx-calm body.intro #tab-dash .kpis,h
 .mfp .two{display:grid;grid-template-columns:1fr 1fr;border:1px solid #111;margin:1mm 0 2mm}
 .mfp .two>div{padding:1.5mm 3mm 0;position:relative}
 .mfp .two>div+div{border-left:1px solid #111}
-.mfp .two h4{text-align:center;margin:0 0 1mm;font-style:italic;font-size:12pt}
+.mfp .one h4,.mfp .two h4{text-align:center;margin:0 0 1mm;font-style:italic;font-size:12pt}
 .mfp .x::after{content:"";position:absolute;inset:9mm 10mm 3mm;background:linear-gradient(to top right,transparent calc(50% - .7px),#111 50%,transparent calc(50% + .7px)),linear-gradient(to top left,transparent calc(50% - .7px),#111 50%,transparent calc(50% + .7px))}
 .mfp .circ{border:1.5px solid #111;border-radius:50%;padding:0 2mm}
 .mfp .mf-grave{display:grid;grid-template-columns:auto 1fr;gap:6mm;align-items:center}
@@ -2716,6 +2716,7 @@ function mfPage1(r,brand,mode="print"){const E=mode!=="print",L=t=>`<span class=
   const kindBox=E
     ?`<div class="mf-kind" role="group" aria-label="Погребение или кремация">${[["погребение","ПОГРЕБЕНИЕ"],["кремация","КРЕМАЦИЯ"]].map(([v,t])=>`<button type="button" data-mfkind="${v}" class="${r.kind===v?"on":""}" aria-pressed="${r.kind===v}">${t}</button>`).join("")}</div>
       ${bu||cr?`<div class="one">${bu?burial():crem()}</div>`:`<div class="one mf-pick">Изберете погребение или кремация</div>`}`
+    :bu||cr?`<div class="one"><h4>${bu?"ПОГРЕБЕНИЕ":"КРЕМАЦИЯ"}</h4>${bu?burial():crem()}</div>` // на хартия — само избраното
     :`<div class="two">
     <div class="${cr?"x":""}"><h4>ПОГРЕБЕНИЕ</h4>${bu||!cr?burial():`<div class="mf-r" style="justify-content:center;gap:8mm">${L("София")}${L("Провинция")}</div>`+BLANK(L("Черква:")+e,L("Ритуал:")+e,L("гробищен парк")+e,L("дата")+e+L("ден")+e+L("час")+e,L("парцел")+e+L("ред")+e+L("гроб")+e)}</div>
     <div class="${bu?"x":""}"><h4>КРЕМАЦИЯ</h4>${cr?crem():BLANK(L("Ритуал:")+e,L("Зала рит.:")+e,L("Черква:")+e,L("дата")+e+L("час")+e+L("ден")+e,L("Място на полагане")+e,L("парцел/блок")+e+L("ред")+e+L("гроб/ниша")+e)}</div>
@@ -2736,7 +2737,7 @@ function mfPage1(r,brand,mode="print"){const E=mode!=="print",L=t=>`<span class=
   <div class="mf-r">${L("Място на смъртта:")}${V("deathPlace")}${L("Съобщение за смърт №")}${V("noticeNo","w18")}${L("от дата")}${D("noticeDate","w22")}</div>
   <div class="mf-r"><span class="d40">${L("40 дни се навършват на")}<span class="v w30" data-mirror="d40">${esc(bgDate(d40)||"")}</span></span>${L("Лекар издал съобщ.:")}${V("noticeDoctor")}</div>
   ${kindBox}
-  ${E&&cr?"":`<div class="mf-grave"><div class="crosses">${[1,2,3].map(n=>{const on=+r.graveSlot===n;return E?`<button type="button" data-mfslot="${n}" class="${on?"on":""}" aria-pressed="${on}" title="Гробно място ${n}">†<b>${on?"✓":""}</b></button>`:`<span class="${on?"on":""}">†<b>${on?"✓":""}</b></span>`}).join("")}</div>
+  ${cr?"":`<div class="mf-grave"><div class="crosses">${[1,2,3].map(n=>{const on=+r.graveSlot===n;return E?`<button type="button" data-mfslot="${n}" class="${on?"on":""}" aria-pressed="${on}" title="Гробно място ${n}">†<b>${on?"✓":""}</b></button>`:`<span class="${on?"on":""}">†<b>${on?"✓":""}</b></span>`}).join("")}</div>
     <div class="gi"><div class="mf-r">${L("Гроба е за н-ците на")}${V("graveOwner")}</div><div class="mf-r">${L("Последен погребан:")}${V("lastBuried")}</div><div class="mf-r">${L("Състояние на гробното място:")}${V("graveState")}</div></div></div>`}
   <div class="mf-r" style="margin-top:2.5mm">${L("Заявител:")}${V("appName")}</div><div class="mf-s" style="text-align:center;margin:-1.5mm 0 1.2mm">/име, презиме и фамилия/</div>
   <div class="mf-r">${L("ЕГН")}${B("appEgn",10)}${L("Л.К.№")}${B("appLk",9)}${L("изд. на")}${D("appLkDate")}</div>
@@ -7059,7 +7060,7 @@ function platformShow(P){
 }
 /* ---------- версия: показва се долу в менюто и при вход; ако сайтът е обновен, излиза лента ---------- */
 const APP_VERSION="1.0",APP_DATE="19.11.2026";
-const APP_BUILD="36"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
+const APP_BUILD="37"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
 /* „Какво ново“ — най-новата версия най-отгоре. При всяко публикуване: нов ред тук + APP_VERSION/APP_DATE.
    Пише се на езика на служителите (какво виждат/правят), не технически. */
 const CHANGELOG=[

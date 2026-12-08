@@ -206,6 +206,9 @@ function run(){
       return [/data-mfkind="погребение"/.test(a)&&/data-mfkind="кремация"/.test(a),/data-k="deathDate"/.test(a),/data-k="cemetery"/.test(a),/data-k="urnPlace"/.test(a),
         /data-k="urnPlace"/.test(b),/data-k="cemetery"/.test(b),/data-k="cemetery"/.test(c)||/data-k="urnPlace"/.test(c),/data-nm="0"/.test(a),/data-k="graveOwner"/.test(a),/data-k="graveOwner"/.test(b),/Последен погребан/.test(mfPage1(r,false))]})()`),
       [true,true,true,false,true,false,false,true,true,false,true]));
+  T("при печат излиза само избраното: погребение или кремация",()=>eq(E(`(()=>{const r=newRequest();r.kind="кремация";const c=mfPage1(r,false);r.kind="погребение";const b=mfPage1(r,false);r.kind="";const n=mfPage1(r,false);
+      return [/ПОГРЕБЕНИЕ/.test(c),/КРЕМАЦИЯ/.test(c),/Последен погребан/.test(c),/ПОГРЕБЕНИЕ/.test(b),/КРЕМАЦИЯ/.test(b),/Последен погребан/.test(b),/ПОГРЕБЕНИЕ/.test(n)&&/КРЕМАЦИЯ/.test(n)]})()`),
+      [false,true,false,true,false,true,true]));
   T("кое от трите гробни места се използва: избира се на екрана, отбелязва се при печат",()=>eq(E(`(()=>{const r=newRequest();r.kind="погребение";r.graveSlot=2;
       const a=mfPage1(r,false,"edit"),p=mfPage1(r,false);
       return [(a.match(/data-mfslot="\\d"/g)||[]).length,/data-mfslot="2" class="on"/.test(a),/data-mfslot="1" class="on"/.test(a),(p.match(/<span class="on">/g)||[]).length]})()`),[3,true,false,1]));
