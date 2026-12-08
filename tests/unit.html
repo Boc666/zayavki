@@ -188,6 +188,17 @@ function run(){
       const R=srAgReport(L,"2026-12-01","2026-12-31");return R.map(A=>[A.name,A.docs,A.sum,A.inv,A.items.map(I=>[I.name,I.qty,I.qtyInv,I.sum])])})()`),
       [["Агенция Мир",2,650,450,[["Ковчег",3,2,600],["Обличане",1,1,50]]],["Иван",1,30,0,[["Венец",1,0,30]]]]));
 
+  G("Милениум: заявка като техния договор");
+  T("модулът mform е само за milenium",()=>eq(E(`[AGENCY_MODS.milenium.includes("mform"),mod("mform")]`),[true,false]));
+  T("името на починалия се дели на име, презиме, фамилия",()=>eq(E(`[mfName("Стоян Иванов Стойков"),mfName("Стоян Стойков"),mfName("Мария Иванова Петрова-Колева Димова"),mfName("")]`),
+      [["Стоян","Иванов","Стойков"],["Стоян","","Стойков"],["Мария","Иванова","Петрова-Колева Димова"],["","",""]]));
+  T("40 дни от датата на смъртта (денят на смъртта е първи)",()=>eq(E(`[mf40("2026-11-21"),mf40(""),mf40("x")]`),["2026-12-30","",""]));
+  T("разделите се познават по името, ако не са избрани",()=>eq(E(`[mfSecOf({name:"Ковчег"}),mfSecOf({name:"Тоалет + грим/макияж/пакетаж"}),mfSecOf({name:"Изкопаване на гробно място"}),mfSecOf({name:"Хладилна камера"}),mfSecOf({name:"Ковчег",sec:"svc"})]`),
+      ["goods","san","fees","svc","svc"]));
+  T("страница 2: редовете по раздели, с организацията и лекаря",()=>eq(E(`(()=>{const r=newRequest();const i=CATALOG.items.findIndex(x=>x.name==="Ковчег");
+      r.lines[i].used=true;r.lines[i].price=250;r.lines[i].note="02 ум";r.orgFee=300;r.doctorOn=true;r.doctorFee=100;
+      const G=mfGroups(r);const k=G.goods.find(x=>x.name==="Ковчег");return [G.fees[0].name,G.fees[0].amount,G.svc[0].name,G.svc[0].amount,k.amount,k.note,G.goods.filter(x=>x.used).length]})()`),
+      ["Услуга на фирмата",300,"Лекар",100,250,"02 ум",1]));
   G("Милениум: Камера / Погребална агенция");
   T("без модула всички разписки са на една фирма",()=>eq(E(`[curFirm(),srFirmOf({}),srFirmOf({firm:"b"}),srStockOk()]`),["","","",true]));
   T("разписките без фирма са на камерата; отделни номера по фирма",()=>eq(E(`(()=>{const om=AGENCY_MODS.__t;AGENCY_MODS[""]=["firm2"];const oS=SR;try{
