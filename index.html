@@ -605,41 +605,47 @@ table.wsp-t .d{color:#4b5a8a;font-style:italic;font-size:9.5pt}
 .sr-ac .h:first-child{border-top:0;margin-top:0}
 .sr-link{font-size:11.5px;margin-top:4px;color:var(--ok)}
 .sr-link .lnk{background:none;border:0;padding:0;margin-left:6px;color:var(--text2);text-decoration:underline;cursor:pointer;font:inherit}
-.mf{font-family:"Times New Roman",Times,serif;color:#111;font-size:10.5pt}
-.sheet.mf{padding-top:6mm;padding-bottom:6mm}
-.mf .mf-brand{text-align:center;font-weight:700;font-size:15pt;letter-spacing:.6pt;text-transform:uppercase;margin:0 0 1mm}
-.mf .mf-brand.sm{font-size:11pt;margin-bottom:2mm}
-.mf .mf-h1{text-align:center;font-weight:700;font-style:italic;font-size:17pt;letter-spacing:1.5pt;margin:0 0 1.5mm}
-.mf .mf-today{text-align:center;font-weight:700;font-style:italic;font-size:12pt;display:flex;justify-content:center;align-items:flex-end;gap:2mm}
-.mf .mf-h2{text-align:center;font-weight:700;font-style:italic;font-size:16pt;letter-spacing:7pt;margin:1.5mm 0 .5mm}
-.mf .mf-p{text-align:center;font-size:9pt;line-height:1.3;margin-bottom:2.5mm}
-.mf .mf-s{font-size:7.5pt;font-style:italic;text-align:center}
-.mf .mf-r{display:flex;align-items:flex-end;gap:1.6mm;margin:0 0 .9mm}
-.mf .lb{font-weight:700;font-style:italic;white-space:nowrap}
-.mf .v{flex:1 1 0;min-width:8mm;border-bottom:1px solid #111;min-height:4.2mm;padding:0 1mm;font-family:Arial,Helvetica,sans-serif;font-size:9.5pt;white-space:nowrap;overflow:hidden}
-.mf .v.w8{flex:0 0 8mm}.mf .v.w14{flex:0 0 14mm}.mf .v.w18{flex:0 0 18mm}.mf .v.w22{flex:0 0 22mm}.mf .v.w30{flex:0 0 30mm}
-.mf .bx{display:inline-flex;border:1.5px solid #111;flex:0 0 auto}
-.mf .bx i{width:5.4mm;height:6mm;border-right:1px solid #111;display:flex;align-items:center;justify-content:center;font-style:normal;font-family:Arial,Helvetica,sans-serif;font-size:11pt}
-.mf .bx i:last-child{border-right:0}
-.mf .d40{display:inline-flex;align-items:flex-end;gap:1.6mm;border:3px double #111;padding:.6mm 2mm;flex:1 1 0}
-.mf .two{display:grid;grid-template-columns:1fr 1fr;border:1px solid #111;margin:1mm 0 2mm}
-.mf .two>div{padding:1.5mm 3mm 0;position:relative}
-.mf .two>div+div{border-left:1px solid #111}
-.mf .two h4{text-align:center;margin:0 0 1mm;font-style:italic;font-size:12pt}
-.mf .x::after{content:"";position:absolute;inset:9mm 10mm 3mm;background:linear-gradient(to top right,transparent calc(50% - .7px),#111 50%,transparent calc(50% + .7px)),linear-gradient(to top left,transparent calc(50% - .7px),#111 50%,transparent calc(50% + .7px))}
-.mf .circ{border:1.5px solid #111;border-radius:50%;padding:0 2mm}
-.mf .mf-grave{display:grid;grid-template-columns:auto 1fr;gap:6mm;align-items:center}
-.mf .crosses{display:flex;gap:5mm}.mf .crosses span{width:15mm;height:15mm;border:1px solid #111;display:flex;justify-content:center;padding-top:2mm;font-size:14pt}
-.mf table.mt{width:100%;border-collapse:collapse;font-size:9pt;margin:0 0 1.5mm}
-.mf .mt th{text-align:left;font-style:italic;text-decoration:underline;padding:.5mm 2mm;border:1px solid #111;font-size:9.5pt}
-.mf .mt td{border:1px solid #111;padding:.2mm 2mm;font-style:italic;font-weight:700;height:3.9mm;line-height:1.15}
-.mf .mt td.a{width:30mm;text-align:center;font-style:normal;font-weight:400;font-family:Arial,Helvetica,sans-serif}
-.mf .mt .nt{font-weight:400;font-family:Arial,Helvetica,sans-serif;font-style:normal;margin-left:2mm}
-.mf .p2{display:grid;grid-template-columns:1.1fr 1fr;gap:3mm;align-items:start}
-.mf .tot{border:1px solid #111;padding:3mm;display:flex;flex-direction:column;gap:3mm}
-.mf .tot .nv{min-height:22mm;font-family:Arial,Helvetica,sans-serif;font-size:10pt;white-space:pre-wrap}
-.mf .tot .sum{border:1px solid #111;padding:2mm 2mm 0}
-.mf .church{text-align:center;font-size:10pt}
+/* тих вид (модул calm, само за избрани агенции) */
+html.mx-calm :is(nav.tabs .nsec,.card h3,table.list th,table.cat th,.pd-sec,.perm-grid .h,.kpi .k,.mf-sec,.tb-gl,.gs-grp,.wh-k,.whint,.sr-ac .g,.tile .k,#menu .mh,.cal-h,.wn-old){text-transform:none;letter-spacing:0}
+html.mx-calm :is(nav.tabs .nsec,.kpi .k,.tile .k,.wh-k,table.list th,table.cat th){font-size:12px}
+html.mx-calm main>section:not(.hidden),html.mx-calm body.intro #tab-dash .kpis,html.mx-calm body.intro #tab-dash .card,html.mx-calm main>section.mx-enter *{animation:none!important}
+.gly{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;flex:0 0 auto}
+.sr-link .gly{margin-right:4px}
+.mfp{font-family:"Times New Roman",Times,serif;color:#111;font-size:10.5pt}
+.sheet.mfp{padding-top:10mm;padding-bottom:10mm}
+.mfp .mf-brand{text-align:center;font-weight:700;font-size:15pt;letter-spacing:.6pt;text-transform:uppercase;margin:0 0 1mm}
+.mfp .mf-brand.sm{font-size:11pt;margin-bottom:2mm}
+.mfp .mf-h1{text-align:center;font-weight:700;font-style:italic;font-size:17pt;letter-spacing:1.5pt;margin:0 0 1.5mm}
+.mfp .mf-today{text-align:center;font-weight:700;font-style:italic;font-size:12pt;display:flex;justify-content:center;align-items:flex-end;gap:2mm}
+.mfp .mf-h2{text-align:center;font-weight:700;font-style:italic;font-size:16pt;letter-spacing:7pt;margin:1.5mm 0 .5mm}
+.mfp .mf-p{text-align:center;font-size:9pt;line-height:1.3;margin-bottom:2.5mm}
+.mfp .mf-s{font-size:7.5pt;font-style:italic;text-align:center}
+.mfp .mf-r{display:flex;align-items:flex-end;gap:1.6mm;margin:0 0 3.2mm}
+.mfp .lb{font-weight:700;font-style:italic;white-space:nowrap}
+.mfp .v{flex:1 1 0;min-width:8mm;border-bottom:1px solid #111;min-height:5mm;padding:0 1mm;font-family:Arial,Helvetica,sans-serif;font-size:9.5pt;white-space:nowrap;overflow:hidden}
+.mfp .v.w8{flex:0 0 8mm}.mfp .v.w14{flex:0 0 14mm}.mfp .v.w18{flex:0 0 18mm}.mfp .v.w22{flex:0 0 22mm}.mfp .v.w30{flex:0 0 30mm}
+.mfp .bx{display:inline-flex;border:1.5px solid #111;flex:0 0 auto}
+.mfp .bx i{width:5.4mm;height:6mm;border-right:1px solid #111;display:flex;align-items:center;justify-content:center;font-style:normal;font-family:Arial,Helvetica,sans-serif;font-size:11pt}
+.mfp .bx i:last-child{border-right:0}
+.mfp .d40{display:inline-flex;align-items:flex-end;gap:1.6mm;border:3px double #111;padding:.6mm 2mm;flex:1 1 0}
+.mfp .two{display:grid;grid-template-columns:1fr 1fr;border:1px solid #111;margin:1mm 0 2mm}
+.mfp .two>div{padding:1.5mm 3mm 0;position:relative}
+.mfp .two>div+div{border-left:1px solid #111}
+.mfp .two h4{text-align:center;margin:0 0 1mm;font-style:italic;font-size:12pt}
+.mfp .x::after{content:"";position:absolute;inset:9mm 10mm 3mm;background:linear-gradient(to top right,transparent calc(50% - .7px),#111 50%,transparent calc(50% + .7px)),linear-gradient(to top left,transparent calc(50% - .7px),#111 50%,transparent calc(50% + .7px))}
+.mfp .circ{border:1.5px solid #111;border-radius:50%;padding:0 2mm}
+.mfp .mf-grave{display:grid;grid-template-columns:auto 1fr;gap:6mm;align-items:center}
+.mfp .crosses{display:flex;gap:5mm}.mfp .crosses span{width:18mm;height:22mm;border:1px solid #111;display:flex;justify-content:center;padding-top:2mm;font-size:14pt}
+.mfp table.mt{width:100%;border-collapse:collapse;font-size:9.5pt;margin:0 0 3mm}
+.mfp .mt th{text-align:left;font-style:italic;text-decoration:underline;padding:.5mm 2mm;border:1px solid #111;font-size:9.5pt}
+.mfp .mt td{border:1px solid #111;padding:.4mm 2mm;font-style:italic;font-weight:700;height:5.2mm;line-height:1.2}
+.mfp .mt td.a{width:30mm;text-align:center;font-style:normal;font-weight:400;font-family:Arial,Helvetica,sans-serif}
+.mfp .mt .nt{font-weight:400;font-family:Arial,Helvetica,sans-serif;font-style:normal;margin-left:2mm}
+.mfp .p2{display:grid;grid-template-columns:1.1fr 1fr;gap:3mm;align-items:start}
+.mfp .tot{border:1px solid #111;padding:3mm;display:flex;flex-direction:column;gap:3mm}
+.mfp .tot .nv{min-height:22mm;font-family:Arial,Helvetica,sans-serif;font-size:10pt;white-space:pre-wrap}
+.mfp .tot .sum{border:1px solid #111;padding:2mm 2mm 0}
+.mfp .church{text-align:center;font-size:10pt}
 .inv-title{text-align:center;font-weight:700;font-size:20pt;letter-spacing:5pt;margin:4mm 0 .5mm}
 .inv-sub{text-align:center;font-size:11pt;margin-bottom:1mm}
 .inv-orig{text-align:center;font-size:9pt;letter-spacing:2pt;color:#5d564d;margin-bottom:3mm}
@@ -2121,7 +2127,15 @@ if(SITE)try{localStorage.setItem(AG_KEY,SITE)}catch(e){}
 // агенции със собствен адрес: след потвърждение на имейла или смяна на паролата (линковете водят към app.memoriox.eu) се връщат на своя адрес
 const OWN_SITES=["milenium"];
 // допълнителни модули по агенция. firm2: втора фирма (склад, стокови разписки и фактури към тях с отделна поредица); b2b: продажби на други агенции
-const AGENCY_MODS={milenium:["firm2","b2b","mform"]};
+const AGENCY_MODS={milenium:["firm2","b2b","mform","calm"]};
+// „тих“ вид (модул calm): без поздрав, без главни разредени етикети, иконки вместо емоджита, без анимация при отваряне
+const calmOn=()=>mod("calm");
+const calmSync=()=>document.documentElement.classList.toggle("mx-calm",calmOn());
+// иконка за бутон: при тихия вид — тънка линия, иначе досегашният знак
+const GLY={trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/>',plus:'<path d="M12 5v14M5 12h14"/>',
+  star:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.1"/>',
+  box:'<path d="M20 7.5 12 3 4 7.5v9L12 21l8-4.5zM4 7.5l8 4.5 8-4.5M12 12v9"/>'};
+const gl=(k,old)=>calmOn()?`<svg class="gly" viewBox="0 0 24 24" aria-hidden="true">${GLY[k]}</svg>`:old;
 const mod=k=>(AGENCY_MODS[(typeof AG!=="undefined"&&AG&&AG.code)||SITE]||[]).includes(k);
 const ownSiteUrl=code=>OWN_SITES.includes(code)&&SITE!==code&&/\.memoriox\.eu$/.test(location.hostname)?"https://"+code+".memoriox.eu/":"";
 const netErr=()=>{srvDown();const e=new Error("Няма интернет връзка. Промяната НЕ е записана.");e.net=true;return e};
@@ -2308,7 +2322,7 @@ function bgDate(iso){if(!iso)return"";const[y,m,d]=iso.split("-");return `${d}.$
 function todayISO(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
 function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-function toast(m,warn){const t=$("#toast");t.textContent=m;t.classList.toggle("warn",!!warn);t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),warn?6000:2600)}
+function toast(m,warn){const t=$("#toast");if(calmOn())m=String(m).replace(/\s*[✔✓]\uFE0F?/g,"").replace(/^★\s*/,"");t.textContent=m;t.classList.toggle("warn",!!warn);t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),warn?6000:2600)}
 function ageAt(birth,at){if(!birth)return"";const b=new Date(birth+"T12:00"),a=at?new Date(at+"T12:00"):new Date();
   let y=a.getFullYear()-b.getFullYear();if(a.getMonth()<b.getMonth()||(a.getMonth()===b.getMonth()&&a.getDate()<b.getDate()))y--;return y>=0&&y<130?String(y):""}
 function egnBirth(e){ // ЕГН -> дата на раждане (само ако ЕГН е валидно)
@@ -2561,15 +2575,15 @@ function page2(r,mode){
     const lamIn=isLam?`<select class="in nec" data-line="${i}" data-f="necType" title="Вид некролог. Цената се смята по ценоразписа в „Некролози“">${[["","вид…"],...NEC_TYPES].map(([v,t])=>`<option value="${v}" ${(l.necType||"")===v?"selected":""}>${t}</option>`).join("")}</select>
       <span class="lamw" title="Колко от некролозите да са ламинирани (${fmt(lamPriceOf(l))} € на брой)">ламинирани <input class="in lam" data-line="${i}" data-f="lam" value="${numIn(l.lam)}" inputmode="numeric"> бр.</span>`:"";
     const hasStk=l.item||l.issued||linkedItems(it.no).length;
-    const stkB=hasStk?`<button class="ib stkb" data-act="stk" data-i="${i}" title="Избери артикул от склада">📦</button>`:"";
+    const stkB=hasStk?`<button class="ib stkb" data-act="stk" data-i="${i}" title="Избери артикул от склада">${gl("box","📦")}</button>`:"";
     const stkS=l.item||l.issued?`<span class="stk" data-stk="${i}"></span>`:"";
     return `<tr class="${l.used?"used":""}" data-row="${i}"><td class="c">${it.no}</td><td class="nm"><span class="nmw"><span class="nmt">${esc(it.name)}${note}</span>${stkS}${lamIn}${trIn}</span></td>
       <td><input class="in" data-line="${i}" data-f="qty" value="${numIn(l.qty)}" placeholder="${isTr?"км":(l.used?"1":"")}" inputmode="decimal" title="${esc(it.unit||"")}"></td>
       <td><input class="in" data-line="${i}" data-f="price" value="${numIn(l.price)}" placeholder="${it.price!=null?numIn(it.price):(isTr?"€/км":"")}" inputmode="decimal"></td>
       <td class="m" data-sum="${i}">${l.used?fmt(lineAmount(l)):"–"}</td>
-      <td><div class="act">${l.used?`<button class="ib" data-act="clear" data-i="${i}" title="Изчисти реда">🗑</button>`:`<button class="ib" data-act="add" data-i="${i}" title="Добави с цената от каталога">＋</button>`}
-        <button class="ib star" data-act="rec" data-i="${i}" title="Препоръчителна цена${it.price!=null?": "+fmt(it.price)+" €":" (не е зададена)"}">★</button>
-        <button class="ib ${l.note?"has":""}" data-act="note" data-i="${i}" title="Добави информация">ℹ ▾</button>${stkB}</div></td></tr>`;
+      <td><div class="act">${l.used?`<button class="ib" data-act="clear" data-i="${i}" title="Изчисти реда">${gl("trash","🗑")}</button>`:`<button class="ib" data-act="add" data-i="${i}" title="Добави с цената от каталога">${gl("plus","＋")}</button>`}
+        <button class="ib star" data-act="rec" data-i="${i}" title="Препоръчителна цена${it.price!=null?": "+fmt(it.price)+" €":" (не е зададена)"}">${gl("star","★")}</button>
+        <button class="ib ${l.note?"has":""}" data-act="note" data-i="${i}" title="Добави информация">${gl("info","ℹ ▾")}</button>${stkB}</div></td></tr>`;
   }).join("");
   const cols=mode==="print"
     ?`<col style="width:9mm"><col><col style="width:17mm"><col style="width:23mm"><col style="width:24mm">`
@@ -2639,7 +2653,7 @@ const mfDateBoxes=iso=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(iso||"");return m
 function mfPage1(r,brand){const V=(k,cls="")=>`<span class="v ${cls}">${esc(r[k]??"")}</span>`,D=(k,cls="")=>`<span class="v ${cls}">${esc(bgDate(r[k])||"")}</span>`,L=t=>`<span class="lb">${t}</span>`;
   const [f,m,l]=mfName(r.decName),cr=/крем/i.test(r.kind||""),bu=/погреб/i.test(r.kind||""),d40=mf40(r.deathDate);
   const area=a=>r.burialArea===a?`<span class="circ">${a}</span>`:a;
-  return `<div class="sheet pm mf">
+  return `<div class="sheet pm mfp">
   ${brand?`<div class="mf-brand">${esc(mfBrandName())}</div>`:""}
   <div class="mf-h1">АГЕНЦИЯ ЗА ТРАУРНИ УСЛУГИ</div>
   <div class="mf-today">Днес на <span class="v w30">${esc(bgDate(r.reqDate)||"")}</span> се сключи настоящият</div>
@@ -2676,7 +2690,7 @@ function mfPage1(r,brand){const V=(k,cls="")=>`<span class="v ${cls}">${esc(r[k]
   </div>`}
 function mfPage2(r,brand){const G=mfGroups(r),c=calc(r),notes=String(r.notes||"").trim();
   const tb=(k,t)=>`<table class="mt"><thead><tr><th colspan="2">${t}</th></tr></thead><tbody>${G[k].map(x=>`<tr><td>${esc(x.name)}${x.note?`<span class="nt">${esc(x.note)}</span>`:""}</td><td class="a">${x.used?fmt(x.amount):"—"}</td></tr>`).join("")}</tbody></table>`;
-  return `<div class="sheet pm mf mf2">
+  return `<div class="sheet pm mfp mf2">
   ${brand?`<div class="mf-brand sm">${esc(mfBrandName())}</div>`:""}
   ${tb("fees",MF_SECS[0][1])}${tb("svc",MF_SECS[1][1])}${tb("san",MF_SECS[2][1])}
   <div class="p2">${tb("goods",MF_SECS[3][1])}
@@ -2739,11 +2753,11 @@ function mobileForm(r){
   const svc=CATALOG.items.map((it,i)=>{const l=r.lines[i];
     return `<div class="mf-svc${l.used?" used":""}" data-row="${i}">
       <div class="mf-svc-h"><b>${it.no}. ${esc(it.name)}</b>${l.note?`<small>${esc(l.note)}</small>`:""}
-        ${l.used?`<button class="ib" type="button" data-act="clear" data-i="${i}" aria-label="Махни ${esc(it.name)}">Махни</button>`:`<button class="ib" type="button" data-act="add" data-i="${i}" aria-label="Добави ${esc(it.name)}">＋ Добави</button>`}</div>
+        ${l.used?`<button class="ib" type="button" data-act="clear" data-i="${i}" aria-label="Махни ${esc(it.name)}">Махни</button>`:`<button class="ib" type="button" data-act="add" data-i="${i}" aria-label="Добави ${esc(it.name)}">${gl("plus","＋")} Добави</button>`}</div>
       ${l.used?`<div class="mf-3">${L("К-во"+(it.unit?" ("+esc(it.unit)+")":""),`<input class="in" data-line="${i}" data-f="qty" value="${numIn(l.qty)}" placeholder="1" inputmode="decimal">`)}
         ${L("Ед. цена €",`<input class="in" data-line="${i}" data-f="price" value="${numIn(l.price)}" placeholder="${it.price!=null?numIn(it.price):""}" inputmode="decimal">`)}
         <div class="mf-f"><span>Сума €</span><b class="mf-sum" data-sum="${i}">${fmt(lineAmount(l))}</b></div></div>
-        <div class="mf-acts"><button class="ib" type="button" data-act="note" data-i="${i}">ℹ Бележка</button><button class="ib" type="button" data-act="rec" data-i="${i}">★ Препоръчителна цена</button></div>`:""}
+        <div class="mf-acts"><button class="ib" type="button" data-act="note" data-i="${i}">${gl("info","ℹ")} Бележка</button><button class="ib" type="button" data-act="rec" data-i="${i}">${gl("star","★")} Препоръчителна цена</button></div>`:""}
     </div>`}).join("");
   return `<div class="mf">
     <h3 class="mf-sec">Заявка</h3>
@@ -2817,19 +2831,19 @@ function lineInput(i,f,val){
     l.base=num(val);
     if(val!==""&&!l.used){activateLine(l,it);if(l.base==null)l.base=num(val);
       const p=$(`[data-line="${i}"][data-f="price"]`);if(p&&l.price!=null)p.value=numIn(l.price);
-      const btn=$(`tr[data-row="${i}"] [data-act=add]`);if(btn){btn.outerHTML=`<button class="ib" data-act="clear" data-i="${i}" title="Изчисти реда">🗑</button>`}}
+      const btn=$(`tr[data-row="${i}"] [data-act=add]`);if(btn){btn.outerHTML=`<button class="ib" data-act="clear" data-i="${i}" title="Изчисти реда">${gl("trash","🗑")}</button>`}}
     return;
   }
   if(f==="lam"){
     l.lam=num(val);if(l.lam!=null)l.lam=Math.max(0,Math.round(l.lam));
     if(l.lam&&l.lamPrice==null)l.lamPrice=CATALOG.lamPrice??0; // цената се „замразява“ за тази заявка
     if(val!==""&&!l.used){l.used=true;if(l.price==null&&it.price!=null){l.price=it.price;const p=$(`[data-line="${i}"][data-f="price"]`);if(p)p.value=numIn(it.price)}
-      const btn=$(`tr[data-row="${i}"] [data-act=add]`);if(btn){btn.outerHTML=`<button class="ib" data-act="clear" data-i="${i}" title="Изчисти реда">🗑</button>`}}
+      const btn=$(`tr[data-row="${i}"] [data-act=add]`);if(btn){btn.outerHTML=`<button class="ib" data-act="clear" data-i="${i}" title="Изчисти реда">${gl("trash","🗑")}</button>`}}
     return;
   }
   if(f==="necType"){
     l.necType=val||null;
-    if(val&&!l.used){activateLine(l,it);const btn=$(`tr[data-row="${i}"] [data-act=add]`);if(btn){btn.outerHTML=`<button class="ib" data-act="clear" data-i="${i}" title="Изчисти реда">🗑</button>`}}
+    if(val&&!l.used){activateLine(l,it);const btn=$(`tr[data-row="${i}"] [data-act=add]`);if(btn){btn.outerHTML=`<button class="ib" data-act="clear" data-i="${i}" title="Изчисти реда">${gl("trash","🗑")}</button>`}}
     necAuto(i);return;
   }
   if(f==="qty"||f==="price"){
@@ -2837,7 +2851,7 @@ function lineInput(i,f,val){
     if(val!==""&&!l.used){const hadPrice=l.price!=null;activateLine(l,it);if(f==="price")l.price=num(val);
       if(f==="qty"&&!hadPrice&&l.price!=null){const p=$(`[data-line="${i}"][data-f="price"]`);if(p)p.value=numIn(l.price)}
       if(it.no===CATALOG.trNo&&l.base!=null){const bi=$(`[data-line="${i}"][data-f="base"]`);if(bi)bi.value=numIn(l.base)}
-      const btn=$(`tr[data-row="${i}"] [data-act=add]`);if(btn){btn.outerHTML=`<button class="ib" data-act="clear" data-i="${i}" title="Изчисти реда">🗑</button>`}}
+      const btn=$(`tr[data-row="${i}"] [data-act=add]`);if(btn){btn.outerHTML=`<button class="ib" data-act="clear" data-i="${i}" title="Изчисти реда">${gl("trash","🗑")}</button>`}}
   }
 }
 const sheets=$("#sheets");
@@ -3128,7 +3142,7 @@ function mxCount(root){if(MX_RM||!root)return;root.querySelectorAll(".kpi .v").f
   requestAnimationFrame(step)})}
 addEventListener("resize",()=>mxPill());
 function showTab(name){
-  closeMenu();$("aside.side").classList.remove("open");
+  calmSync();closeMenu();$("aside.side").classList.remove("open");
   if(ME&&!canTab(name)){toast("Нямате достъп до този раздел.",true);name=firstTab()}
   if(name==="edit"&&!CURRENT&&!can("req","edit"))name="list";
   const navOf={edit:"list",inv:"list",ws:"wsl",stats:"fin",costs:"fin"};
@@ -4548,7 +4562,7 @@ $("#srBody").addEventListener("focusout",e=>{if(e.target.dataset&&e.target.datas
 window.addEventListener("scroll",()=>srAcHide(),true);
 /* падащо меню под „Наименование“: артикулите от склада, които отговарят на написаното */
 function srLinkTag(l,ed){const it=itemById(l.item);
-  return `<div class="sr-link">📦 от склада${it?` · налични ${numIn(it.stock)} ${esc(it.unit)}`:""}${ed?` <button type="button" class="lnk" data-unlink="${esc(l.item)}" title="Перото да не е от склада">махни връзката</button>`:""}</div>`}
+  return `<div class="sr-link">${gl("box","📦")} от склада${it?` · налични ${numIn(it.stock)} ${esc(it.unit)}`:""}${ed?` <button type="button" class="lnk" data-unlink="${esc(l.item)}" title="Перото да не е от склада">махни връзката</button>`:""}</div>`}
 function srAcHide(){const b=$("#srAc");if(b)b.classList.add("hidden")}
 function srAcShow(inp){const x=SR.items[SRID];if(!x||!x.stock||inp.disabled){srAcHide();return}
   const i=+inp.dataset.l,l=x.lines[i];if(!l)return;const M=srMatches(l.name).slice(0,60),typed=!!String(l.name||"").trim();
@@ -4746,7 +4760,7 @@ function renderNkOrders(){
       <td><input class="ui-in money" data-o="price" value="${numIn(o.price)}" inputmode="decimal" placeholder="${nkAutoPh(o)}"></td>
       <td class="money" data-oa><b>${fmt(necOrderAmount(o))}</b></td>
       <td><input class="ui-in" data-o="note" value="${esc(o.note||"")}"></td>
-      <td><button class="btn small danger" data-odel title="Изтрий">🗑</button></td></tr>`).join("")}</tbody>`+
+      <td><button class="btn small danger" data-odel title="Изтрий">${gl("trash","🗑")}</button></td></tr>`).join("")}</tbody>`+
     (os.length?"":`<tbody><tr><td colspan="9" class="muted">Няма отделни поръчки. Натиснете „＋ Добави поръчка“.</td></tr></tbody>`);
 }
 const nkAutoPh=o=>{const t=necroPrice(o.type,o.qty);return t==null?"няма ценоразпис":"авт. "+numIn(t)};
@@ -4767,7 +4781,7 @@ function renderNkExp(){
     es.map(x=>`<tr data-eid="${x.id}"><td><input class="ui-in" type="date" data-e="date" value="${esc(x.date)}"></td>
       <td><input class="ui-in" data-e="desc" value="${esc(x.desc)}" list="nkExpList" placeholder="напр. ламинати"></td>
       <td><input class="ui-in money" data-e="amount" value="${numIn(x.amount)}" inputmode="decimal"></td>
-      <td><button class="btn small danger" data-edel title="Изтрий">🗑</button></td></tr>`).join("")}</tbody>`+
+      <td><button class="btn small danger" data-edel title="Изтрий">${gl("trash","🗑")}</button></td></tr>`).join("")}</tbody>`+
     `<tfoot><tr><td colspan="2" style="text-align:right"><b>Общо</b></td><td class="money"><b data-etot>${eur(NECRO.expenses.reduce((s,x)=>s+(x.amount||0),0))}</b></td><td></td></tr></tfoot>`;
 }
 $("#nkAddExp").onclick=()=>{NECRO.expenses.push({id:uid(),date:todayISO(),desc:"",amount:null});renderNkExp();nkSaveSoon();const f=$("#nkExp [data-e=desc]");f&&f.focus()};
@@ -5358,7 +5372,8 @@ async function renderDash(){
   const all=await allReqs(),real=all.filter(r=>!r.sample),today=todayISO(),ym=today.slice(0,7);
   const dt=new Date().toLocaleDateString("bg-BG",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   const h=new Date().getHours(),first=((ME&&ME.name)||"").trim().split(/\s+/)[0];
-  $("#dashHello").innerHTML=esc(h<11?"Добро утро":h<18?"Добър ден":"Добър вечер")+(first?', <em class="mx">'+esc(first)+'</em>':"");
+  if(calmOn()){const d=new Date().toLocaleDateString("bg-BG",{weekday:"long",day:"numeric",month:"long"});$("#dashHello").textContent=d.charAt(0).toUpperCase()+d.slice(1)}
+  else $("#dashHello").innerHTML=esc(h<11?"Добро утро":h<18?"Добър ден":"Добър вечер")+(first?', <em class="mx">'+esc(first)+'</em>':"");
   // „Днес“: какво иска внимание сега — ритуали, камера, неплатено, помени
   const ritToday=all.filter(r=>r.ritDate===today),fin=can("fin"),seeFr=canTab("fridge"),seePm=can("req");
   const ins=seeFr?frInside():[],longest=ins.length?Math.max(...ins.map(x=>daysBetween(x.dateIn))):0;
@@ -5373,7 +5388,7 @@ async function renderDash(){
   $("#dashPm").innerHTML=pm.length?pm.slice(0,6).map(x=>{const days=Math.round((x.date-new Date(today+"T00:00:00"))/864e5);
       return `<div class="today-row"><div class="g"><b>${esc(x.r.decName||"—")}</b><div class="muted">${x.label} · ${d40fmt(x.date)} · ${days===0?"днес":days===1?"утре":"след "+days+" дни"}</div></div><span class="muted" style="font-size:12.5px">${esc(x.r.appName||"")}</span></div>`}).join("")
     :`<div class="empty">Няма помени в следващите 7 дни.</div>`;
-  $("#dashDate").textContent=dt.charAt(0).toUpperCase()+dt.slice(1);
+  $("#dashDate").textContent=calmOn()?"Ритуали, камера, плащания и помени за деня":dt.charAt(0).toUpperCase()+dt.slice(1);
   try{mxDay(all,seePm||canTab("cal")?await loadEvents():[],today)}catch(e){$("#dashDayCard").classList.add("hidden")}
   try{mxAttention(all,real,today,fin,seeFr)}catch(e){$("#dashAttnCard").classList.add("hidden")}
   setTimeout(()=>mxCount($("#tab-dash")),30);
