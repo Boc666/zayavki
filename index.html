@@ -1434,6 +1434,7 @@ main>section.mx-enter .mx-axis .ev{animation:mxGrow .55s cubic-bezier(.2,.8,.2,1
     <div class="nsec">Работа</div>
     <button data-tab="dash"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>Начално табло</button>
     <button data-tab="list"><svg viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Заявки</button>
+    <button data-tab="sr"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Стокови разписки</button>
     <button data-tab="cal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="1.5"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="8.5" cy="14.5" r=".9"/><circle cx="12" cy="14.5" r=".9"/><circle cx="15.5" cy="14.5" r=".9"/></svg>Календар</button>
     <button data-tab="wsl"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="1"/><path d="M9 4V3h6v1M9 10.5l1.5 1.5L14 8.5M9 16.5h6"/></svg>Работни листове</button>
     <div class="nsec">Клиенти и помени</div>
@@ -1444,7 +1445,6 @@ main>section.mx-enter .mx-axis .ev{animation:mxGrow .55s cubic-bezier(.2,.8,.2,1
     <button data-tab="days40"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="1.5"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8.5 15h2M13.5 15h2M8.5 18h2"/></svg>Помени</button>
     <div class="nsec">Документи и склад</div>
     <button data-tab="files"><svg viewBox="0 0 24 24"><path d="M3 6.5a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg>Документи</button>
-    <button data-tab="sr"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Стокови разписки</button>
     <button data-tab="stock"><svg viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg>Инвентар</button>
     <button data-tab="fridge"><svg viewBox="0 0 24 24"><path d="M12 3v18M5.1 7.5l13.8 9M18.9 7.5l-13.8 9"/></svg>Хладилна камера</button>
     <button data-tab="catalog"><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>Услуги и цени</button>
@@ -7060,7 +7060,7 @@ function platformShow(P){
 }
 /* ---------- версия: показва се долу в менюто и при вход; ако сайтът е обновен, излиза лента ---------- */
 const APP_VERSION="1.0",APP_DATE="19.11.2026";
-const APP_BUILD="37"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
+const APP_BUILD="38"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
 /* „Какво ново“ — най-новата версия най-отгоре. При всяко публикуване: нов ред тук + APP_VERSION/APP_DATE.
    Пише се на езика на служителите (какво виждат/правят), не технически. */
 const CHANGELOG=[
@@ -7310,7 +7310,7 @@ const HELP=[
   ["Къде се попълва фирмата ни?","<b>Настройки → Данни за фактури</b>: ЕИК, МОЛ, банка, IBAN, ДДС. Само от администратор."],
   ["Как се добавя ДДС?","С отметката „С ДДС“ във фактурата. Сумата остава същата и се разделя на основа и ДДС."],
   ["Как се печата оферта?","В заявката натиснете <b>Оферта</b>. Тя не е документ за плащане. Срокът ѝ се задава в Настройки."]]},
- {id:"sr",g:"Документи и склад",t:"Стокови разписки",tab:"sr",q:[
+ {id:"sr",g:"Работа",t:"Стокови разписки",tab:"sr",q:[
   ["Как се издава?","<b>+ Нова разписка</b>, попълнете получателя, добавете перата и натиснете <b>Печат разписка</b>."],
   ["Какво правят трите отметки?","<b>С данните на агенцията</b>: лого и „Доставчик“. <b>Изписва от склада</b>: намалява наличността. <b>Влиза в статистиката</b>: сумата се брои в отчетите."]]},
  {id:"stock",g:"Документи и склад",t:"Инвентар и склад",tab:"stock",q:[
