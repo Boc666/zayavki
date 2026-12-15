@@ -4020,7 +4020,7 @@ const wDone=key=>`<input type="checkbox" class="wdone" data-w="done.${key}" ${WS
 const wNote=(key,ph)=>{const h=reqHint(WS,key);return `<input class="ui-in" data-w="desc.${key}" value="${esc(WS.ws.desc[key]||"")}" placeholder="${esc(h?"от заявката: "+h:ph)}">`};
 const fromStock=key=>`<span class="muted" title="Разходът идва от изписаните складови артикули и не се въвежда ръчно" style="white-space:nowrap">от склада</span>`;
 function mfCamNote(k,key){const p=WS.ws.desc[key+"_ppl"]||"";
-  const max={transport:2,hearse:8}[k],ns=Array.from({length:max||0},(_,i)=>String(i+1));if(max&&p&&!ns.includes(p))ns.push(p); // по-рано записана друга бройка остава
+  const max={transport:2,hearse:2}[k],ns=Array.from({length:max||0},(_,i)=>String(i+1));if(max&&p&&!ns.includes(p))ns.push(p); // по-рано записана друга бройка остава
   const ppl=max?`<select class="ui-in" data-w="desc.${key}_ppl" aria-label="Колко човека"><option value="">колко човека</option>${ns.map(n=>`<option value="${esc(n)}" ${p===n?"selected":""}>${esc(pplText(n))}</option>`).join("")}</select>`:"";
   const t=wNote(key,MF_CAM_PH[k]||"бележка");
   return ppl?`<span class="wpair">${ppl}${t}</span>`:`<span class="wi wide">${t}</span>`}
@@ -7098,7 +7098,7 @@ function platformShow(P){
 }
 /* ---------- версия: показва се долу в менюто и при вход; ако сайтът е обновен, излиза лента ---------- */
 const APP_VERSION="1.0",APP_DATE="19.11.2026";
-const APP_BUILD="48"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
+const APP_BUILD="49"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
 /* „Какво ново“ — най-новата версия най-отгоре. При всяко публикуване: нов ред тук + APP_VERSION/APP_DATE.
    Пише се на езика на служителите (какво виждат/правят), не технически. */
 const CHANGELOG=[
