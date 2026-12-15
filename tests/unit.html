@@ -190,9 +190,6 @@ function run(){
 
   G("Милениум: заявка като техния договор");
   T("модулът mform е само за milenium",()=>eq(E(`[AGENCY_MODS.milenium.includes("mform"),mod("mform")]`),[true,false]));
-  T("името на починалия се дели на име, презиме, фамилия",()=>eq(E(`[mfName("Стоян Иванов Стойков"),mfName("Стоян Стойков"),mfName("Мария Иванова Петрова-Колева Димова"),mfName("")]`),
-      [["Стоян","Иванов","Стойков"],["Стоян","","Стойков"],["Мария","Иванова","Петрова-Колева Димова"],["","",""]]));
-  T("40 дни от датата на смъртта (денят на смъртта е първи)",()=>eq(E(`[mf40("2026-11-21"),mf40(""),mf40("x")]`),["2026-12-30","",""]));
   T("разделите се познават по името, ако не са избрани",()=>eq(E(`[mfSecOf({name:"Ковчег"}),mfSecOf({name:"Тоалет + грим/макияж/пакетаж"}),mfSecOf({name:"Изкопаване на гробно място"}),mfSecOf({name:"Хладилна камера"}),mfSecOf({name:"Ковчег",sec:"svc"})]`),
       ["goods","san","fees","svc","svc"]));
   T("страница 2: редовете по раздели, с организацията и лекаря",()=>eq(E(`(()=>{const r=newRequest();const i=CATALOG.items.findIndex(x=>x.name==="Ковчег");
@@ -200,21 +197,24 @@ function run(){
       const G=mfGroups(r);const k=G.goods.find(x=>x.name==="Ковчег");return [G.fees[0].name,G.fees[0].amount,G.svc[0].name,G.svc[0].amount,k.amount,k.note,G.goods.filter(x=>x.used).length]})()`),
       ["Услуга на фирмата",300,"Лекар",100,250,"02 ум",1]));
   T("тихият вид е само за milenium; другаде остават старите знаци",()=>eq(E(`[AGENCY_MODS.milenium.includes("calm"),calmOn(),gl("trash","🗑")]`),[true,false,"🗑"]));
-  T("печатният формуляр не ползва класа на мобилната форма",()=>eq(E(`(()=>{const r=newRequest();return [/class="sheet pm mfp"/.test(mfPage1(r,false)),/class="sheet pm mf[" ]/.test(mfPage1(r,false)+mfPage2(r,true))]})()`),[true,false]));
-  T("екранът за попълване е като договора, с бутон Погребение / Кремация",()=>eq(E(`(()=>{const r=newRequest();r.kind="погребение";const a=mfPage1(r,false,"edit");
-      r.kind="кремация";const b=mfPage1(r,false,"edit");r.kind="";const c=mfPage1(r,false,"edit");
-      return [/data-mfkind="погребение"/.test(a)&&/data-mfkind="кремация"/.test(a),/data-k="deathDate"/.test(a),/data-k="cemetery"/.test(a),/data-k="urnPlace"/.test(a),
-        /data-k="urnPlace"/.test(b),/data-k="cemetery"/.test(b),/data-k="cemetery"/.test(c)||/data-k="urnPlace"/.test(c),/data-nm="0"/.test(a),/data-k="graveOwner"/.test(a),/data-k="graveOwner"/.test(b),/Последен погребан/.test(mfPage1(r,false))]})()`),
-      [true,true,true,false,true,false,false,true,true,false,true]));
-  T("при печат излиза само избраното: погребение или кремация",()=>eq(E(`(()=>{const r=newRequest();r.kind="кремация";const c=mfPage1(r,false);r.kind="погребение";const b=mfPage1(r,false);r.kind="";const n=mfPage1(r,false);
-      return [/ПОГРЕБЕНИЕ/.test(c),/КРЕМАЦИЯ/.test(c),/Последен погребан/.test(c),/ПОГРЕБЕНИЕ/.test(b),/КРЕМАЦИЯ/.test(b),/Последен погребан/.test(b),/ПОГРЕБЕНИЕ/.test(n)&&/КРЕМАЦИЯ/.test(n)]})()`),
-      [false,true,false,true,false,true,true]));
-  T("кое от трите гробни места се използва: избира се на екрана, отбелязва се при печат",()=>eq(E(`(()=>{const r=newRequest();r.kind="погребение";r.graveSlot=2;
-      const a=mfPage1(r,false,"edit"),p=mfPage1(r,false);
-      return [(a.match(/data-mfslot="\\d"/g)||[]).length,/data-mfslot="2" class="on"/.test(a),/data-mfslot="1" class="on"/.test(a),(p.match(/<span class="on">/g)||[]).length]})()`),[3,true,false,1]));
+  const MF=body=>E(`(()=>{const oT=TEMPLATE,oM=AGENCY_MODS[""];AGENCY_MODS[""]=["mform"];try{TEMPLATE=migrateTemplate(null);${body}}finally{TEMPLATE=oT;if(oM)AGENCY_MODS[""]=oM;else delete AGENCY_MODS[""]}})()`);
+  T("Милениум: ред на разделите на страница 1",()=>eq(MF(`return TEMPLATE.p1.filter(b=>b.t==="sec").map(b=>b.text)`),
+    ["ДАННИ ЗА ПОЧИНАЛИЯ","ДАННИ ОТ СМЪРТЕН АКТ","ОРГАНИЗАЦИЯ НА ПОГРЕБЕНИЕ / КРЕМАЦИЯ","ДАННИ ЗА ЗАЯВИТЕЛЯ"]));
+  T("Милениум: новите полета на заявителя ги има, родителите ги няма",()=>eq(MF(`const k=tplFields().map(f=>f.k);return [["appEgn","appLk","appLkDate","heirsOf"].every(x=>k.includes(x)),["mother","motherEgn","father","fatherEgn","parentsAddr"].some(x=>k.includes(x)),k.includes("decName")]`),[true,false,true]));
+  T("другите агенции остават със стария шаблон",()=>eq(E(`(()=>{const t=migrateTemplate(null),k=t.p1.flatMap(b=>b.f||[]).map(f=>f.k);return [t.p1[0].text,k.includes("mother"),k.includes("heirsOf")]})()`),["ДАННИ ЗА ЗАЯВИТЕЛЯ",true,false]));
+  T("Милениум: екран и печат са по новата страница 1 + цените по раздели",()=>eq(MF(`const r=newRequest();r.heirsOf="Иван Петров";const p=buildPrint(r),e=sheetsHTML(r);
+      return [/data-k="heirsOf"/.test(e),/data-k="appEgn"/.test(e),/mf2/.test(e),(e.match(/data-k="notes"/g)||[]).length,/Иван Петров/.test(p),/mf2/.test(p),/mf-h2/.test(p)]`),[true,true,true,1,true,true,false]));
+  T("Милениум: без брандировка няма име, адрес и телефон на агенцията",()=>eq(MF(`const o=SETTINGS;SETTINGS={...o,agency:"ТЕСТ АГ",short:"ТЕСТ",addr:"ул. Х 1",gsm:"0999"};try{const r=newRequest(),a=page1(r,"print",true),b=page1(r,"print",false);
+      return [/ТЕСТ АГ/.test(a),/0999/.test(a),/ТЕСТ|0999|ул\. Х/.test(b),/АГЕНЦИЯ ЗА ТРАУРНИ УСЛУГИ/.test(b)]}finally{SETTINGS=o}`),[true,true,false,true]));
+  T("записан ритуал извън списъка не се губи в полето за избор",()=>eq(E(`(()=>{const r=newRequest();r.kind="погребение";r.ritual="църковен";return /value="църковен" selected/.test(page1(r,"edit"))})()`),true));
+  const IR=`const r=newRequest();Object.assign(r,{appName:"Мария Тестова",appCity:"София",appStreet:"ул. Роза",appNo:"5",appEgn:"0000000000",appLk:"111222333",appLkDate:"2021-06-03",heirsOf:"Иван Тестов"});const I=r.inv;`;
+  T("Милениум: данните на заявителя отиват във фактурата на физическо лице",()=>eq(MF(IR+`invFromReq(r);const h=buildInvPrint(r);return [I.buyerName,I.buyerAddr,I.buyerId,I.buyerLk,I.buyerLkDate,I.buyerHeirs,/За наследници на/.test(h),/111222333/.test(h)]`),
+    ["Мария Тестова","София, ул. Роза, 5","0000000000","111222333","2021-06-03","Иван Тестов",true,true]));
+  T("Милениум: фирма не получава данните на заявителя",()=>eq(MF(IR+`I.buyerType="company";invFromReq(r);return [I.buyerName,I.buyerId,I.buyerHeirs||""]`),["","",""]));
+  T("Милениум: промяна в заявката обновява фактурата, ръчно поправеното и издадената остават",()=>eq(MF(IR+`invFromReq(r);I.buyerId="";I.buyerName="Друг";r.appName="Нова";r.heirsOf="Петър";invFromReq(r);const a=[I.buyerName,I.buyerId,I.buyerHeirs];I.number="7";r.heirsOf="Георги";invFromReq(r);return [...a,I.buyerHeirs]`),["Друг","","Петър","Петър"]));
+  T("другите агенции: във фактурата отиват само име и адрес",()=>eq(E(`(()=>{${IR}invFromReq(r);return [I.buyerName,I.buyerId,I.buyerHeirs||""]})()`),["Мария Тестова","",""]));
   T("страница 2 на екрана: цени по раздели, организация, аванс",()=>eq(E(`(()=>{const r=newRequest();const h=mfPage2(r,false,"edit");
-      return [/data-line="0" data-f="price"/.test(h),/data-k="orgFee"/.test(h),/data-k="notes"/.test(h),/data-k="advance"/.test(h),/data-t="rest"/.test(h)]})()`),[true,true,true,true,true]));
-  T("име, презиме и фамилия се събират обратно в едно име",()=>eq(E(`[mfJoin(["Стоян","Иванов","Стойков"]),mfJoin(["Стоян"," ","Стойков "]),mfJoin(["","",""])]`),["Стоян Иванов Стойков","Стоян Стойков",""]));
+      return [/data-line="0" data-f="price"/.test(h),/data-k="orgFee"/.test(h),/data-k="advance"/.test(h),/data-t="rest"/.test(h)]})()`),[true,true,true,true]));
   T("посрещащият екран е само за milenium",()=>eq(E(`[AGENCY_MODS.milenium.includes("welcome"),welcomeShow({name:"Иван"}),document.getElementById("welcome")]`),[true,null,null]));
   G("Милениум: Камера / Погребална агенция");
   T("без модула всички разписки са на една фирма",()=>eq(E(`[curFirm(),srFirmOf({}),srFirmOf({firm:"b"}),srStockOk()]`),["","","",true]));
