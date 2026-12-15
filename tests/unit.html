@@ -203,6 +203,8 @@ function run(){
   T("Милениум: новите полета на заявителя ги има, родителите ги няма",()=>eq(MF(`const k=tplFields().map(f=>f.k);return [["appEgn","appLk","appLkDate","heirsOf"].every(x=>k.includes(x)),["mother","motherEgn","father","fatherEgn","parentsAddr"].some(x=>k.includes(x)),k.includes("decName")]`),[true,false,true]));
   T("Милениум: дата на смъртта е при починалия, датата на акта е „съставен на“",()=>eq(MF(`const i=x=>TEMPLATE.p1.findIndex(b=>(b.f||[]).some(f=>f.k===x)),sec=TEMPLATE.p1.findIndex(b=>b.text==="ДАННИ ОТ СМЪРТЕН АКТ"),f=tplFields().find(f=>f.k==="noticeDate");
       return [i("deathDate")>0&&i("deathDate")<sec,i("noticeDate")>sec,f.l]`),[true,true,"съставен на"]));
+  T("Милениум: редове в „Данни за починалия“ — без гражданство, месторождението е до семейното положение",()=>eq(MF(`const e=TEMPLATE.p1.findIndex((b,i)=>i&&b.t==="sec");return TEMPLATE.p1.slice(1,e).map(b=>b.f.filter(f=>f.k).map(f=>f.k).join())`),
+    ["decName","decEgn,decBirth,decAge","birthPlace,birthMun,decMarital","deathDate","decEdu,decSoc","decProf,decWork","resPlace,resMun","resStreet,resNo,resEntr,resFloor,resApt"]));
   T("Милениум: 40 дни се показват от датата на смъртта, не от акта",()=>eq(MF(`const r=newRequest();r.deathDate="2026-12-12";r.noticeDate="2026-12-14";
       return [page1(r,"print"),page1(r,"edit"),mobileForm(r)].map(h=>(h.match(/data-mirror="d40">([^<]*)</)||[])[1])`),["20.01.2027","20.01.2027","20.01.2027"]));
   T("помените: Милениум — от датата на смъртта; другите — от съобщението",()=>eq([MF(`return [deathOf({deathDate:"2026-12-12",noticeDate:"2026-12-14"}),deathOf({noticeDate:"2026-12-14"})]`),E(`deathOf({deathDate:"2026-12-12",noticeDate:"2026-12-14"})`)],[["2026-12-12",""],"2026-12-14"]));

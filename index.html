@@ -2515,12 +2515,16 @@ function defaultTemplate(){return {version:1,title:"ЗАЯВКА",sub:"ЗА ПО
 /* Милениум (модул mform): същата бланка, но починалият е първи, заявителят — последен, с ЕГН, лична карта и „За наследници на“ */
 function agencyTemplate(){const t=defaultTemplate();if(!mod("mform"))return t;
   const at=x=>t.p1.findIndex(b=>b.t==="sec"&&b.text.startsWith(x)),iD=at("АКТ ЗА СМЪРТ"),iN=at("СЪОБЩЕНИЕ"),iO=at("ОРГАНИЗАЦИЯ"),iB=t.p1.findIndex(b=>b.t==="bottom");
-  const PAR=["mother","father","parentsAddr"],app=t.p1.slice(1,iD),iPh=app.findIndex(b=>b.t==="row"&&b.f[0].k==="appPhone");
+  const app=t.p1.slice(1,iD),iPh=app.findIndex(b=>b.t==="row"&&b.f[0].k==="appPhone");
   app.splice(iPh,1,{t:"row",f:[{k:"appEgn",l:"ЕГН",w:"w34"},{k:"appPhone",l:"Телефон"}]},
     {t:"row",f:[{k:"appLk",l:"Лична карта №",w:"w34"},{k:"appLkDate",l:"издадена на",type:"date",w:"w34"}]},
     {t:"row",f:[{k:"heirsOf",l:"За наследници на:"}]});
-  const dec=t.p1.slice(iD+1,iN).filter(b=>!(b.t==="row"&&PAR.includes(b.f[0].k))),act=t.p1.slice(iN+1,iO);
-  dec.splice(dec.findIndex(b=>b.f.some(f=>f.k==="decBirth"))+1,0,{t:"row",f:[{k:"deathDate",l:"Дата на смъртта",type:"date",w:"w34"},{l:"40 дни",mirror:"d40"}]});
+  const act=t.p1.slice(iN+1,iO),rowOf=k=>t.p1.find(b=>b.t==="row"&&b.f.some(f=>f.k===k));
+  const dec=[rowOf("decName"),rowOf("decEgn"),
+    {t:"row",f:[{k:"birthPlace",l:"Месторождение"},{k:"birthMun",l:"Община",w:"w34"},{k:"decMarital",l:"Сем. положение",list:"marital",w:"w30"}]},
+    {t:"row",f:[{k:"deathDate",l:"Дата на смъртта",type:"date",w:"w34"},{l:"40 дни",mirror:"d40"}]},
+    {t:"row",f:[{k:"decEdu",l:"Образование",list:"edu"},{k:"decSoc",l:"Соц. група",list:"soc"}]},
+    {t:"row",f:[{k:"decProf",l:"Професия"},{k:"decWork",l:"Работи в"}]},rowOf("resPlace"),rowOf("resStreet")];
   act.forEach(b=>b.f.forEach(f=>{if(f.k==="noticeDate")f.l="съставен на"})); // датата на акта може да е различна от датата на смъртта
   t.p1=[{t:"sec",text:"ДАННИ ЗА ПОЧИНАЛИЯ"},...dec,
     {t:"sec",text:"ДАННИ ОТ СМЪРТЕН АКТ"},...act,...t.p1.slice(iO,iB),
@@ -7007,7 +7011,7 @@ function platformShow(P){
 }
 /* ---------- версия: показва се долу в менюто и при вход; ако сайтът е обновен, излиза лента ---------- */
 const APP_VERSION="1.0",APP_DATE="19.11.2026";
-const APP_BUILD="40"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
+const APP_BUILD="41"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
 /* „Какво ново“ — най-новата версия най-отгоре. При всяко публикуване: нов ред тук + APP_VERSION/APP_DATE.
    Пише се на езика на служителите (какво виждат/правят), не технически. */
 const CHANGELOG=[
