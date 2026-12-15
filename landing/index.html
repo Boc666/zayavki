@@ -13,6 +13,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>/* Коледна промоция: сама спира в края на 31.12.2026 г. (българско време) и сайтът показва редовните цени */
+if(Date.now()<Date.parse("2027-01-01T00:00:00+02:00"))document.documentElement.classList.add("promo");</script>
 <style>
 /* Посока: бюрото на агенцията — топла хартия, тъмно мастило, бронз. Тиха, точна, човешка.
    Типография: Inter Tight (заглавия, 500–600) · Inter (текст). Отличителен детайл: линиите с точки и „№“ от хартиената бланка.
@@ -45,6 +47,15 @@ em.acc{font-style:normal;color:var(--bronze)}
 .eyebrow{display:inline-flex;align-items:center;gap:12px;font-size:.875rem;font-weight:500;letter-spacing:0;color:var(--bronze)}
 .eyebrow::before{content:"";width:24px;height:0;border-top:1px dotted currentColor}
 
+
+/* ---------- коледна промоция ---------- */
+html:not(.promo) .on-promo,html.promo .off-promo{display:none!important}
+.promo-bar{display:block;background:var(--night);color:var(--night-text);text-decoration:none;text-align:center;font-size:.9375rem;line-height:1.45;padding:12px 20px}
+.promo-bar b{font-weight:600;color:#fff}
+.promo-bar u{text-underline-offset:3px;text-decoration-color:var(--bronze2);white-space:nowrap}
+.promo-bar:focus-visible{outline-offset:-4px}
+.plan .was{flex-basis:100%;color:var(--ink3);font-size:.95rem}
+.promo-note{color:var(--ink);font-weight:500}
 
 /* ---------- навигация ---------- */
 header.nav{position:sticky;top:0;z-index:50;background:rgba(251,250,247,.82);backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);border-bottom:1px solid transparent;transition:border-color .25s}
@@ -271,6 +282,8 @@ footer{border-top:1px solid var(--line);padding-block:56px calc(36px + env(safe-
 <body>
 <div id="progress" aria-hidden="true"></div>
 
+<a class="promo-bar on-promo" href="#tseni"><b>Коледна промоция:</b> Memoriox за 25 € на месец вместо 69,99 €, до 31 декември. <u>Вижте цените</u></a>
+
 <header class="nav" id="nav">
   <div class="wrap">
     <a class="brand" href="#" aria-label="Memoriox, начало"><img src="logo.png" alt="" width="34" height="34">Memoriox</a>
@@ -427,19 +440,23 @@ footer{border-top:1px solid var(--line);padding-block:56px calc(36px + env(safe-
       <span class="eyebrow">Цени</span>
       <h2>Един план, всичко включено</h2>
       <p>Първите 14 дни са безплатни, без банкова карта. След това избирате дали да плащате месечно или веднъж годишно.</p>
+      <p class="promo-note on-promo">Коледните цени са за агенции, които се регистрират до 31 декември 2026 г.</p>
     </div>
     <div class="plans">
       <div class="plan">
         <h3>Месечно</h3>
-        <div class="price"><b>69,99 €</b><span>на месец</span></div>
+        <div class="price off-promo"><b>69,99 €</b><span>на месец</span></div>
+        <div class="price on-promo"><span class="was">Редовна цена <s>69,99 €</s></span><b>25 €</b><span>на месец</span></div>
         <p class="pnote">Плащате всеки месец.</p>
         <a class="btn sec" href="https://app.memoriox.eu/?trial=1">Пробвай 14 дни безплатно</a>
       </div>
       <div class="plan best">
         <span class="badge">2 месеца подарък</span>
         <h3>Годишно</h3>
-        <div class="price"><b>690 €</b><span>на година</span></div>
-        <p class="pnote">Около 57,50 € на месец. Спестявате близо 150 € спрямо месечното плащане.</p>
+        <div class="price off-promo"><b>690 €</b><span>на година</span></div>
+        <div class="price on-promo"><span class="was">Редовна цена <s>690 €</s></span><b>250 €</b><span>на година</span></div>
+        <p class="pnote off-promo">Около 57,50 € на месец. Спестявате близо 150 € спрямо месечното плащане.</p>
+        <p class="pnote on-promo">Около 20,83 € на месец. Спестявате 50 € спрямо месечното плащане.</p>
         <a class="btn pri" href="https://app.memoriox.eu/?trial=1">Пробвай 14 дни безплатно</a>
       </div>
       <div class="plan-inc">
