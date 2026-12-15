@@ -2392,6 +2392,7 @@ function normalizeRequest(r){ // за заявки, записани с по-с�
   if(r.cemRow===undefined&&r.cemR!==undefined){r.cemRow=r.cemR;delete r.cemR}
   if(r.cemGrave===undefined&&r.cemGr!==undefined){r.cemGrave=r.cemGr;delete r.cemGr}
   if(r.doctorOn===undefined)r.doctorOn=!!r.doctorFee;
+  if(CATALOG.mf&&!r.doctorOn)r.doctorFee=null; // Милениум: няма тикче — броената цена е тази, която се вижда
   if(r.ritTime)r.ritTime=String(r.ritTime).replace(":",".");
   const base=newRequest();
   for(const k of Object.keys(base)) if(r[k]===undefined) r[k]=(k==="decCitizen"||k==="lines")?(k==="lines"?[]:""):base[k];
@@ -2734,6 +2735,7 @@ function mfLines(r){const L=r.lines||[];if(!CATALOG.mf||!L.some(l=>l.no<=36))ret
     else if(amt(n))put(106,n);
     else r.notes2=[r.notes2,n.note].filter(Boolean).join("\n")}
   return Object.values(out)}
+const docBtn=on=>on?`<button class="ib" data-act="docclear" title="Изчисти реда">${gl("trash","🗑")}</button>`:`<button class="ib" data-act="docadd" title="Добави с цената от каталога">${gl("plus","＋")}</button>`;
 function mfGroups(r){const G={fees:[],svc:[],san:[],goods:[]};
   CATALOG.items.forEach((it,i)=>{const l=r.lines[i]||{},q=l.used&&l.qty!=null&&l.qty!==1?numIn(l.qty)+" × "+fmt(l.price||0):"";
     G[mfSecOf(it)].push({name:it.name,note:[l.used?l.note||"":"",q].filter(Boolean).join(" · "),amount:lineAmount(l),used:!!l.used,empty:l.price==null,i})});
@@ -2747,8 +2749,8 @@ function mfPage2(r,brand,mode="print"){const E=mode!=="print",G=mfGroups(r),c=ca
   const nm=x=>`<span data-p2>${esc(x.name)}</span>`;
   const pRow=x=>`<tr><td>${nm(x)}${x.note?`<span class="nt">${esc(x.note)}</span>`:""}</td><td class="a">${x.used&&!x.empty?fmt(x.amount):"—"}</td></tr>${x.sub?`<tr class="sub"><td colspan="2"><span data-p2>${x.sub}</span></td></tr>`:""}`;
   const eRow=x=>{
-    if(x.k==="orgFee")return `<tr class="${x.used?"used":""}"><td>${nm(x)}<small class="sub" data-p2>${x.sub}</small></td><td class="q"></td><td class="a">${P("orgFee")}</td><td class="s">${x.used?fmt(x.amount):"–"}</td><td></td></tr>`;
-    if(x.k==="doctor")return `<tr class="${x.used?"used":""}"><td>${ck(r,"edit","doctorOn",nm(x))}</td><td class="q"></td><td class="a">${r.doctorOn?P("doctorFee"):""}</td><td class="s">${x.used?fmt(x.amount):"–"}</td><td></td></tr>`;
+    if(x.k==="orgFee")return `<tr class="${x.used?"used":""}"><td>${nm(x)}<small class="sub" data-p2>${x.sub}</small></td><td class="q"></td><td class="a">${P("orgFee")}</td><td class="s" data-ksum="orgFee">${x.used?fmt(x.amount):"–"}</td><td></td></tr>`;
+    if(x.k==="doctor")return `<tr class="${x.used?"used":""}"><td>${nm(x)}</td><td class="q"></td><td class="a">${P("doctorFee")}</td><td class="s" data-ksum="doctorFee">${x.used?fmt(x.amount):"–"}</td><td><div class="act" data-docbtn>${docBtn(x.used)}</div></td></tr>`;
     const i=x.i,l=r.lines[i],it=CATALOG.items[i],isLam=it.no===CATALOG.lamNo,isTr=it.no===CATALOG.trNo;
     const ex=isTr?`<span class="lamw">такса <input class="in lam tr" data-line="${i}" data-f="base" value="${numIn(l.base)}" inputmode="decimal" placeholder="${CATALOG.transportFee!=null?numIn(CATALOG.transportFee):""}"> €</span>`
       :isLam?`<select class="in nec" data-line="${i}" data-f="necType">${[["","вид…"],...NEC_TYPES].map(([v,t])=>`<option value="${v}" ${(l.necType||"")===v?"selected":""}>${t}</option>`).join("")}</select>`:"";
@@ -2826,7 +2828,7 @@ function mobileForm(r){
         <div class="mf-f"><span>Сума €</span><b class="mf-sum" data-sum="${i}">${fmt(lineAmount(l))}</b></div></div>
         <div class="mf-acts"><button class="ib" type="button" data-act="note" data-i="${i}">${gl("info","ℹ")} Бележка</button><button class="ib" type="button" data-act="rec" data-i="${i}">${gl("star","★")} Препоръчителна цена</button></div>`:""}
     </div>`});
-  const orgH=`<div class="mf-row">${L(CATALOG.mf?"Услуга на фирмата €":"Цена за организация €",P("orgFee"))}`,docH=`<div class="mf-f mf-ck">${ck(r,"edit","doctorOn",CATALOG.mf?"Лекар":"Лекарско присъствие")}</div>${r.doctorOn?L(CATALOG.mf?"Лекар €":"Лекарско присъствие €",P("doctorFee")):""}`;
+  const orgH=`<div class="mf-row">${L(CATALOG.mf?"Услуга на фирмата €":"Цена за организация €",P("orgFee"))}`,docH=CATALOG.mf?L("Лекар €",P("doctorFee")):`<div class="mf-f mf-ck">${ck(r,"edit","doctorOn","Лекарско присъствие")}</div>${r.doctorOn?L("Лекарско присъствие €",P("doctorFee")):""}`;
   const svc=CATALOG.mf?MF_SECS.map(([k,t])=>`<h3 class="mf-sec">${t}</h3>`+mfGroups(r)[k].map(x=>x.k==="orgFee"?orgH+"</div>":x.k==="doctor"?`<div class="mf-row">${docH}</div>`:svcA[x.i]).join("")).join(""):svcA.join("");
   return `<div class="mf">
     <h3 class="mf-sec">Заявка</h3>
@@ -2854,6 +2856,7 @@ function renderSheets(){
 function refresh(){ // преизчислява сумите без да прерисува полетата
   if(!CURRENT)return;const c=calc(CURRENT);
   CURRENT.lines.forEach((l,i)=>{const s=$(`[data-sum="${i}"]`);if(s)s.textContent=l.used?fmt(lineAmount(l)):"–";const tr=$(`tr[data-row="${i}"]`);tr&&tr.classList.toggle("used",l.used)});
+  $$("#sheets [data-ksum]").forEach(s=>{const v=CURRENT[s.dataset.ksum],on=v!=null&&v!=="";s.textContent=on?fmt(v):"–";s.closest("tr").classList.toggle("used",on);const b=s.closest("tr").querySelector("[data-docbtn]");if(b)b.innerHTML=docBtn(on)});
   const li=$(`#sheets [data-f=lam]`);if(li){const l=lineOf(CURRENT,CATALOG.lamNo);const over=l.lam>(l.qty==null?1:l.qty);li.classList.toggle("bad",!!over);li.title=over?"Ламинираните са повече от общия брой некролози!":""}
   markOverMax();stkRefresh();
   const t=$('#sheets [data-t=total]');if(t)t.textContent=fmt(c.total);
@@ -2891,6 +2894,7 @@ function setDirty(d){DIRTY=d;const s=$("#saveState");s.textContent=d?"Незап
 function setField(k,val){
   if(k==="discountPct"){let n=num(String(val??"").replace("%",""));if(n!=null)n=Math.min(100,Math.max(0,n));CURRENT[k]=n;return}
   CURRENT[k]=val;
+  if(k==="doctorFee"&&CATALOG.mf)CURRENT.doctorOn=val!=null; // Милениум: редът е постоянен, брои се щом има цена
   if(k==="ritDate"){CURRENT.ritDay=val?WEEKDAYS[new Date(val+"T12:00").getDay()]:"";const d=$('#sheets [data-k=ritDay]');if(d)d.value=CURRENT.ritDay}
   if(k==="decEgn"){const b=egnBirth(String(val).trim());if(b&&!CURRENT.decBirth){CURRENT.decBirth=b;const e=$('#sheets [data-k=decBirth]');if(e)e.value=b;setField("decBirth",b)}}
   if(k==="decBirth"||k==="noticeDate"||k==="deathDate"){const a=ageAt(CURRENT.decBirth,deathOf(CURRENT)||CURRENT.reqDate);if(a){CURRENT.decAge=a;const e=$('#sheets [data-k=decAge]');if(e)e.value=a}}
@@ -2950,6 +2954,7 @@ sheets.addEventListener("click",e=>{
     openMenu(cb.parentElement,{items:LISTS[cb.dataset.combo],current:CURRENT[k],onPick:v=>{inp.value=v;setField(k,v);if(k==="discountPct")inp.value=numIn(CURRENT.discountPct);refresh();setDirty(true)},custom:false});return}
   const b=e.target.closest("[data-act]");if(!b)return;
   if(b.dataset.act==="recall"){applyRecommendedAll();return}
+  if(b.dataset.act==="docadd"||b.dataset.act==="docclear"){setField("doctorFee",b.dataset.act==="docadd"?CATALOG.doctorFee??0:null);renderSheets();setDirty(true);return}
   const i=+b.dataset.i,l=CURRENT.lines[i],it=CATALOG.items[i];
   if(b.dataset.act==="rec"){applyRecommended(i,true);return}
   if(b.dataset.act==="add"){activateLine(l,it);if(l.price==null)l.price=it.price??0;renderSheets();setDirty(true)}
@@ -7075,7 +7080,7 @@ function platformShow(P){
 }
 /* ---------- версия: показва се долу в менюто и при вход; ако сайтът е обновен, излиза лента ---------- */
 const APP_VERSION="1.0",APP_DATE="19.11.2026";
-const APP_BUILD="44"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
+const APP_BUILD="45"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
 /* „Какво ново“ — най-новата версия най-отгоре. При всяко публикуване: нов ред тук + APP_VERSION/APP_DATE.
    Пише се на езика на служителите (какво виждат/правят), не технически. */
 const CHANGELOG=[

@@ -243,6 +243,10 @@ function run(){
   T("Милениум: без логото при печат без брандировка и за втората фирма",()=>eq([isML(LG("return headPlain()")),isML(LG('SETTINGS.f2={name:"Камера"};return headHTML(firmS("b"))'))],[false,false]));
   T("Милениум: качено собствено лого има предимство",()=>eq(isML(LG('SETTINGS.logoMode="custom";SETTINGS.logo="data:image/png;base64,iVBORw0KGgo=";return headHTML()')),false));
   T("другите агенции нямат логото на Милениум",()=>eq([isML(E("headHTML()")),E("JSON.stringify(AGENCY_MODS.milenium.includes('mlogo'))")],[false,"true"]));
+  T("Милениум: „Лекар“ е постоянен ред без тикче, на екрана и на телефона",()=>eq(MF(`const r=newRequest(),t=h=>[/data-k="doctorOn"/.test(h),/data-k="doctorFee"/.test(h)];return [...t(mfPage2(r,false,"edit")),...t(mobileForm(r))]`),[false,true,false,true]));
+  T("Милениум: цената за лекар влиза в сметката, щом се напише, и излиза, щом се изтрие",()=>eq(MF(`const o=CURRENT;try{CURRENT=newRequest();CURRENT.orgFee=100;const a=calc(CURRENT).total;setField("doctorFee",80);const b=calc(CURRENT).total;setField("doctorFee",null);return [a,b,calc(CURRENT).total,CURRENT.doctorOn]}finally{CURRENT=o}`),[100,180,100,false]));
+  T("Милениум: стара заявка с махнато тикче не променя сумата си",()=>eq(MF(`const r=newRequest();r.orgFee=100;r.doctorFee=50;r.doctorOn=false;const n=normalizeRequest(r);return [calc(n).total,n.doctorFee]`),[100,null]));
+  T("другите агенции запазват тикчето за лекар",()=>eq(E(`(()=>{const o=CURRENT;try{CURRENT=newRequest();setField("doctorFee",80);return [/data-k="doctorOn"/.test(mobileForm(CURRENT)),CURRENT.doctorOn]}finally{CURRENT=o}})()`),[true,false]));
   T("страница 2 на екрана: цени по раздели, организация, аванс",()=>eq(E(`(()=>{const r=newRequest();const h=mfPage2(r,false,"edit");
       return [/data-line="0" data-f="price"/.test(h),/data-k="orgFee"/.test(h),/data-k="advance"/.test(h),/data-t="rest"/.test(h)]})()`),[true,true,true,true]));
   T("посрещащият екран е само за milenium",()=>eq(E(`[AGENCY_MODS.milenium.includes("welcome"),welcomeShow({name:"Иван"}),document.getElementById("welcome")]`),[true,null,null]));
