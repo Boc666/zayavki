@@ -556,6 +556,9 @@ table.svc input.in{height:5.6mm;font-size:9pt;padding:0 1.2mm;text-align:right}
 .we{width:26px;color:var(--muted);font-size:13px;flex:none}
 .wl2{width:150px;flex:none;font-size:14px}
 .wi.sm{width:105px}
+.witem.mfw{flex-wrap:wrap}.mfw .wi.wide{min-width:0}.mfw.two .wl2{flex:1;width:auto}
+.mfw .wpair{order:9;flex:0 0 calc(100% - 59px);margin:0 0 4px 25px;display:flex;gap:8px}.wpair>:first-child{width:128px;flex:none}.wpair>:last-child{flex:1;min-width:0}
+@media(max-width:560px){.mfw .wl2{flex:1;width:auto}.mfw .wi.wide,.mfw .wpair{order:9;flex:0 0 calc(100% - 25px);margin:0 0 4px 25px}.whint.mfh{display:none}}
 .wdone{width:17px;height:17px;flex:none;margin:0;accent-color:var(--ok);cursor:pointer}
 .witem,.wcust{border-radius:var(--r-sm);padding-left:4px;padding-right:4px;transition:background .2s}
 .isdone.witem,.isdone.wcust{background:var(--ok-soft)}
@@ -3948,14 +3951,24 @@ $("#btnPrint").onclick=async()=>{if(CURRENT)audit("Печат на заявка"
    РАБОТЕН ЛИСТ — разходи по погребението
    ===================================================================== */
 const CAMERA_ITEMS=[["coffin","Ковчег"],["cross","Кръст"],["drapery","Драперия"],["transport","Извозване"],["hearse","Извозване с бус/катафалка"],["table","Маса"],["dressing","Обличане"],["makeup","Грим"]];
+/* Милениум: свой списък в „Хладилна камера“. Броят хора стои в desc.camera_<перо>_ppl.
+   Попълнените редове от предишния списък остават най-долу в стария лист, за да не се губят данни и суми. */
+const MF_CAMERA=[["transport","Извозване"],["toilet","Тоалет"],["hearse","Катафалка"],["follow","Проследяване"],["request","Заявка"],["cert","Изваждане на смъртен акт"]];
+const MF_CAM_PH={transport:"от къде",hearse:"в кой храм или гробищен парк"};
+const camTitle=()=>mod("mform")?"Хладилна камера":"Камера";
+function camItems(w){if(!mod("mform"))return CAMERA_ITEMS;
+  return MF_CAMERA.concat(CAMERA_ITEMS.filter(([k])=>!MF_CAMERA.some(x=>x[0]===k)&&camFilled(w,k)))}
+const camFilled=(w,k)=>{const v=w.camera[k],key="camera_"+k;return v!=null&&v!==""||!!w.desc?.[key]||!!w.desc?.[key+"_ppl"]||!!w.done?.[key]};
+const pplText=n=>n?n+(String(n).trim()==="1"?" човек":" човека"):"";
 
-function emptyWs(){return{camera:Object.fromEntries(CAMERA_ITEMS.map(([k])=>[k,null])),
+function emptyWs(){return{camera:Object.fromEntries((mod("mform")?MF_CAMERA.concat(CAMERA_ITEMS):CAMERA_ITEMS).map(([k])=>[k,null])),
   catering:{model:"",modelName:"",unitCost:null,qty:null},other:{desc:"",cost:null},doctor:null,
   flowers:{desc:"",type:"",ribbon:false,ribbonText:"",cost:null},portrait:{format:"",model:"",cost:null},
   custom:[],given:null,givenIsCost:false,note:"",done:{},desc:{}}}
 /* връзка между разход в работния лист и ред от заявката (за подсказка „от заявката: …“) */
 const REQ_LINK={camera_coffin:[2],camera_cross:[12],camera_drapery:[4,21],camera_transport:[24],camera_hearse:[27],camera_dressing:[22],camera_makeup:[22],catering:[9],flowers:[5,6],portrait:[19],doctor:[]};
-function reqHint(r,key){for(const no of reqLink()[key]||[]){const l=lineOf(r,no);if(l&&l.used&&l.note)return l.note}return""}
+function reqHint(r,key){if(key==="camera_hearse"&&mod("mform")){const p=r.kind==="кремация"?r.ritualPlace:r.cemetery;if(p)return p}
+  for(const no of reqLink()[key]||[]){const l=lineOf(r,no);if(l&&l.used&&l.note)return l.note}return""}
 function ensureWs(r){const e=emptyWs();r.ws=r.ws||{};
   for(const k in e){if(r.ws[k]===undefined||r.ws[k]===null&&typeof e[k]==="object"&&e[k]!==null)r.ws[k]=e[k];
     else if(e[k]&&typeof e[k]==="object"&&!Array.isArray(e[k]))r.ws[k]=Object.assign({},e[k],r.ws[k])}
@@ -3966,7 +3979,7 @@ function cateringQty(r){const q=r.ws.catering.qty;return q!=null?q:cateringReqQt
 const stockLinked=(r,key)=>(reqLink()[key]||[]).some(no=>issuedCost(lineOf(r,no))>0);
 function wsCalc(r){
   const w=r.ws,n=v=>+v||0,sl=k=>stockLinked(r,k);
-  const camera=r2(CAMERA_ITEMS.reduce((s,[k])=>s+(sl("camera_"+k)?0:n(w.camera[k])),0));
+  const camera=r2(camItems(w).reduce((s,[k])=>s+(sl("camera_"+k)?0:n(w.camera[k])),0));
   const catering=sl("catering")?0:r2(cateringQty(r)*n(w.catering.unitCost));
   const custom=r2(w.custom.reduce((s,x)=>s+n(x.cost),0));
   const stock=r2(r.lines.reduce((s,l)=>s+issuedCost(l),0)); // себестойност на изписаните складови артикули
@@ -4007,8 +4020,13 @@ const wT=(path,v,ph="")=>`<input class="ui-in" data-w="${path}" value="${esc(v)}
 const wDone=key=>`<input type="checkbox" class="wdone" data-w="done.${key}" ${WS.ws.done[key]?"checked":""} title="Отметнете, когато е уредено / готово">`;
 const wNote=(key,ph)=>{const h=reqHint(WS,key);return `<input class="ui-in" data-w="desc.${key}" value="${esc(WS.ws.desc[key]||"")}" placeholder="${esc(h?"от заявката: "+h:ph)}">`};
 const fromStock=key=>`<span class="muted" title="Разходът идва от изписаните складови артикули и не се въвежда ръчно" style="white-space:nowrap">от склада</span>`;
+function mfCamNote(k,key){const p=WS.ws.desc[key+"_ppl"]||"";
+  const ppl=k==="transport"?`<select class="ui-in" data-w="desc.${key}_ppl" aria-label="Колко човека"><option value="">колко човека</option><option value="1" ${p==="1"?"selected":""}>1 човек</option><option value="2" ${p==="2"?"selected":""}>2 човека</option></select>`
+    :k==="hearse"?`<input class="ui-in" data-w="desc.${key}_ppl" value="${esc(p)}" inputmode="numeric" maxlength="3" placeholder="колко човека" aria-label="Колко човека">`:"";
+  const t=wNote(key,MF_CAM_PH[k]||"бележка");
+  return ppl?`<span class="wpair">${ppl}${t}</span>`:`<span class="wi wide">${t}</span>`}
 function wItem(k,label){const key="camera_"+k,sl=stockLinked(WS,key);
-  return `<div class="wr witem ${WS.ws.done[key]?"isdone":""}">${wDone(key)}<span class="wl2">${label}</span><span class="wi wide">${wNote(key,"какъв / модел")}</span><span class="wi sm" style="text-align:right">${sl?fromStock():wM("camera."+k,WS.ws.camera[k])}</span><span class="we">${sl?"":"€"}</span></div>`}
+  return `<div class="wr witem ${mod("mform")?"mfw "+(k==="transport"||k==="hearse"?"two ":""):""}${WS.ws.done[key]?"isdone":""}">${wDone(key)}<span class="wl2">${label}</span>${mod("mform")?mfCamNote(k,key):`<span class="wi wide">${wNote(key,"какъв / модел")}</span>`}<span class="wi sm" style="text-align:right">${sl?fromStock():wM("camera."+k,WS.ws.camera[k])}</span><span class="we">${sl?"":"€"}</span></div>`}
 function stockCard(r){
   const ls=r.lines.map((l,i)=>({l,i})).filter(x=>x.l.issued&&x.l.issued.qty>0),pend=stockPlan(r).length;
   if(!ls.length&&!pend)return"";
@@ -4036,9 +4054,9 @@ function renderWs(){
   </div>
   ${stockCard(r)}
   <div class="wsCols"><div>
-    <div class="card"><h2 class="wsh">Камера <span class="muted wcount" data-s="camDone">${camDoneText()}</span><span class="wsum">разход: <span data-s="camera">${eur(c.camera)}</span></span></h2>
-      <div class="whint muted"><span title="готово">✓</span><span>разход</span><span>какъв / модел / бележка</span><span>цена</span></div>
-      ${CAMERA_ITEMS.map(([k,l])=>wItem(k,l)).join("")}</div>
+    <div class="card"><h2 class="wsh">${camTitle()} <span class="muted wcount" data-s="camDone">${camDoneText()}</span><span class="wsum">разход: <span data-s="camera">${eur(c.camera)}</span></span></h2>
+      <div class="whint muted${mod("mform")?" mfh":""}"><span title="готово">✓</span><span>разход</span><span>${mod("mform")?"бележка":"какъв / модел / бележка"}</span><span>цена</span></div>
+      ${camItems(w).map(([k,l])=>wItem(k,l)).join("")}</div>
     <div class="card">${wHead("catering","Кетъринг","catering",eur(c.catering))}
       ${wWide("Модел",`<select class="ui-in" data-w="catering.model"><option value="">изберете модел</option>
         ${models.map(m=>`<option value="${esc(m.id)}" ${w.catering.model===m.id?"selected":""}>${esc(m.name)}${m.cost!=null?", "+fmt(m.cost)+" €/бр.":""}</option>`).join("")}
@@ -4090,7 +4108,7 @@ function renderWs(){
     </div></div>
   </div>`;
 }
-function camDoneText(){const n=CAMERA_ITEMS.filter(([k])=>WS.ws.done["camera_"+k]).length;return n?`✓ ${n}/${CAMERA_ITEMS.length}`:""}
+function camDoneText(){const L=camItems(WS.ws),n=L.filter(([k])=>WS.ws.done["camera_"+k]).length;return n?`✓ ${n}/${L.length}`:""}
 function catCalcText(r){const w=r.ws,q=cateringQty(r);return w.catering.unitCost!=null?`${numIn(q)} бр. × ${fmt(w.catering.unitCost)} € = <b>${fmt(r2(q*w.catering.unitCost))} €</b>`:"изберете модел или въведете цена за брой"}
 function givenInfo(c,w){
   if(!c.given)return"";
@@ -4133,15 +4151,16 @@ async function wsFlush(){clearTimeout(wsTimer);if(!wsPending||!WS)return;wsPendi
 function buildWsPrint(r){
   const w=r.ws,c=wsCalc(r),v=x=>x==null||x===""?"":fmt(x);
   const bx=key=>key==null?"":`<span class="box wbx">${(typeof key==="boolean"?key:w.done[key])?"✓":""}</span>`;
-  const dsc=key=>w.desc[key]||reqHint(r,key);
+  const dsc=key=>{const t=w.desc[key]||reqHint(r,key),n=mod("mform")?pplText(w.desc[key+"_ppl"]):"";
+    return [n,t&&key==="camera_transport"&&n&&w.desc[key]&&!/^от\s/i.test(t)?"от "+t:t].filter(Boolean).join(", ")};
   const g=(label,amt,key,desc="")=>`<tr class="g"><td>${bx(key)}${label}${desc?` <span class="d">(${esc(desc)})</span>`:""}</td><td class="m">${fmt(amt)}</td></tr>`;
   const i=(label,amt,desc="",key=null)=>`<tr class="i"><td>${bx(key)}${label}${desc?` <span class="d">(${esc(desc)})</span>`:""}</td><td class="m">${v(amt)}</td></tr>`;
   const fl=[w.flowers.type,w.flowers.desc].filter(Boolean).join(", ");
   /* при печат се показват само пера с въведена цена (празните се пропускат) */
   const has=x=>x!=null&&x!=="";
   const sl=k=>stockLinked(r,k),stk=r.lines.map((l,n)=>({l,n})).filter(x=>x.l.issued&&x.l.issued.qty>0);
-  const cam=CAMERA_ITEMS.filter(([k])=>has(w.camera[k])&&!sl("camera_"+k)),cust=w.custom.filter(x=>has(x.cost));
-  const rows=(cam.length?g("Камера",c.camera)+cam.map(([k,l])=>i(l,w.camera[k],dsc("camera_"+k),"camera_"+k)).join(""):"")+
+  const cam=camItems(w).filter(([k])=>(has(w.camera[k])||mod("mform")&&camFilled(w,k))&&!sl("camera_"+k)),cust=w.custom.filter(x=>has(x.cost));
+  const rows=(cam.length?g(camTitle(),c.camera)+cam.map(([k,l])=>i(l,w.camera[k],dsc("camera_"+k),"camera_"+k)).join(""):"")+
     (stk.length?g("Складови артикули",c.stock)+stk.map(({l,n})=>i(esc(l.issued.itemName),l.issued.cost,`ред ${n+1} · ${numIn(l.issued.qty)} × ${fmt(l.issued.unitCost)} €`)).join(""):"")+
     (has(w.catering.unitCost)&&!sl("catering")?g("Кетъринг",c.catering,"catering",dsc("catering"))+i(`${esc(w.catering.modelName||"модел")}: ${numIn(cateringQty(r))} бр. × ${v(w.catering.unitCost)} €`,c.catering):"")+
     (has(w.other.cost)?g("Други",c.other,"other",w.other.desc):"")+
@@ -7080,7 +7099,7 @@ function platformShow(P){
 }
 /* ---------- версия: показва се долу в менюто и при вход; ако сайтът е обновен, излиза лента ---------- */
 const APP_VERSION="1.0",APP_DATE="19.11.2026";
-const APP_BUILD="45"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
+const APP_BUILD="46"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
 /* „Какво ново“ — най-новата версия най-отгоре. При всяко публикуване: нов ред тук + APP_VERSION/APP_DATE.
    Пише се на езика на служителите (какво виждат/правят), не технически. */
 const CHANGELOG=[
