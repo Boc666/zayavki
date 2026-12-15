@@ -2518,8 +2518,11 @@ function agencyTemplate(){const t=defaultTemplate();if(!mod("mform"))return t;
   app.splice(iPh,1,{t:"row",f:[{k:"appEgn",l:"ЕГН",w:"w34"},{k:"appPhone",l:"Телефон"}]},
     {t:"row",f:[{k:"appLk",l:"Лична карта №",w:"w34"},{k:"appLkDate",l:"издадена на",type:"date",w:"w34"}]},
     {t:"row",f:[{k:"heirsOf",l:"За наследници на:"}]});
-  t.p1=[{t:"sec",text:"ДАННИ ЗА ПОЧИНАЛИЯ"},...t.p1.slice(iD+1,iN).filter(b=>!(b.t==="row"&&PAR.includes(b.f[0].k))),
-    {t:"sec",text:"ДАННИ ОТ СМЪРТЕН АКТ"},...t.p1.slice(iN+1,iO),...t.p1.slice(iO,iB),
+  const dec=t.p1.slice(iD+1,iN).filter(b=>!(b.t==="row"&&PAR.includes(b.f[0].k))),act=t.p1.slice(iN+1,iO);
+  dec.splice(dec.findIndex(b=>b.f.some(f=>f.k==="decBirth"))+1,0,{t:"row",f:[{k:"deathDate",l:"Дата на смъртта",type:"date",w:"w34"},{l:"40 дни",mirror:"d40"}]});
+  act.forEach(b=>b.f.forEach(f=>{if(f.k==="noticeDate")f.l="съставен на"})); // датата на акта може да е различна от датата на смъртта
+  t.p1=[{t:"sec",text:"ДАННИ ЗА ПОЧИНАЛИЯ"},...dec,
+    {t:"sec",text:"ДАННИ ОТ СМЪРТЕН АКТ"},...act,...t.p1.slice(iO,iB),
     {t:"sec",text:"ДАННИ ЗА ЗАЯВИТЕЛЯ"},...app,...t.p1.slice(iB)];
   return t}
 let TEMPLATE=defaultTemplate();
@@ -2539,11 +2542,16 @@ function migrateTemplate(t){
   return t}
 function applyTemplate(){for(const k in TEMPLATE.lists)if(Array.isArray(TEMPLATE.lists[k]))LISTS[k]=TEMPLATE.lists[k]} // свои падащи списъци на агенцията
 const tplFields=()=>TEMPLATE.p1.flatMap(b=>b.t==="row"?b.f.filter(f=>f.k):[]); // всички полета от шаблона (за нови заявки)
+/* дата на смъртта: при Милениум е отделно поле; при другите е „Съобщение за смърт → от дата“ */
+const deathOf=r=>(mod("mform")?r.deathDate:r.noticeDate)||"";
+const day40=r=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(deathOf(r));return m?bgDate(isoOf(d40add(new Date(+m[1],m[2]-1,+m[3]),39))):""}; // денят на смъртта е първи
+const d40Cell=r=>`<span class="in w34" data-mirror="d40">${esc(day40(r))}</span>`;
 function p1Row(r,mode,b){
   const P=(k,o)=>fld(r,mode,k,o);
   return `<div class="r">${b.f.map((f,i)=>{
     if(f.type==="check")return ck(r,mode,f.k,esc(f.l||""));
     const lb=f.l?`<span class="lb${i>0&&!f.nopad?" pad":""}">${esc(f.l)}</span>`:"";
+    if(f.mirror==="d40")return lb+d40Cell(r);
     if(!f.k)return lb;
     const o={};if(f.w)o.w=f.w;if(f.type&&f.type!=="text")o.type=f.type;if(f.list)o.list=f.list;
     if(f.type==="select")o.opts=Array.isArray(f.opts)?f.opts.map(x=>Array.isArray(x)?x:[x,x||"—"]):(P1_OPTS[f.opts||f.k]||[["",""]]);
@@ -2731,6 +2739,7 @@ const MF_KEY="zayavki-view";
 const mfWanted=()=>{let v=null;try{v=localStorage.getItem(MF_KEY)}catch(e){}return v?v==="form":matchMedia("(max-width:760px)").matches};
 function mfSwitch(form){return `<div class="mf-switch" role="group" aria-label="Изглед на заявката" data-ro-ok><button type="button" data-mfv="form" class="${form?"on":""}" aria-pressed="${form}">Форма</button><button type="button" data-mfv="sheet" class="${form?"":"on"}" aria-pressed="${!form}">Бланка</button></div>`}
 function mfField(r,f){
+  if(f.mirror==="d40")return `<div class="mf-f"><span>${esc(f.l)}</span>${d40Cell(r)}</div>`;
   if(!f.k)return "";
   if(f.type==="check")return `<div class="mf-f mf-ck">${ck(r,"edit",f.k,esc(f.l||""))}</div>`;
   const o={};if(f.type&&f.type!=="text")o.type=f.type;if(f.list)o.list=f.list;
@@ -2792,6 +2801,7 @@ function refresh(){ // преизчислява сумите без да пре�
   const td=$('#sheets [data-t=disc]');if(td)td.textContent=c.discount?"− "+fmt(c.discount):"–";
   const rs=$('#sheets [data-t=rest]');if(rs)rs.textContent=fmt(c.rest);
   const mn=$('#sheets [data-mirror=appName]');if(mn)mn.textContent=CURRENT.appName;
+  const m40=$('#sheets [data-mirror=d40]');if(m40)m40.textContent=day40(CURRENT);
   const mk=$('#sheets [data-mirror=kindText]');if(mk)mk.textContent=CURRENT.kind||"погребение/кремация";
   const m1=$('#sheets [data-mirror=number]');if(m1)m1.textContent=CURRENT.number;
   const m2=$('#sheets [data-mirror=reqDate]');if(m2)m2.textContent=bgDate(CURRENT.reqDate);
@@ -2823,7 +2833,7 @@ function setField(k,val){
   CURRENT[k]=val;
   if(k==="ritDate"){CURRENT.ritDay=val?WEEKDAYS[new Date(val+"T12:00").getDay()]:"";const d=$('#sheets [data-k=ritDay]');if(d)d.value=CURRENT.ritDay}
   if(k==="decEgn"){const b=egnBirth(String(val).trim());if(b&&!CURRENT.decBirth){CURRENT.decBirth=b;const e=$('#sheets [data-k=decBirth]');if(e)e.value=b;setField("decBirth",b)}}
-  if(k==="decBirth"||k==="noticeDate"){const a=ageAt(CURRENT.decBirth,CURRENT.noticeDate||CURRENT.reqDate);if(a){CURRENT.decAge=a;const e=$('#sheets [data-k=decAge]');if(e)e.value=a}}
+  if(k==="decBirth"||k==="noticeDate"||k==="deathDate"){const a=ageAt(CURRENT.decBirth,deathOf(CURRENT)||CURRENT.reqDate);if(a){CURRENT.decAge=a;const e=$('#sheets [data-k=decAge]');if(e)e.value=a}}
 }
 function lineInput(i,f,val){
   const l=CURRENT.lines[i],it=CATALOG.items[i];
@@ -3069,7 +3079,7 @@ function openPartner(x){if(!isAdmin())return;const isNew=!x;x=x?structuredClone(
 $("#ptAdd").onclick=()=>openPartner(null);
 $("#ptSearch").oninput=$("#ptCat").onchange=renderPartners;
 /* ---------- предстоящи помени: 9 дни, 40 дни, 6 месеца, 1 година от датата на смъртта ---------- */
-// датата на смъртта = „Съобщение за смърт → от дата“ (в заявката няма отделно поле)
+// датата на смъртта идва от deathOf(r)
 const PM_KINDS=[["9","9 дни",d=>d40add(d,8)],["40","40 дни",d=>d40add(d,39)],["6m","6 месеца",d=>d40add(d,0,6)],["1y","1 година",d=>d40add(d,0,0,1)]];
 let PMD=14;
 const isoOf=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -3081,8 +3091,8 @@ async function pmCollect(days,withDone){ // предстоящи помени з
   const today=new Date();today.setHours(0,0,0,0);const end=d40add(today,days);
   const reqs=(await allReqs()).filter(r=>!r.sample),evs=await loadEvents(),evBy=Object.fromEntries(evs.map(e=>[e.id,e]));
   const out=[];let noDate=0;
-  for(const r of reqs){if(!r.noticeDate){if(r.ritDate&&r.ritDate>=isoOf(d40add(today,-370)))noDate++;continue}
-    const [y,m,d]=r.noticeDate.split("-").map(Number),dd=new Date(y,m-1,d);if(isNaN(dd))continue;
+  for(const r of reqs){if(!deathOf(r)){if(r.ritDate&&r.ritDate>=isoOf(d40add(today,-370)))noDate++;continue}
+    const [y,m,d]=deathOf(r).split("-").map(Number),dd=new Date(y,m-1,d);if(isNaN(dd))continue;
     for(const [k,label,f] of PM_KINDS){const at=f(dd);if(at<today||at>end)continue;const ev=evBy[pmId(r,k)];
       if(ev&&ev.contacted&&!withDone)continue;out.push({r,k,label,date:at,ev})}}
   out.sort((a,b)=>a.date-b.date);return {out,noDate}}
@@ -3101,7 +3111,7 @@ async function renderPomeni(){
           ${tel?`<a class="btn small" href="tel:${tel}">Обади се</a> <button class="btn small" data-pmmsg="${i}" type="button">Съобщение</button>`:""}
           ${ed&&!(x.ev&&x.ev.contacted)?` <button class="btn small" data-pmok="${i}" type="button">Свързахме се</button>`:""}</td></tr>`}).join("")}</tbody></table>`
     :`<div class="empty">Няма помени в следващите ${PMD} дни.</div>`;
-  $("#pmNote").textContent=(noDate?`${noDate} ${noDate===1?"заявка от последната година няма":"заявки от последната година нямат"} попълнена дата в „${mod("mform")?"Данни от смъртен акт":"Съобщение за смърт"}“ и за тях помените не се изчисляват. `:"")+"„Свързахме се“ записва помена и в календара.";
+  $("#pmNote").textContent=(noDate?`${noDate} ${noDate===1?"заявка от последната година няма":"заявки от последната година нямат"} попълнена дата ${mod("mform")?"на смъртта":"в „Съобщение за смърт“"} и за тях помените не се изчисляват. `:"")+"„Свързахме се“ записва помена и в календара.";
   $$("#pmList [data-pmmsg]").forEach(b=>b.onclick=()=>pmMessage(out[+b.dataset.pmmsg]));
   $$("#pmList [data-pmok]").forEach(b=>b.onclick=()=>pmContacted(out[+b.dataset.pmok]));
 }
@@ -3411,7 +3421,7 @@ async function openClient(c){
   // обобщение: заявки, суми, неплатено, следващ помен
   const fin=can("fin"),tot=r2(reqs.reduce((a,r)=>a+calc(r).total,0)),due=r2(reqs.reduce((a,r)=>a+(r.paid?0:Math.max(0,calc(r).rest)),0));
   let nextPm=null;const t0=new Date();t0.setHours(0,0,0,0);
-  for(const r of reqs){if(!r.noticeDate)continue;const [y,mo,d]=r.noticeDate.split("-").map(Number),dd=new Date(y,mo-1,d);if(isNaN(dd))continue;
+  for(const r of reqs){if(!deathOf(r))continue;const [y,mo,d]=deathOf(r).split("-").map(Number),dd=new Date(y,mo-1,d);if(isNaN(dd))continue;
     for(const [k,label,f] of PM_KINDS){const at=f(dd);if(at>=t0&&(!nextPm||at<nextPm.at))nextPm={at,label,who:r.decName||""}}}
   const ini=String(c.name||"?").trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase();
   const head=`<div class="mx-prof"><div class="av">${esc(ini)}</div><div class="g"><b>${esc(c.name||"")}</b><div class="muted">${esc(c.phones||"няма телефон")}${c.email?" · "+esc(c.email):""}</div></div></div>
@@ -3562,7 +3572,7 @@ async function calItems(a,b,okOwner,stv){const out=[],inR=d=>d&&d>=a&&d<=b;
   const evs=(await loadEvents()).filter(e=>inR(e.date)&&okOwner(e.owner)),seenPm=new Set();
   for(const e of evs){const ly=e.pomen?"pom":e.type==="ritual"?"rit":"task";if(e.pomen&&e.reqId)seenPm.add("pm-"+e.reqId+"-"+e.pomen);
     out.push({d:e.date,t:String(e.time||""),ly,title:e.title||evType(e.type),sub:[evType(e.type),e.place,e.ownerName].filter(Boolean).join(" · "),tip:[evType(e.type),e.place,e.ownerName,e.note].filter(Boolean).join(" · "),ev:e.id})}
-  if(can("req"))for(const r of reqs){if(r.sample||!r.noticeDate||!okOwner(r.owner))continue;const [y,m,d]=r.noticeDate.split("-").map(Number),dd=new Date(y,m-1,d);if(isNaN(dd))continue;
+  if(can("req"))for(const r of reqs){if(r.sample||!deathOf(r)||!okOwner(r.owner))continue;const [y,m,d]=deathOf(r).split("-").map(Number),dd=new Date(y,m-1,d);if(isNaN(dd))continue;
     for(const [k,label,f] of PM_KINDS){const at=isoOf(f(dd));if(!inR(at)||seenPm.has(pmId(r,k)))continue;
       out.push({d:at,t:"",ly:"pom",title:label+" · "+(r.decName||"—"),sub:"напомни на "+(r.appName||"близките"),tip:label+" за "+(r.decName||"")+" · "+(r.appName||"")+" "+(r.appPhone||""),rid:r.id})}}
   if(canTab("fridge"))for(const x of FRIDGE.entries){
@@ -6996,7 +7006,7 @@ function platformShow(P){
 }
 /* ---------- версия: показва се долу в менюто и при вход; ако сайтът е обновен, излиза лента ---------- */
 const APP_VERSION="1.0",APP_DATE="19.11.2026";
-const APP_BUILD="39"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
+const APP_BUILD="40"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
 /* „Какво ново“ — най-новата версия най-отгоре. При всяко публикуване: нов ред тук + APP_VERSION/APP_DATE.
    Пише се на езика на служителите (какво виждат/правят), не технически. */
 const CHANGELOG=[
@@ -7234,7 +7244,7 @@ const HELP=[
   ["Как се смята цената?","По <b>Ценоразпис</b>: въвеждате цената за общия брой (напр. 5 бр. = 20 €). За бройки между стъпалата програмата изчислява средна цена."],
   ["Къде се пишат хартия и тонер?","В <b>Разходи</b>. Изваждат се от прихода от некролози за месеца."]]},
  {id:"days40",g:"Клиенти и помени",t:"Помени",tab:"days40",q:[
-  ["Защо някой помен липсва?","Датите се смятат от датата в „Съобщение за смърт“ в заявката. Ако тя липсва, поменът не се изчислява."],
+  ["Защо някой помен липсва?","Датите се смятат от датата на смъртта в заявката (ако няма такова поле, от датата в „Съобщение за смърт“). Ако тя липсва, поменът не се изчислява."],
   ["Как се напомня на близките?","До помена има <b>Обади се</b> и <b>Съобщение</b> (SMS или Viber, с готов текст). После натиснете <b>Свързахме се</b> и поменът влиза в календара."],
   ["Как се брои 40-ият ден?","Денят на смъртта е първи ден, затова 40-ият ден е 39 дни след него. Под списъка има калкулатор за всяка дата."]]},
  {id:"files",g:"Документи и склад",t:"Документи",tab:"files",q:[

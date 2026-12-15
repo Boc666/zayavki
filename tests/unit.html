@@ -201,6 +201,11 @@ function run(){
   T("Милениум: ред на разделите на страница 1",()=>eq(MF(`return TEMPLATE.p1.filter(b=>b.t==="sec").map(b=>b.text)`),
     ["ДАННИ ЗА ПОЧИНАЛИЯ","ДАННИ ОТ СМЪРТЕН АКТ","ОРГАНИЗАЦИЯ НА ПОГРЕБЕНИЕ / КРЕМАЦИЯ","ДАННИ ЗА ЗАЯВИТЕЛЯ"]));
   T("Милениум: новите полета на заявителя ги има, родителите ги няма",()=>eq(MF(`const k=tplFields().map(f=>f.k);return [["appEgn","appLk","appLkDate","heirsOf"].every(x=>k.includes(x)),["mother","motherEgn","father","fatherEgn","parentsAddr"].some(x=>k.includes(x)),k.includes("decName")]`),[true,false,true]));
+  T("Милениум: дата на смъртта е при починалия, датата на акта е „съставен на“",()=>eq(MF(`const i=x=>TEMPLATE.p1.findIndex(b=>(b.f||[]).some(f=>f.k===x)),sec=TEMPLATE.p1.findIndex(b=>b.text==="ДАННИ ОТ СМЪРТЕН АКТ"),f=tplFields().find(f=>f.k==="noticeDate");
+      return [i("deathDate")>0&&i("deathDate")<sec,i("noticeDate")>sec,f.l]`),[true,true,"съставен на"]));
+  T("Милениум: 40 дни се показват от датата на смъртта, не от акта",()=>eq(MF(`const r=newRequest();r.deathDate="2026-12-12";r.noticeDate="2026-12-14";
+      return [page1(r,"print"),page1(r,"edit"),mobileForm(r)].map(h=>(h.match(/data-mirror="d40">([^<]*)</)||[])[1])`),["20.01.2027","20.01.2027","20.01.2027"]));
+  T("помените: Милениум — от датата на смъртта; другите — от съобщението",()=>eq([MF(`return [deathOf({deathDate:"2026-12-12",noticeDate:"2026-12-14"}),deathOf({noticeDate:"2026-12-14"})]`),E(`deathOf({deathDate:"2026-12-12",noticeDate:"2026-12-14"})`)],[["2026-12-12",""],"2026-12-14"]));
   T("другите агенции остават със стария шаблон",()=>eq(E(`(()=>{const t=migrateTemplate(null),k=t.p1.flatMap(b=>b.f||[]).map(f=>f.k);return [t.p1[0].text,k.includes("mother"),k.includes("heirsOf")]})()`),["ДАННИ ЗА ЗАЯВИТЕЛЯ",true,false]));
   T("Милениум: екран и печат са по новата страница 1 + цените по раздели",()=>eq(MF(`const r=newRequest();r.heirsOf="Иван Петров";const p=buildPrint(r),e=sheetsHTML(r);
       return [/data-k="heirsOf"/.test(e),/data-k="appEgn"/.test(e),/mf2/.test(e),(e.match(/data-k="notes"/g)||[]).length,/Иван Петров/.test(p),/mf2/.test(p),/mf-h2/.test(p)]`),[true,true,true,1,true,true,false]));
