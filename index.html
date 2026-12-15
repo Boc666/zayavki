@@ -643,7 +643,15 @@ html.mx-calm main>section:not(.hidden),html.mx-calm body.intro #tab-dash .kpis,h
 .mfp .mt td{border:1px solid #111;padding:.4mm 2mm;font-style:italic;font-weight:700;height:5.2mm;line-height:1.2}
 .mfp .mt td.a{width:30mm;text-align:center;font-style:normal;font-weight:400;font-family:Arial,Helvetica,sans-serif}
 .mfp .mt .nt{font-weight:400;font-family:Arial,Helvetica,sans-serif;font-style:normal;margin-left:2mm}
-.mfp .p2{display:grid;grid-template-columns:1.1fr 1fr;gap:3mm;align-items:start}
+.mfp .mb{border:3px double #111;margin:0 0 1mm}.mfp.pm .mb table.mt{margin:0;table-layout:fixed}
+.mfp.pm .mt td,.mfp.pm .mt th{height:4.25mm;padding:0 1.5mm;line-height:1.1;font-size:9pt;white-space:nowrap;overflow:hidden}.mfp.pm .mt th{border-left:0}.mfp.pm .mt td:first-child{border-left:0}.mfp.pm .mt tr:first-child th{border-top:0}.mfp.pm .mt tr:last-child td{border-bottom:0}
+.mfp.pm .mt th:first-child{text-align:center;font-size:9.5pt}.mfp.pm .mt .a{width:28%;text-decoration:none}.mfp.pm .mt .nt{font-size:8.5pt;white-space:normal}.sheet.pm.mf2{padding-top:6mm;padding-bottom:6mm}.mfp.pm.mf2 .mf-brand{margin:0 0 1mm;line-height:1.1}
+.mfp.pm .mt tr.sub td{font-size:7.5pt}.mfp.pm .pt-fees,.mfp.pm .pt-svc{width:70%}.mfp.pm .pt-san{width:65%}.mfp.pm .pt-goods{width:100%}.mfp.pm .pt-goods .a{width:21%}
+.mfp .nmr{display:flex;align-items:center;gap:2mm}.mfp .nmr>[data-p2]{white-space:nowrap}.sheet.em.mfp .nmr .ntx{flex:1 1 0;min-width:0;width:auto;height:5.4mm;text-align:left;border-bottom-color:transparent;background:transparent;font-size:9.5pt;font-weight:400;font-style:normal}.sheet.em.mfp .nmr .ntx:focus{background:#fff}.mfp .nmr .ntx::placeholder{color:#8d857a;opacity:0}.mfp tr:hover .ntx::placeholder,.mfp .nmr .ntx:focus::placeholder{opacity:1}
+.sheet.em.mfp .nmr select.nec{flex:0 0 30mm;width:30mm;margin:0}.mfp .me small.sub{display:block;font-size:8pt;font-weight:400}.mfp .tot .nl{display:block;font-weight:700}.mfp .tot .nv b{font-family:"Times New Roman",Times,serif}
+.mfp .p2{display:grid;grid-template-columns:51% 1fr;align-items:stretch}
+.mfp.pm .p2 .mt{border-right:1px solid #111}.mfp.pm .p2 .tot{border:3px double #111;margin:1mm}.mfp.pm.dn .mt td,.mfp.pm.dn .mt th{height:3.6mm;font-size:8pt;line-height:1}.mfp.pm.dn .mt th:first-child{font-size:8.5pt}.mfp.pm.dn .mt .nt{font-size:7pt;margin-left:1mm}.mfp.pm .tot .nv{flex:1 1 auto}.mfp .tot .nv.lg{font-size:8pt}.mfp.pm .tot .sum{border:3px double #111}.mfp.pm .tot .church{font-size:12pt}
+.mfp.pm .tot .sg{margin:6mm 6mm 4mm 14mm}.mfp.pm .tot .sg .lb{line-height:1.25}
 .mfp .tot{border:1px solid #111;padding:3mm;display:flex;flex-direction:column;gap:3mm}
 .mfp .tot .nv{min-height:22mm;font-family:Arial,Helvetica,sans-serif;font-size:10pt;white-space:pre-wrap}
 .mfp .tot .sum{border:1px solid #111;padding:2mm 2mm 0}
@@ -1703,7 +1711,7 @@ main>section.mx-enter .mx-axis .ev{animation:mxGrow .55s cubic-bezier(.2,.8,.2,1
   </div>
   <div class="card">
     <div class="row"><h2 style="margin:0">Кетъринг модели (за работния лист)</h2><span class="spacer"></span><button class="btn" id="btnAddCm">＋ Добави модел</button></div>
-    <p class="muted">Въведете моделите кетъринг и колко <b>ви струва</b> един брой. В работния лист избирате модела, а броят се взима от заявката (ред 9) и разходът се смята сам.</p>
+    <p class="muted">Въведете моделите кетъринг и колко <b>ви струва</b> един брой. В работния лист избирате модела, а броят се взима от заявката и разходът се смята сам.</p>
     <table class="cat"><thead><tr><th>Модел / вариант</th><th>Себестойност за 1 бр. (€)</th><th></th></tr></thead><tbody id="cmBody"></tbody></table>
     <div class="row" style="margin-top:10px"><span class="spacer"></span><button class="btn primary" data-savecat>Запази каталога</button></div>
   </div>
@@ -2372,7 +2380,7 @@ function newRequest(){const id=uid();PROV_NO.set(id,padNo(SETTINGS.nextNo));
     mother:"",motherEgn:"",father:"",fatherEgn:"",parentsAddr:"",
     noticeNo:"",noticeDate:"",noticeBy:"",noticeDoctor:"",
     kind:"",cemetery:"",cemParcel:"",cemRow:"",cemGrave:"",ritual:"",grave:"",doubleGrave:false,digSide:"",
-    ritualPlace:"",atHome:false,ritDate:"",ritDay:"",ritTime:"",notes:"",
+    ritualPlace:"",atHome:false,ritDate:"",ritDay:"",ritTime:"",notes:"",notes2:"",
     orgFee:CATALOG.orgFee,doctorOn:false,doctorFee:null,discountPct:null,advance:null,advanceDate:"",paid:false,paidDate:"",internalNotes:"",
     lines:CATALOG.items.map(it=>emptyLine(it.no)),ws:emptyWs(),inv:emptyInv()};
 }
@@ -2384,7 +2392,7 @@ function normalizeRequest(r){ // за заявки, записани с по-с�
   if(r.ritTime)r.ritTime=String(r.ritTime).replace(":",".");
   const base=newRequest();
   for(const k of Object.keys(base)) if(r[k]===undefined) r[k]=(k==="decCitizen"||k==="lines")?(k==="lines"?[]:""):base[k];
-  const by=Object.fromEntries((r.lines||[]).map(l=>[l.no,l]));
+  const by=Object.fromEntries(mfLines(r).map(l=>[l.no,l]));
   r.lines=CATALOG.items.map(it=>Object.assign(emptyLine(it.no),by[it.no]||{}));
   ensureWs(r);
   r.inv=Object.assign(emptyInv(),r.inv||{});
@@ -2683,48 +2691,82 @@ function mfSecOf(it){if(it&&MF_SECS.some(x=>x[0]===it.sec))return it.sec;const n
   if(/ковчег|урна|драпер|венец|цвет|кръст|фенер|свещ|шал|жалейк|некролог|снимк|портрет|рамк|пирамид|жито|питк|кетъринг|ленти|аранжир|одеал/.test(n))return "goods";
   if(/такс|изкоп|гроб|кремац|колумбар|админ|урнополаг|кост|катафалк|ритуал|озвучав|акт/.test(n))return "fees";
   return "svc"}
+/* Перата на Милениум — дословно и в реда от хартиения ѝ договор, страница 2. [номер, раздел, име, мярка, старо перо от общия списък]
+   Номерата започват от 101, за да не се бъркат със старите 1–36 в по-рано записани заявки.
+   „Услуга на фирмата“ (накрая на таксите) и „Лекар“ (втори в услугите) са отделни полета и се вмъкват в mfGroups. */
+const MF_ITEMS=[[101,"fees","Изкопаване и зариване на гробно място","",25],[102,"fees","Изкопаване и зариване на старо гробно място",""],[103,"fees","Събиране на кости - стар гроб","",34],[104,"fees","Справка гробно място",""],[105,"fees","Рамка / Равненка",""],[106,"fees","Административно обслужване при погребение","",32],[107,"fees","Катафалка в гробищен парк","",27],[108,"fees","Граждански ритуал (30 мин.)","",17],[109,"fees","Механично озвучаване",""],[110,"fees","КРЕМАЦИЯ","",26],[111,"fees","Административно обслужване при кремация","",31],[112,"fees","Табелка","бр."],[113,"fees","УРНОПОЛАГАНЕ","",33],
+  [114,"svc","Съхранение в хл.камера /24часа/","ден",14],[115,"svc","Транспорт от адрес или болница","",24],[116,"svc","Товаро-разтоварна дейност","",30],[117,"svc","Транспорт до гробищен парк",""],[118,"svc","Сваляне на покойник с асансьор",""],[119,"svc","Сваляне на покойник от първи етаж",""],[120,"svc","Сваляне от всеки следващ етаж","етаж"],[121,"svc","Транспорт провинция","км"],[122,"svc","Луксозна катафалка",""],[123,"svc","Престой на започнат час","час"],
+  [124,"san","Цялостно обличане","",22],[125,"san","Измиване",""],[126,"san","Грим",""],[127,"san","Бръснене",""],[128,"san","Тампонация за транспорт","",23],[129,"san","Частично обличане",""],[130,"san","Пакетаж - разложено тяло",""],[131,"san","Подготовка на ковчег","",21],
+  [132,"goods","Ковчег №","бр.",2],[133,"goods","Драперия №","бр.",4],[134,"goods","Урна","бр.",3],[135,"goods","Кръст","бр.",12],[136,"goods","Пирамида","бр."],[137,"goods","Фенер","бр.",13],[138,"goods","Одеало, чаршаф, възглавница","бр."],[139,"goods","Венец","бр.",5],[140,"goods","Пиафлора","бр."],[141,"goods","Аранжиране","",20],[142,"goods","Портрет А4/А3 с рамка","бр.",19],[143,"goods","Некролози","бр.",18],[144,"goods","Ламинат","бр."],[145,"goods","Траур за врата","бр.",16],[146,"goods","Траурен шал, кърпа","бр.",15],[147,"goods","Свещи","бр."],[148,"goods","Комплект за опело","бр.",11],[149,"goods","Кетъринг №","бр.",9],[150,"goods","Кетъринг №","бр."],[151,"goods","Алкохол, Безалкохолно","бр."],[152,"goods","Салон за раздаване общинска такса","",28],[153,"goods","Подреждане на салон","",29],[154,"goods","Частна зала",""]];
+const MF_ORG_SUB="(заявка за ритуал, запазване на ден и час, цялостна организация, присъствие на агент на ритуала)";
+const MF_NO=n=>MF_ITEMS.find(x=>x[2]===n)[0];
+function mfCatalog(c){ // общият списък от 36 пера -> нейните редове; въведените цени отиват на съответния ред
+  const old=Object.fromEntries(c.items.map(it=>[it.no,it]));
+  c.items=MF_ITEMS.map(([no,sec,name,unit,from])=>{const o=old[from]||{};return{no,name,unit,price:o.price??null,max:o.max??null,presets:(o.presets||[]).slice(),sec}});
+  c.lamNo=MF_NO("Некролози");c.lamRow=MF_NO("Ламинат");c.trNo=null;c.cateringNo=149;c.cateringNo2=150;
+  c.reqLink={camera_coffin:[132],camera_cross:[135],camera_drapery:[133],camera_transport:[115,117,121],camera_hearse:[122,107],camera_dressing:[124,129],camera_makeup:[126],catering:[149,150],flowers:[139,140,141],portrait:[142],doctor:[]};
+  c.mf=1;return c}
+/* стара заявка (номера 1–36) -> новите редове. Сумата остава същата; където името не съвпада, старото остава като бележка. */
+function mfLines(r){const L=r.lines||[];if(!CATALOG.mf||!L.some(l=>l.no<=36))return L;
+  const out={},to=Object.fromEntries(MF_ITEMS.filter(x=>x[4]).map(x=>[x[4],x[0]])),amt=l=>r2((l.qty??1)*(l.price||0)),join=(...a)=>a.filter(Boolean).join(" · ");
+  Object.assign(to,{6:141,7:150,8:150,10:139});
+  L.forEach(l=>{if(l.no>100)out[l.no]=l});
+  const put=(no,l)=>{const a=out[no];if(!a||!a.used){out[no]=Object.assign({},l,{no,lam:null,lamPrice:null,base:null});return}
+    Object.assign(a,{price:r2(amt(a)+amt(l)),qty:null,note:join(a.note,l.note),item:a.item||l.item,issued:a.issued||l.issued})};
+  for(const l of L){if(l.no>36)continue;const t=to[l.no],old=ORIGINAL_NAMES[l.no-1]||"";
+    if(!l.used){if(t&&!out[t]&&(l.note||l.issued))put(t,l);continue}
+    const n=Object.assign({},l);
+    if([6,7,8,10,11,21,22,23,29,30].includes(l.no)||!t)n.note=join(old,l.note);
+    if(l.no===24&&l.base!=null){n.price=r2((l.qty||0)*(l.price||0)+l.base);n.qty=null;n.note=join(l.note,l.qty?numIn(l.qty)+" км":"")}
+    if(l.no===18&&l.lam)put(CATALOG.lamRow,Object.assign(emptyLine(0),{used:true,qty:l.lam,price:lamPriceOf(l)}));
+    if(t)put(t,n);
+    else if(amt(n))put(106,n);
+    else r.notes2=[r.notes2,n.note].filter(Boolean).join("\n")}
+  return Object.values(out)}
 function mfGroups(r){const G={fees:[],svc:[],san:[],goods:[]};
-  G.fees.push({name:"Услуга на фирмата",k:"orgFee",note:"",amount:r2(r.orgFee||0),used:r.orgFee!=null&&r.orgFee!==""});
-  G.svc.push({name:"Лекар",k:"doctor",note:"",amount:r2(r.doctorFee||0),used:!!r.doctorOn});
   CATALOG.items.forEach((it,i)=>{const l=r.lines[i]||{},q=l.used&&l.qty!=null&&l.qty!==1?numIn(l.qty)+" × "+fmt(l.price||0):"";
-    G[mfSecOf(it)].push({name:it.name,note:[l.used?l.note||"":"",q].filter(Boolean).join(" · "),amount:lineAmount(l),used:!!l.used,i})});
+    G[mfSecOf(it)].push({name:it.name,note:[l.used?l.note||"":"",q].filter(Boolean).join(" · "),amount:lineAmount(l),used:!!l.used,empty:l.price==null,i})});
+  G.fees.push({name:"Услуга на фирмата",k:"orgFee",note:"",amount:r2(r.orgFee||0),used:r.orgFee!=null&&r.orgFee!=="",sub:MF_ORG_SUB});
+  G.svc.splice(1,0,{name:"Лекар",k:"doctor",note:"",amount:r2(r.doctorFee||0),used:!!r.doctorOn});
   return G}
 const mfBrandName=()=>String(SETTINGS.agency||"").trim()||("Погребална агенция „"+(SETTINGS.short||"")+"“");
-/* страница 2: цени по раздели; mode "print" — печат, "edit" — за попълване на екрана. Забележките са на страница 1. */
+/* страница 2: цени по раздели; mode "print" — печат, "edit" — за попълване на екрана. „Забележка“ тук (notes2) е отделна от „Забележки“ на страница 1. */
 function mfPage2(r,brand,mode="print"){const E=mode!=="print",G=mfGroups(r),c=calc(r);
   const P=(k,o={})=>fld(r,"edit",k,o);
-  const pRow=x=>`<tr><td>${esc(x.name)}${x.note?`<span class="nt">${esc(x.note)}</span>`:""}</td><td class="a">${x.used?fmt(x.amount):"—"}</td></tr>`;
+  const nm=x=>`<span data-p2>${esc(x.name)}</span>`;
+  const pRow=x=>`<tr><td>${nm(x)}${x.note?`<span class="nt">${esc(x.note)}</span>`:""}</td><td class="a">${x.used&&!x.empty?fmt(x.amount):"—"}</td></tr>${x.sub?`<tr class="sub"><td colspan="2"><span data-p2>${x.sub}</span></td></tr>`:""}`;
   const eRow=x=>{
-    if(x.k==="orgFee")return `<tr class="${x.used?"used":""}"><td>${esc(x.name)}</td><td class="q"></td><td class="a">${P("orgFee")}</td><td class="s">${x.used?fmt(x.amount):"–"}</td><td></td></tr>`;
-    if(x.k==="doctor")return `<tr class="${x.used?"used":""}"><td>${ck(r,"edit","doctorOn",esc(x.name))}</td><td class="q"></td><td class="a">${r.doctorOn?P("doctorFee"):""}</td><td class="s">${x.used?fmt(x.amount):"–"}</td><td></td></tr>`;
+    if(x.k==="orgFee")return `<tr class="${x.used?"used":""}"><td>${nm(x)}<small class="sub" data-p2>${x.sub}</small></td><td class="q"></td><td class="a">${P("orgFee")}</td><td class="s">${x.used?fmt(x.amount):"–"}</td><td></td></tr>`;
+    if(x.k==="doctor")return `<tr class="${x.used?"used":""}"><td>${ck(r,"edit","doctorOn",nm(x))}</td><td class="q"></td><td class="a">${r.doctorOn?P("doctorFee"):""}</td><td class="s">${x.used?fmt(x.amount):"–"}</td><td></td></tr>`;
     const i=x.i,l=r.lines[i],it=CATALOG.items[i],isLam=it.no===CATALOG.lamNo,isTr=it.no===CATALOG.trNo;
     const ex=isTr?`<span class="lamw">такса <input class="in lam tr" data-line="${i}" data-f="base" value="${numIn(l.base)}" inputmode="decimal" placeholder="${CATALOG.transportFee!=null?numIn(CATALOG.transportFee):""}"> €</span>`
-      :isLam?`<select class="in nec" data-line="${i}" data-f="necType">${[["","вид…"],...NEC_TYPES].map(([v,t])=>`<option value="${v}" ${(l.necType||"")===v?"selected":""}>${t}</option>`).join("")}</select><span class="lamw">ламинирани <input class="in lam" data-line="${i}" data-f="lam" value="${numIn(l.lam)}" inputmode="numeric"> бр.</span>`:"";
+      :isLam?`<select class="in nec" data-line="${i}" data-f="necType">${[["","вид…"],...NEC_TYPES].map(([v,t])=>`<option value="${v}" ${(l.necType||"")===v?"selected":""}>${t}</option>`).join("")}</select>`:"";
     const hasStk=l.item||l.issued||linkedItems(it.no).length;
-    return `<tr class="${l.used?"used":""}" data-row="${i}"><td><span class="nmt">${esc(it.name)}${l.note?`<span class="nt">${esc(l.note)}</span>`:""}</span>${l.item||l.issued?`<span class="stk" data-stk="${i}"></span>`:""}${ex}</td>
+    return `<tr class="${l.used?"used":""}" data-row="${i}"><td><div class="nmr">${nm(x)}<input class="in ntx" data-line="${i}" data-f="note" value="${esc(l.note||"")}" placeholder="модел, номер…" aria-label="Бележка към ${esc(it.name)}">${l.item||l.issued?`<span class="stk" data-stk="${i}"></span>`:""}${ex}</div></td>
       <td class="q"><input class="in" data-line="${i}" data-f="qty" value="${numIn(l.qty)}" placeholder="${l.used?"1":""}" inputmode="decimal" title="Количество"></td>
       <td class="a"><input class="in" data-line="${i}" data-f="price" value="${numIn(l.price)}" placeholder="${it.price!=null?numIn(it.price):""}" inputmode="decimal" title="Цена"></td>
       <td class="s" data-sum="${i}">${l.used?fmt(lineAmount(l)):"–"}</td>
       <td><div class="act">${l.used?`<button class="ib" data-act="clear" data-i="${i}" title="Изчисти реда">${gl("trash","🗑")}</button>`:`<button class="ib" data-act="add" data-i="${i}" title="Добави с цената от каталога">${gl("plus","＋")}</button>`}<button class="ib ${l.note?"has":""}" data-act="note" data-i="${i}" title="Добави информация (модел, номер)">${gl("info","ℹ ▾")}</button>${hasStk?`<button class="ib stkb" data-act="stk" data-i="${i}" title="Избери артикул от склада">${gl("box","📦")}</button>`:""}</div></td></tr>`};
   const tb=(k,t)=>E
-    ?`<table class="mt me"><colgroup><col><col style="width:12mm"><col style="width:22mm"><col style="width:20mm"><col style="width:24mm"></colgroup><thead><tr><th>${t}</th><th>к-во</th><th>цена</th><th>сума</th><th></th></tr></thead><tbody>${G[k].map(eRow).join("")}</tbody></table>`
-    :`<table class="mt"><thead><tr><th colspan="2">${t}</th></tr></thead><tbody>${G[k].map(pRow).join("")}</tbody></table>`;
+    ?`<table class="mt me"><colgroup><col><col style="width:12mm"><col style="width:22mm"><col style="width:20mm"><col style="width:24mm"></colgroup><thead><tr><th><span data-p2>${t}</span></th><th>к-во</th><th>цена</th><th>сума</th><th></th></tr></thead><tbody>${G[k].map(eRow).join("")}</tbody></table>`
+    :`<table class="mt pt-${k}"><thead><tr><th><span data-p2>${t}</span></th><th class="a"></th></tr></thead><tbody>${G[k].map(pRow).join("")}</tbody></table>`;
+  const box=(k,t)=>E?tb(k,t):`<div class="mb">${tb(k,t)}</div>`; // вдясно от таблицата остава празно поле, като на хартията
   const tot=E
-    ?`<div class="tot"><div class="sum"><div class="mf-r">${L2("Обща сума")}<span class="v" data-t="sub">${fmt(c.sub)}</span>${L2("€")}</div>
+    ?`<div class="tot"><label class="nl">Забележка:<textarea class="in" data-k="notes2" rows="3">${esc(r.notes2||"")}</textarea></label><div class="sum"><div class="mf-r">${L2("Обща сума")}<span class="v" data-t="sub">${fmt(c.sub)}</span>${L2("€")}</div>
         <div class="mf-r">${L2("Отстъпка")}${P("discountPct",{list:"discount",w:"w22"})}${L2("%")}${L2("общо")}<span class="v" data-t="disc">${c.discount?"− "+fmt(c.discount):"–"}</span>${L2("€")}</div>
         <div class="mf-r">${L2("Авансово изплатени")}${P("advance",{ro:Array.isArray(r.payments)})}${L2("€")}</div>
         <div class="mf-r">${L2("Доплащане в деня на ритуала")}<span class="v" data-t="rest">${fmt(c.rest)}</span>${L2("€")}</div></div>
-      <div class="church">Църковните такси <b>НЕ СА ВКЛ.</b> В ЦЕНАТА НА ДОГОВОРА</div></div>`
-    :`<div class="tot"><div class="sum"><div class="mf-r">${L2("Обща сума")}<span class="v">${fmt(c.sub)}</span>${L2("€")}</div>
+      <div class="church">Църковните такси <b>НЕ СА ВКЛ. В ЦЕНАТА НА ДОГОВОРА</b></div></div>`
+    :`<div class="tot"><div class="nv${String(r.notes2||"").length>220?" lg":""}"><b>Забележка:</b> ${esc(r.notes2||"")}</div><div class="sum"><div class="mf-r">${L2("Обща сума")}<span class="v">${fmt(c.sub)}</span>${L2("€")}</div>
         <div class="mf-r">${L2("Отстъпка")}<span class="v w14">${c.pct?numIn(c.pct):""}</span>${L2("%")}${L2("общо")}<span class="v">${c.discount?fmt(c.discount):""}</span>${L2("€")}</div>
         <div class="mf-r">${L2("Авансово изплатени")}<span class="v">${c.advance?fmt(c.advance):""}</span>${L2("€")}</div>
         <div class="mf-r">${L2("Доплащане в деня на ритуала")}<span class="v">${fmt(c.rest)}</span>${L2("€")}</div></div>
-      <div class="church">Църковните такси <b>НЕ СА ВКЛ.</b> В ЦЕНАТА НА ДОГОВОРА</div>
-      <div class="mf-r" style="margin-top:8mm">${L2("Заявител подпис:")}<span class="v"></span></div></div>`;
-  return `<div class="sheet ${E?"em":"pm"} mfp mf2">
+      <div class="church">Църковните такси <b>НЕ СА ВКЛ. В ЦЕНАТА НА ДОГОВОРА</b></div>
+      <div class="mf-r sg">${L2("Заявител<br>подпис:")}<span class="v"></span></div></div>`;
+  return `<div class="sheet ${E?"em":"pm"} mfp mf2${!E&&(G.goods.filter(x=>(x.name+x.note).length>38).length>2||String(r.notes2||"").length>220)?" dn":""}">
   ${brand?`<div class="mf-brand sm">${esc(mfBrandName())}</div>`:""}
-  ${tb("fees",MF_SECS[0][1])}${tb("svc",MF_SECS[1][1])}${tb("san",MF_SECS[2][1])}
-  <div class="${E?"p2e":"p2"}">${tb("goods",MF_SECS[3][1])}
+  ${box("fees",MF_SECS[0][1])}${box("svc",MF_SECS[1][1])}${box("san",MF_SECS[2][1])}
+  <div class="${E?"p2e":"p2 mb"}">${tb("goods",MF_SECS[3][1])}
     ${tot}</div>
   </div>`}
 const L2=t=>`<span class="lb">${t}</span>`;
@@ -2764,22 +2806,24 @@ function mobileForm(r){
           +`<div class="mf-f mf-ck">${ck(r,"edit","doubleGrave","Двоен гроб")}</div>`+(dbl?L("Копае се",P("digSide",{type:"select",opts:O.digSide})):"")}</div>`;
     if(b.t==="bottom")return `<h3 class="mf-sec">Забележки</h3><textarea class="in mf-notes" data-k="notes" rows="4">${esc(r.notes||"")}</textarea>`;
     return ""}).join("");
-  const svc=CATALOG.items.map((it,i)=>{const l=r.lines[i];
+  const svcA=CATALOG.items.map((it,i)=>{const l=r.lines[i];
     return `<div class="mf-svc${l.used?" used":""}" data-row="${i}">
-      <div class="mf-svc-h"><b>${it.no}. ${esc(it.name)}</b>${l.note?`<small>${esc(l.note)}</small>`:""}
+      <div class="mf-svc-h"><b>${CATALOG.mf?"":it.no+". "}${esc(it.name)}</b>${l.note?`<small>${esc(l.note)}</small>`:""}
         ${l.used?`<button class="ib" type="button" data-act="clear" data-i="${i}" aria-label="Махни ${esc(it.name)}">Махни</button>`:`<button class="ib" type="button" data-act="add" data-i="${i}" aria-label="Добави ${esc(it.name)}">${gl("plus","＋")} Добави</button>`}</div>
       ${l.used?`<div class="mf-3">${L("К-во"+(it.unit?" ("+esc(it.unit)+")":""),`<input class="in" data-line="${i}" data-f="qty" value="${numIn(l.qty)}" placeholder="1" inputmode="decimal">`)}
         ${L("Ед. цена €",`<input class="in" data-line="${i}" data-f="price" value="${numIn(l.price)}" placeholder="${it.price!=null?numIn(it.price):""}" inputmode="decimal">`)}
         <div class="mf-f"><span>Сума €</span><b class="mf-sum" data-sum="${i}">${fmt(lineAmount(l))}</b></div></div>
         <div class="mf-acts"><button class="ib" type="button" data-act="note" data-i="${i}">${gl("info","ℹ")} Бележка</button><button class="ib" type="button" data-act="rec" data-i="${i}">${gl("star","★")} Препоръчителна цена</button></div>`:""}
-    </div>`}).join("");
+    </div>`});
+  const orgH=`<div class="mf-row">${L(CATALOG.mf?"Услуга на фирмата €":"Цена за организация €",P("orgFee"))}`,docH=`<div class="mf-f mf-ck">${ck(r,"edit","doctorOn",CATALOG.mf?"Лекар":"Лекарско присъствие")}</div>${r.doctorOn?L(CATALOG.mf?"Лекар €":"Лекарско присъствие €",P("doctorFee")):""}`;
+  const svc=CATALOG.mf?MF_SECS.map(([k,t])=>`<h3 class="mf-sec">${t}</h3>`+mfGroups(r)[k].map(x=>x.k==="orgFee"?orgH+"</div>":x.k==="doctor"?`<div class="mf-row">${docH}</div>`:svcA[x.i]).join("")).join(""):svcA.join("");
   return `<div class="mf">
     <h3 class="mf-sec">Заявка</h3>
     <div class="mf-3">${L("№",P("number"))}${L("Дата",P("reqDate",{type:"date"}))}${L("гр.",P("reqCity"))}</div>
     ${blocks}
     <h3 class="mf-sec">Цени и услуги</h3>
-    <div class="mf-row">${L("Цена за организация €",P("orgFee"))}<div class="mf-f mf-ck">${ck(r,"edit","doctorOn","Лекарско присъствие")}</div>${r.doctorOn?L("Лекарско присъствие €",P("doctorFee")):""}</div>
-    <div class="mf-svcs">${svc}</div>
+    ${CATALOG.mf?"":orgH+docH+"</div>"}
+    <div class="mf-svcs">${svc}</div>${CATALOG.mf?`<h3 class="mf-sec">Забележка (страница 2)</h3><textarea class="in mf-notes" data-k="notes2" rows="3">${esc(r.notes2||"")}</textarea>`:""}
     <div class="mf-tot">
       <div><span>Сума преди отстъпка</span><b data-t="sub">${fmt(c.sub)}</b></div>
       ${L("Отстъпка %",P("discountPct",{list:"discount"}))}
@@ -2861,6 +2905,12 @@ function lineInput(i,f,val){
     if(val&&!l.used){activateLine(l,it);const btn=$(`tr[data-row="${i}"] [data-act=add]`);if(btn){btn.outerHTML=`<button class="ib" data-act="clear" data-i="${i}" title="Изчисти реда">${gl("trash","🗑")}</button>`}}
     necAuto(i);return;
   }
+  if(f==="note"){ // Милениум: моделът/номерът се пише направо до името
+    l.note=val;
+    if(val.trim()&&!l.used){activateLine(l,it);const p=$(`[data-line="${i}"][data-f="price"]`);if(p&&l.price!=null)p.value=numIn(l.price);
+      const btn=$(`tr[data-row="${i}"] [data-act=add]`);if(btn){btn.outerHTML=`<button class="ib" data-act="clear" data-i="${i}" title="Изчисти реда">${gl("trash","🗑")}</button>`}}
+    return;
+  }
   if(f==="qty"||f==="price"){
     l[f]=num(val);if(f==="qty"&&it.no===CATALOG.lamNo)setTimeout(()=>{necAuto(i);refresh()},0);
     if(val!==""&&!l.used){const hadPrice=l.price!=null;activateLine(l,it);if(f==="price")l.price=num(val);
@@ -2902,7 +2952,7 @@ sheets.addEventListener("click",e=>{
       renderSheets();setDirty(true)}});
     if(!opts.length&&!l.item)toast("Няма активни складови артикули за това перо.",true);
     return}
-  if(b.dataset.act==="clear"){Object.assign(l,{used:false,qty:null,price:null,lam:null,lamPrice:null,base:null,necType:null,item:null});renderSheets();setDirty(true)}
+  if(b.dataset.act==="clear"){Object.assign(l,{used:false,qty:null,price:null,lam:null,lamPrice:null,base:null,necType:null,item:null},CATALOG.mf?{note:""}:null);renderSheets();setDirty(true)}
   if(b.dataset.act==="note"){
     const items=[...new Set([...(it.presets||[]),...GENERAL_PRESETS])];
     openMenu(b,{title:"Информация към: "+it.name,items,current:l.note,custom:true,clear:!!l.note,
@@ -2924,7 +2974,7 @@ function applyRecommended(i,single){
 }
 function applyRecommendedAll(){
   let n=0,miss=[];
-  CURRENT.lines.forEach((l,i)=>{if(l.used){if(applyRecommended(i,false))n++;else miss.push(CATALOG.items[i].no)}});
+  CURRENT.lines.forEach((l,i)=>{if(l.used){if(applyRecommended(i,false))n++;else miss.push(CATALOG.mf?i+1:CATALOG.items[i].no)}});
   if(CATALOG.orgFee!=null){CURRENT.orgFee=CATALOG.orgFee;n++}
   if(CURRENT.doctorOn&&CATALOG.doctorFee!=null){CURRENT.doctorFee=CATALOG.doctorFee;n++}
   renderSheets();setDirty(true);
@@ -2934,7 +2984,7 @@ function applyRecommendedAll(){
 /* ---------------- проверка за максимална цена ---------------- */
 function overMaxList(r){
   const out=[];
-  r.lines.forEach((l,i)=>{const it=CATALOG.items[i];if(l.used&&it.max!=null&&l.price!=null&&l.price>it.max)out.push({i,label:`${it.no}. ${it.name}`,v:l.price,max:it.max})});
+  r.lines.forEach((l,i)=>{const it=CATALOG.items[i];if(l.used&&it.max!=null&&l.price!=null&&l.price>it.max)out.push({i,label:`${CATALOG.mf?"":it.no+". "}${it.name}`,v:l.price,max:it.max})});
   if(CATALOG.orgMax!=null&&r.orgFee!=null&&r.orgFee>CATALOG.orgMax)out.push({k:"orgFee",label:"Цена за организация",v:r.orgFee,max:CATALOG.orgMax});
   if(r.doctorOn&&CATALOG.doctorMax!=null&&r.doctorFee!=null&&r.doctorFee>CATALOG.doctorMax)out.push({k:"doctorFee",label:"Лекарско присъствие",v:r.doctorFee,max:CATALOG.doctorMax});
   return out;
@@ -3293,7 +3343,7 @@ async function guardedSave(id,part,mine){
   throw new Error("Записът не успя. Друг служител записва същата заявка точно сега. Опитайте отново.");
 }
 const FIELD_EXTRA={appEgn:"ЕГН на заявителя",appLk:"Лична карта на заявителя",appLkDate:"Лична карта, издадена на",heirsOf:"За наследници на",appName:"Име на заявителя",decName:"Име на починалия",appPhone:"Телефон на заявителя",decEgn:"ЕГН на починалия",number:"Номер",reqDate:"Дата на заявката",reqCity:"Град",lines:"Услуги и цени",payments:"Плащания",advance:"Аванс",paid:"Платена",paidDate:"Дата на плащане",
-  status:"Статус",owner:"Отговорник",ownerName:"Отговорник",nextAction:"Следващо действие",tasks:"Задачи",clientId:"Клиентски профил",notes:"Забележки",kind:"Вид",ritual:"Ритуал",
+  status:"Статус",owner:"Отговорник",ownerName:"Отговорник",nextAction:"Следващо действие",tasks:"Задачи",clientId:"Клиентски профил",notes:"Забележки",notes2:"Забележка (стр. 2)",kind:"Вид",ritual:"Ритуал",
   cemetery:"Гробища",ritualPlace:"Място на ритуала",orgFee:"Цена за организация",doctorFee:"Лекарско присъствие",discountPct:"Отстъпка",internalNotes:"Вътрешни бележки"};
 function fieldLabel(k){const f=tplFields().find(x=>x.k===k);return FIELD_EXTRA[k]||(f&&f.l)||k}
 function shortVal(v){if(v==null||v==="")return"—";if(typeof v==="boolean")return v?"да":"не";if(typeof v==="number")return fmt(v);
@@ -3894,7 +3944,7 @@ function ensureWs(r){const e=emptyWs();r.ws=r.ws||{};
   for(const k in e){if(r.ws[k]===undefined||r.ws[k]===null&&typeof e[k]==="object"&&e[k]!==null)r.ws[k]=e[k];
     else if(e[k]&&typeof e[k]==="object"&&!Array.isArray(e[k]))r.ws[k]=Object.assign({},e[k],r.ws[k])}
   if(!Array.isArray(r.ws.custom))r.ws.custom=[];return r}
-function cateringReqQty(r){const l=lineOf(r,CATALOG.cateringNo);return l&&l.used?qtyOf(l):0}
+function cateringReqQty(r){return [CATALOG.cateringNo,CATALOG.cateringNo2].reduce((s,no)=>{const l=lineOf(r,no);return s+(l&&l.used?qtyOf(l):0)},0)}
 function cateringQty(r){const q=r.ws.catering.qty;return q!=null?q:cateringReqQty(r)}
 /* разход от склада за пера, свързани с полето в работния лист — тогава ръчната сума не се брои (без двойно отчитане) */
 const stockLinked=(r,key)=>(reqLink()[key]||[]).some(no=>issuedCost(lineOf(r,no))>0);
@@ -4819,8 +4869,8 @@ nkExpEl.addEventListener("click",e=>{const b=e.target.closest("[data-edel]");if(
 /* всички поръчки на некролози: от заявките (ред 18) + отделните.
    Некролозите от заявка влизат в статистиката чак когато заявката е „Приключена“
    (за стари заявки без статус — изчисленият статус). Останалите се връщат в items.pending. */
-function necroReqItem(r){const l=lineOf(r,CATALOG.lamNo);if(!l||!l.used)return null;
-  return{src:"req",no:r.number,name:r.appName||r.decName||"",date:r.reqDate||(r.created||"").slice(0,10),type:l.necType||"",qty:qtyOf(l),lam:l.lam||0,income:lineAmount(l),done:statusOf(r).v==="done"}}
+function necroReqItem(r){const l=lineOf(r,CATALOG.lamNo);if(!l||!l.used)return null;const L=lineOf(r,CATALOG.lamRow),lu=L&&L.used; // Милениум: ламинатът е отделен ред
+  return{src:"req",no:r.number,name:r.appName||r.decName||"",date:r.reqDate||(r.created||"").slice(0,10),type:l.necType||"",qty:qtyOf(l),lam:lu?qtyOf(L):l.lam||0,income:r2(lineAmount(l)+(lu?lineAmount(L):0)),done:statusOf(r).v==="done"}}
 async function necroItems(inclS){
   const reqs=(await DB.all("requests")).map(x=>normalizeRequest(structuredClone(x))).filter(r=>inclS||!r.sample);
   const items=[],pending={n:0,qty:0};
@@ -5160,7 +5210,7 @@ function itemModal(id){
       ${isAdmin()?`<label class="f full" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="fiQr" ${it&&it.qr?"checked":""}> Показвай в каталога за клиенти (QR) с цената и снимката, в раздел по категорията</label>`:""}`:""}
     </div>
     <h3>Към кои пера от заявката може да се добавя *</h3>
-    <div class="lines-pick">${CATALOG.items.map(c=>`<label><input type="checkbox" value="${c.no}" ${(it?it.lines:[]).includes(c.no)?"checked":""}> <span class="muted">${c.no}.</span> ${esc(c.name)}</label>`).join("")}</div>
+    <div class="lines-pick">${CATALOG.items.map(c=>`<label><input type="checkbox" value="${c.no}" ${(it?it.lines:[]).includes(c.no)?"checked":""}> <span class="muted">${CATALOG.mf?"":c.no+"."}</span> ${esc(c.name)}</label>`).join("")}</div>
     <p class="muted" style="margin-top:12px">Промяната на продажната цена важи за <b>новите</b> избори в заявки. Вече избраните артикули в заявките пазят своята цена.</p>`,
     actions:[{label:"Отказ"},{label:isNew?"Създай артикула":"Запази промените",cls:"primary",act:async m=>{
       const name=m.q("#fiName").value.trim(),sku=m.q("#fiSku").value.trim();
@@ -5813,10 +5863,12 @@ $("#finCsvPay").onclick=async()=>{const rg=finRange(),rows=[];
 $("#finFrom").onchange=$("#finTo").onchange=$("#finSamples").onchange=renderFin;
 
 /* ---------------- каталог ---------------- */
+const catName=i=>CATALOG.mf?MF_ITEMS[i][2]:ORIGINAL_NAMES[i];
 function renderCatalog(){
+  ["catLam","catTr"].forEach(x=>$("#"+x).closest("label").classList.toggle("hidden",!!CATALOG.mf)); // ламинатът и транспортът са обикновени редове
   renderCm(CATALOG.cateringModels||[]);
   $("#catOrg").value=numIn(CATALOG.orgFee);$("#catDoc").value=numIn(CATALOG.doctorFee);$("#catLam").value=numIn(CATALOG.lamPrice);$("#catTr").value=numIn(CATALOG.transportFee);$("#catOrgMax").value=numIn(CATALOG.orgMax);$("#catDocMax").value=numIn(CATALOG.doctorMax);
-  $("#catBody").innerHTML=CATALOG.items.map(it=>`<tr><td>${it.no}</td>
+  $("#catBody").innerHTML=CATALOG.items.map((it,i)=>`<tr><td>${CATALOG.mf?i+1:it.no}</td>
     <td><input class="ui-in cn" value="${esc(it.name)}"></td>
     <td><input class="ui-in cu" value="${esc(it.unit)}" style="width:70px"></td>
     <td><input class="ui-in cp money" inputmode="decimal" value="${numIn(it.price)}" placeholder="—" style="width:100px"></td>
@@ -5835,7 +5887,7 @@ $("#btnAddCm").onclick=()=>{const l=readCm();l.push({id:uid(),name:"",cost:null}
 async function saveCatalog(){
   CATALOG.cateringModels=readCm();
   $$("#catBody tr").forEach((tr,i)=>{const it=CATALOG.items[i];
-    it.name=tr.querySelector(".cn").value.trim()||ORIGINAL_NAMES[i];it.unit=tr.querySelector(".cu").value.trim();
+    it.name=tr.querySelector(".cn").value.trim()||catName(i);it.unit=tr.querySelector(".cu").value.trim();
     it.price=num(tr.querySelector(".cp").value);it.max=num(tr.querySelector(".cm").value);it.presets=tr.querySelector(".cpr").value.split(";").map(s=>s.trim()).filter(Boolean);const sc=tr.querySelector(".csec");if(sc)it.sec=sc.value});
   CATALOG.orgFee=num($("#catOrg").value);CATALOG.doctorFee=num($("#catDoc").value);CATALOG.lamPrice=num($("#catLam").value)??0;CATALOG.transportFee=num($("#catTr").value);CATALOG.orgMax=num($("#catOrgMax").value);CATALOG.doctorMax=num($("#catDocMax").value);
   const bad=CATALOG.items.filter(it=>it.max!=null&&it.price!=null&&it.price>it.max).map(it=>it.no);
@@ -5844,7 +5896,7 @@ async function saveCatalog(){
 }
 $$("[data-savecat]").forEach(b=>b.onclick=saveCatalog);
 $("#btnResetCat").onclick=()=>{if(!confirm("Да върна ли оригиналните наименования? Цените и бележките се запазват."))return;
-  CATALOG.items.forEach((it,i)=>it.name=ORIGINAL_NAMES[i]);renderCatalog();toast("Натиснете „Запази каталога“, за да потвърдите.")};
+  CATALOG.items.forEach((it,i)=>it.name=catName(i));renderCatalog();toast("Натиснете „Запази каталога“, за да потвърдите.")};
 
 /* ---------------- настройки ---------------- */
 /* ---------- абонамент: плащане с карта (Lemon Squeezy) ---------- */
@@ -6018,7 +6070,7 @@ $("#importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;e.tar
 
 /* ---------------- примерни (измислени) данни ---------------- */
 function sampleRequests(){
-  const set=(r,no,o)=>{const l=lineOf(r,no);if(l)Object.assign(l,{used:true},o)};
+  const set=(r,no,o)=>{let l=lineOf(r,no);if(!l)r.lines.push(l=emptyLine(no));Object.assign(l,{used:true},o)}; // при Милениум normalizeRequest ги мести на нейните редове
   const a=newRequest();Object.assign(a,{sample:true,number:"ПР-001",reqDate:"2026-10-20",
     appName:"Тестов Примеров Измислев",appRelation:"син",appStreet:"ж.к. Примерен",appNo:"бл. 100, вх. А",appPhone:"0800 000 001",
     decName:"Мария Тестова Измислева",decBirth:"1942-03-15",decAge:"84",decEdu:"висше",decProf:"учител",decWork:"—",decSoc:"пенсионер",decMarital:"вдовица",
@@ -6063,6 +6115,7 @@ function migrateCatalog(c){
   if(!Array.isArray(c.cateringModels))c.cateringModels=[1,2,3].map(n=>({id:"m"+n,name:"Вариант "+n,cost:null}));
   // ценоразпис некролози: цена за 5 / 10 / 15 бр. по вид (цените се въвеждат от потребителя)
   c.necro=c.necro||{};["color","bw","none"].forEach(k=>{if(!Array.isArray(c.necro[k]))c.necro[k]=[null,null,null]});
+  if(mod("mform")&&!c.mf)mfCatalog(c); // Милениум: нейните редове от хартиения договор
   c.version=7;return c;
 }
 function migrateNecro(n){n=n||{};if(!Array.isArray(n.orders))n.orders=[];if(!Array.isArray(n.expenses))n.expenses=[];return n}
@@ -7011,7 +7064,7 @@ function platformShow(P){
 }
 /* ---------- версия: показва се долу в менюто и при вход; ако сайтът е обновен, излиза лента ---------- */
 const APP_VERSION="1.0",APP_DATE="19.11.2026";
-const APP_BUILD="41"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
+const APP_BUILD="42"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
 /* „Какво ново“ — най-новата версия най-отгоре. При всяко публикуване: нов ред тук + APP_VERSION/APP_DATE.
    Пише се на езика на служителите (какво виждат/правят), не технически. */
 const CHANGELOG=[
