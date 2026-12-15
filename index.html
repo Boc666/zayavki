@@ -440,6 +440,7 @@ table.list td.money,table.list td.num{white-space:nowrap}
 .sec{background:linear-gradient(90deg,var(--beige) 0%,var(--beige) 70%,rgba(232,223,210,.35) 100%);font-weight:700;font-size:11pt;padding:1.2mm 3mm;margin:3mm 0 1.6mm;letter-spacing:.3pt;border-radius:1mm}
 .sec .n{display:inline-block;width:6mm}
 .r{display:flex;align-items:center;gap:2.4mm;height:7.05mm;padding:0 1.5mm}
+.sheet.tight .r{height:6.7mm} /* Милениум: повече редове, за да се събира и с „Двоен гроб“ */
 .r.sent{gap:1.6mm}
 .r.sent .nm{max-width:72mm;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10pt}
 .w12{flex:0 0 12mm;width:12mm}.w60{flex:0 0 60mm;width:60mm}
@@ -2586,7 +2587,7 @@ function p1Block(r,mode,b,n,brand=true){
 const headPlain=()=>headHTML({...SETTINGS,agency:"АГЕНЦИЯ ЗА ТРАУРНИ УСЛУГИ",addr:"",gsm:"",logoMode:"none"}); // без името на агенцията
 function page1(r,mode,brand=true){
   const P=(k,o)=>fld(r,mode,k,o);let n=0;
-  return `<div class="sheet ${mode==="print"?"pm":"em"}">
+  return `<div class="sheet ${mode==="print"?"pm":"em"}${mod("mform")?" tight":""}">
   ${brand?headHTML():headPlain()}
   <div class="t-block">
     <div class="t-main"><div class="t-title">${esc(TEMPLATE.title)}</div><div class="t-sub">${esc(TEMPLATE.sub)}</div></div>
