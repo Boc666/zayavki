@@ -237,6 +237,12 @@ function run(){
   T("Милениум: старият списък с пера се сменя веднъж, цените и промените после остават",()=>eq(E(`(()=>{const a=migrateCatalog(null);a.items[1].price=200;a.orgFee=300;AGENCY_MODS[""]=["mform"];try{const b=migrateCatalog(structuredClone(a)),i=b.items.findIndex(x=>x.name==="Ковчег №");b.items[0].name="Мое име";
       const c=migrateCatalog(structuredClone(b));return [b.items.length,b.items[i].price,b.orgFee,c.items[0].name,c.items.length]}finally{delete AGENCY_MODS[""]}})()`),[54,200,300,"Мое име",54]));
   T("другите агенции остават със своя списък от 36 пера",()=>eq(E(`(()=>{const c=migrateCatalog(null);return [c.items.length,c.items[1].name,!!c.mf]})()`),[36,"Ковчег",false]));
+  const LG=body=>E(`(()=>{const oS=SETTINGS,oM=AGENCY_MODS[""];AGENCY_MODS[""]=["mform","mlogo"];try{SETTINGS=migrateSettings({agency:"Друго име",addr:"ул. Тестова 5",gsm:"0888",logoMode:"none"});${body}}finally{SETTINGS=oS;if(oM)AGENCY_MODS[""]=oM;else delete AGENCY_MODS[""]}})()`);
+  const isML=h=>/aria-label="МИЛЕНИУМ"/.test(h);
+  T("Милениум: логото с името е горе вляво, с адреса и телефона",()=>{const h=LG("return headHTML()");return eq([isML(h),/ул\. Тестова 5/.test(h),/0888/.test(h),/Друго име/.test(h)],[true,true,true,false])});
+  T("Милениум: без логото при печат без брандировка и за втората фирма",()=>eq([isML(LG("return headPlain()")),isML(LG('SETTINGS.f2={name:"Камера"};return headHTML(firmS("b"))'))],[false,false]));
+  T("Милениум: качено собствено лого има предимство",()=>eq(isML(LG('SETTINGS.logoMode="custom";SETTINGS.logo="data:image/png;base64,iVBORw0KGgo=";return headHTML()')),false));
+  T("другите агенции нямат логото на Милениум",()=>eq([isML(E("headHTML()")),E("JSON.stringify(AGENCY_MODS.milenium.includes('mlogo'))")],[false,"true"]));
   T("страница 2 на екрана: цени по раздели, организация, аванс",()=>eq(E(`(()=>{const r=newRequest();const h=mfPage2(r,false,"edit");
       return [/data-line="0" data-f="price"/.test(h),/data-k="orgFee"/.test(h),/data-k="advance"/.test(h),/data-t="rest"/.test(h)]})()`),[true,true,true,true]));
   T("посрещащият екран е само за milenium",()=>eq(E(`[AGENCY_MODS.milenium.includes("welcome"),welcomeShow({name:"Иван"}),document.getElementById("welcome")]`),[true,null,null]));
