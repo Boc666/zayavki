@@ -54,7 +54,9 @@ html:not(.promo) .on-promo,html.promo .off-promo{display:none!important}
 .promo-bar b{font-weight:600;color:#fff}
 .promo-bar u{text-underline-offset:3px;text-decoration-color:var(--bronze2);white-space:nowrap}
 .promo-bar:focus-visible{outline-offset:-4px}
-.plan .was{flex-basis:100%;color:var(--ink3);font-size:.95rem}
+.plan .price .bill{flex-basis:100%;margin-top:4px;font-size:1.125rem}
+.plan .bill strong{font-weight:600;color:var(--ink)}
+.plan .bill s{margin-left:6px}
 .promo-note{color:var(--ink);font-weight:500}
 
 /* ---------- навигация ---------- */
@@ -282,7 +284,7 @@ footer{border-top:1px solid var(--line);padding-block:56px calc(36px + env(safe-
 <body>
 <div id="progress" aria-hidden="true"></div>
 
-<a class="promo-bar on-promo" href="#tseni"><b>Коледна промоция:</b> Memoriox за 25 € на месец вместо 69,99 €, до 31 декември. <u>Вижте цените</u></a>
+<a class="promo-bar on-promo" href="#tseni"><b>Коледна промоция:</b> Memoriox за по-малко от 1 € на ден. 25 € на месец вместо 69,99 €, до 31 декември. <u>Вижте цените</u></a>
 
 <header class="nav" id="nav">
   <div class="wrap">
@@ -446,17 +448,18 @@ footer{border-top:1px solid var(--line);padding-block:56px calc(36px + env(safe-
       <div class="plan">
         <h3>Месечно</h3>
         <div class="price off-promo"><b>69,99 €</b><span>на месец</span></div>
-        <div class="price on-promo"><span class="was">Редовна цена <s>69,99 €</s></span><b>25 €</b><span>на месец</span></div>
-        <p class="pnote">Плащате всеки месец.</p>
+        <div class="price on-promo"><b>0,82 €</b><span>на ден</span><span class="bill"><strong>25 € на месец</strong> <s>69,99 €</s></span></div>
+        <p class="pnote off-promo">Плащате всеки месец.</p>
+        <p class="pnote on-promo">Плащате веднъж месечно. Цената на ден е закръглена, при 365 дни в годината.</p>
         <a class="btn sec" href="https://app.memoriox.eu/?trial=1">Пробвай 14 дни безплатно</a>
       </div>
       <div class="plan best">
         <span class="badge">2 месеца подарък</span>
         <h3>Годишно</h3>
         <div class="price off-promo"><b>690 €</b><span>на година</span></div>
-        <div class="price on-promo"><span class="was">Редовна цена <s>690 €</s></span><b>250 €</b><span>на година</span></div>
+        <div class="price on-promo"><b>0,68 €</b><span>на ден</span><span class="bill"><strong>250 € на година</strong> <s>690 €</s></span></div>
         <p class="pnote off-promo">Около 57,50 € на месец. Спестявате близо 150 € спрямо месечното плащане.</p>
-        <p class="pnote on-promo">Около 20,83 € на месец. Спестявате 50 € спрямо месечното плащане.</p>
+        <p class="pnote on-promo">Плащате веднъж годишно. Спестявате 50 € спрямо месечното плащане.</p>
         <a class="btn pri" href="https://app.memoriox.eu/?trial=1">Пробвай 14 дни безплатно</a>
       </div>
       <div class="plan-inc">
