@@ -461,7 +461,15 @@ select.in,.cb input.in{appearance:none;-webkit-appearance:none;background-image:
 .cb.w26,.cb.w30,.cb.w34,.cb.w38,.cb.w44{flex-grow:0;flex-shrink:0}
 .cb input.in{cursor:text}
 .cb .cbb{position:absolute;right:0;top:0;bottom:0;width:6mm;border:none;background:transparent;cursor:pointer}
-input[type=date].in,input[type=time].in{padding-right:1mm}
+input[type=time].in{padding-right:1mm}
+/* поле за дата дд/мм/гггг: текст + истинското поле като календарче вдясно */
+:where(.dmy){flex:1 1 auto;width:100%}.dmy{position:relative;display:flex;min-width:0}.paidline .dmy{flex:0 0 34mm;width:34mm}
+.dmy>input.dmy-t{flex:1 1 auto!important;width:100%!important;min-width:0;padding-right:28px!important;font-variant-numeric:tabular-nums}
+.dmy::after{content:"";position:absolute;right:8px;top:50%;width:14px;height:14px;margin-top:-7px;pointer-events:none;opacity:.6;background:currentColor;-webkit-mask:var(--cal) center/contain no-repeat;mask:var(--cal) center/contain no-repeat;--cal:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5'%3E%3Crect x='2' y='3' width='12' height='11' rx='2'/%3E%3Cpath d='M2 7h12M5.5 1.5v3M10.5 1.5v3'/%3E%3C/svg%3E")}
+.dmy>input.dmy-n{position:absolute!important;right:0;top:0;width:30px!important;min-width:0!important;height:100%!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;opacity:0;cursor:pointer;flex:none!important}
+.dmy>input.dmy-n::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
+.mf-3:has(.dmy){grid-template-columns:minmax(0,.95fr) minmax(0,1.5fr) minmax(0,.95fr)}.mf-3 .dmy>input.dmy-t{padding-left:9px!important;padding-right:26px!important}
+.dmy.ro::after,.dmy.ro>input.dmy-n{display:none}
 .ck{display:flex;align-items:center;gap:1.4mm;white-space:nowrap;font-size:9.8pt;cursor:pointer}
 .ck input{width:3.6mm;height:3.6mm;margin:0;accent-color:#5a4c3c}
 .box{display:inline-block;width:3.4mm;height:3.4mm;border:.8pt solid #5a5147;text-align:center;line-height:3mm;font-size:8.5pt;font-weight:700}
@@ -2352,7 +2360,42 @@ function fmt(n){ // 1170 -> "1 170,00"
 }
 const eur=n=>fmt(n)+" €";
 function numIn(n){return n==null?"":String(r2(n)).replace(".",",")}
-function bgDate(iso){if(!iso)return"";const[y,m,d]=iso.split("-");return `${d}.${m}.${y}`}
+function bgDate(iso){if(!iso)return"";const[y,m,d]=iso.split("-");return `${d}/${m}/${y}`}
+/* Дати навсякъде: дд/мм/гггг. bgDate — от запазена дата (гггг-мм-дд); dmy / dmyT — от момент във времето, без / с час. */
+const p2=n=>String(n).padStart(2,"0");
+function dmy(x){if(x==null||x==="")return"";const d=new Date(x);return isNaN(d)?"":p2(d.getDate())+"/"+p2(d.getMonth()+1)+"/"+d.getFullYear()}
+function dmyT(x){const t=dmy(x);if(!t)return"";const d=new Date(x);return t+" "+p2(d.getHours())+":"+p2(d.getMinutes())}
+/* Полетата за дата: браузърът ги показва според езика на устройството, затова отгоре стои текстово поле дд/мм/гггг.
+   Истинското поле остава (стойността му е гггг-мм-дд, както досега) и е самото календарче вдясно. */
+function dmyMask(v){let s=String(v);const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s);if(m)return m[3]+"/"+m[2]+"/"+m[1];
+  const a=[2,2,4],o=["","",""];let i=0;
+  for(const ch of s){if(/\d/.test(ch)){if(o[i].length===a[i]){if(i===2)break;i++}if(i<2&&!o[i]&&+ch>(i?1:3))o[i]="0";o[i]+=ch}else if(i<2&&o[i]){o[i]=o[i].padStart(2,"0");i++}}
+  return o[0]+(o[0].length===2?"/":"")+o[1]+(o[1].length===2?"/":"")+o[2]}
+function dmyIso(t){const m=/^(\d\d)\/(\d\d)\/(\d{4})$/.exec(t);if(!m||+m[3]<1000)return null;const d=new Date(+m[3],m[2]-1,+m[1]);
+  return d.getMonth()===m[2]-1&&d.getDate()===+m[1]?m[3]+"-"+m[2]+"-"+m[1]:null}
+const DMY_V=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value");
+function dmySync(n){const t=n._dmy;if(!t)return;const v=bgDate(DMY_V.get.call(n));if(t.value!==v)t.value=v;
+  t.disabled=n.disabled;t.readOnly=n.readOnly;t.classList.toggle("bad",n.classList.contains("bad"));t.parentNode.classList.toggle("ro",n.disabled||n.readOnly)}
+function dmyWrap(n){if(n._dmy)return;const w=document.createElement("span"),t=document.createElement("input");
+  w.className="dmy "+[...n.classList].filter(c=>/^w\d+$/.test(c)).join(" ");w.style.cssText=n.style.cssText;n.style.cssText="";
+  t.type="text";t.className=[...n.classList].filter(c=>!/^w\d+$/.test(c)).join(" ")+" dmy-t";t.placeholder="дд/мм/гггг";t.inputMode="numeric";t.maxLength=14;t.autocomplete="off";t.title=n.title;
+  if(n.getAttribute("aria-label"))t.setAttribute("aria-label",n.getAttribute("aria-label"));
+  n.replaceWith(w);w.append(t,n);n.classList.add("dmy-n");n.tabIndex=-1;n.setAttribute("aria-label","Избор от календар");n._dmy=t;
+  Object.defineProperty(n,"value",{configurable:true,get(){return DMY_V.get.call(n)},set(v){DMY_V.set.call(n,v);dmySync(n)}});
+  n.focus=o=>t.focus(o);
+  const put=v=>{if(v===DMY_V.get.call(n))return;DMY_V.set.call(n,v);["input","change"].forEach(k=>n.dispatchEvent(new Event(k,{bubbles:true})))};
+  t.addEventListener("input",e=>{e.stopPropagation();const del=/^delete/.test(e.inputType||"");
+    if(!del&&t.selectionStart===t.value.length)t.value=dmyMask(t.value);
+    if(!t.value.trim())return put("");const iso=dmyIso(t.value);if(iso)put(iso)});
+  t.addEventListener("change",e=>e.stopPropagation());
+  t.addEventListener("blur",()=>{if(t.readOnly||t.disabled)return;const m=dmyMask(t.value),iso=dmyIso(m);
+    if(iso)put(iso);else if(m)toast("Датата не е вярна. Пише се дд/мм/гггг, например 05/12/2026.",true);dmySync(n)});
+  ["input","change"].forEach(k=>n.addEventListener(k,()=>dmySync(n)));
+  n.addEventListener("click",()=>{if(!n.readOnly&&!n.disabled)try{n.showPicker()}catch(e){}});
+  new MutationObserver(()=>dmySync(n)).observe(n,{attributes:true,attributeFilter:["disabled","readonly","class","value"]});
+  dmySync(n)}
+const dmyAll=x=>{if(x.nodeType!==1)return;if(x.matches('input[type=date]'))dmyWrap(x);else x.querySelectorAll('input[type=date]').forEach(dmyWrap)};
+dmyAll(document.body);new MutationObserver(L=>L.forEach(m=>m.addedNodes.forEach(dmyAll))).observe(document.body,{childList:true,subtree:true});
 function todayISO(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
 function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -3088,7 +3131,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});
 $("#sideBurger").onclick=()=>{const a=$("aside.side"),o=a.classList.toggle("open");$("#sideBurger").setAttribute("aria-expanded",o)};
 /* ---------------- 40 дни (и другите помени) ---------------- */
 const BG_WD=["неделя","понеделник","вторник","сряда","четвъртък","петък","събота"];
-const d40fmt=d=>BG_WD[d.getDay()]+", "+d.toLocaleDateString("bg-BG",{day:"2-digit",month:"2-digit",year:"numeric"});
+const d40fmt=d=>BG_WD[d.getDay()]+", "+dmy(d);
 const d40add=(d,days,months=0,years=0)=>{const x=new Date(d.getFullYear()+years,d.getMonth()+months,d.getDate()+days);
   if(months||years){const want=(d.getMonth()+months+12*years)%12;if(x.getMonth()!==(want+12)%12)x.setDate(0)}return x}; // 31.08 + 6 мес. → 28/29.02
 function renderDays40(){
@@ -3181,7 +3224,7 @@ async function renderPomeni(){
       return `<tr><td class="nw"><b>${d40fmt(x.date)}</b><br><small class="muted">${days===0?"днес":days===1?"утре":"след "+days+" дни"}</small></td><td><span class="tag">${x.label}</span></td>
         <td>${esc(x.r.decName||"—")}<br><small class="muted">заявка № ${esc(x.r.number)}</small></td>
         <td>${esc(x.r.appName||"—")}<br><small class="muted">${esc(x.r.appPhone||"няма телефон")}</small></td>
-        <td class="acts" style="text-align:right;white-space:nowrap">${x.ev&&x.ev.contacted?`<span class="acc-ok" title="${esc((x.ev.contactedBy||"")+" · "+new Date(x.ev.contacted).toLocaleString("bg-BG",{dateStyle:"short",timeStyle:"short"}))}">✔ свързахме се</span> `:""}
+        <td class="acts" style="text-align:right;white-space:nowrap">${x.ev&&x.ev.contacted?`<span class="acc-ok" title="${esc((x.ev.contactedBy||"")+" · "+dmyT(x.ev.contacted))}">✔ свързахме се</span> `:""}
           ${tel?`<a class="btn small" href="tel:${tel}">Обади се</a> <button class="btn small" data-pmmsg="${i}" type="button">Съобщение</button>`:""}
           ${ed&&!(x.ev&&x.ev.contacted)?` <button class="btn small" data-pmok="${i}" type="button">Свързахме се</button>`:""}</td></tr>`}).join("")}</tbody></table>`
     :`<div class="empty">Няма помени в следващите ${PMD} дни.</div>`;
@@ -3378,7 +3421,7 @@ function purgeDrafts(all){try{for(const k of Object.keys(localStorage))if(k.star
 purgeDrafts(false);
 function conflictDialog({id,part,mine,fresh,base,deleted}){
   return new Promise(res=>{
-    const who=fresh?(fresh.updatedBy||"друг служител"):"",when=fresh&&fresh.updated?new Date(fresh.updated).toLocaleString("bg-BG",{dateStyle:"short",timeStyle:"short"}):"";
+    const who=fresh?(fresh.updatedBy||"друг служител"):"",when=fresh&&fresh.updated?dmyT(fresh.updated):"";
     const rows=fresh?diffRows(part==="core"?partOf(fresh,"core"):fresh[part],part==="core"?partOf(mine,"core"):mine[part]):[];
     const keep=()=>{try{localStorage.setItem(DRAFT_KEY(id),JSON.stringify({at:new Date().toISOString(),part,data:part==="core"?partOf(mine,"core"):mine[part]}))}catch(e){}};
     let done=false;const fin=v=>{if(done)return;done=true;res(v)};
@@ -3555,7 +3598,7 @@ async function mxCaseRender(){const P=$("#casePane");if(!CURRENT||!P||CTAB==="re
     if(CLOUD&&isAdmin()&&!String(r.id).startsWith("tmp")){try{const L=(await sb(`/rest/v1/records?select=value&store=eq.audit&value->>ref=eq.${enc_(r.id)}&order=updated_at.desc&limit=60`)).map(x=>x.value);
       if(L.length){fromLog=true;E.length=0;L.forEach(x=>add(x.ts,esc(x.action),esc(x.user)+(x.details?" · "+esc(x.details):"")))}}catch(e){}}
     E.sort((a,b)=>String(b.ts).localeCompare(String(a.ts)));
-    P.innerHTML=`<div class="card"><div class="mx-tl">${E.map(e=>{const d=new Date(e.ts);return `<div class="e"><b>${e.t}</b><div class="muted">${isNaN(d)?"":d.toLocaleString("bg-BG",{dateStyle:"short",timeStyle:"short"})}${e.d?" · "+e.d:""}</div></div>`}).join("")||'<div class="muted">Още няма история.</div>'}</div>
+    P.innerHTML=`<div class="card"><div class="mx-tl">${E.map(e=>{const d=new Date(e.ts);return `<div class="e"><b>${e.t}</b><div class="muted">${isNaN(d)?"":dmyT(d)}${e.d?" · "+e.d:""}</div></div>`}).join("")||'<div class="muted">Още няма история.</div>'}</div>
       ${fromLog||!isAdmin()?"":'<p class="muted" style="font-size:12.5px;margin:6px 0 0">Подробната история на действията е в „Потребители“ → „История на действията“.</p>'}</div>`}}
 $("#caseTabs").addEventListener("click",e=>{const b=e.target.closest("[data-ct]");if(b)mxCaseTab(b.dataset.ct)});
 /* ---- образци: потребителят запазва услугите и цените на заявка под име и после попълва нова заявка от тях ---- */
@@ -3598,7 +3641,7 @@ function renderCaseBar(){
   const r=CURRENT,ed=can("req","edit"),tasks=Array.isArray(r.tasks)?r.tasks:[],dn=tasks.filter(t=>t.done).length,s=statusOf(r);
   const cl=r.clientId?clientById(r.clientId):null,draft=draftOf(r.id);
   const users=(USERS||[]).filter(u=>u.active!==false);
-  box.innerHTML=`${draft?`<div class="notice case-draft">Имате ваш незаписан вариант от <b>${new Date(draft.at).toLocaleString("bg-BG",{dateStyle:"short",timeStyle:"short"})}</b> (запазен при конфликт).
+  box.innerHTML=`${draft?`<div class="notice case-draft">Имате ваш незаписан вариант от <b>${dmyT(draft.at)}</b> (запазен при конфликт).
       <span class="spacer"></span><button class="btn small" type="button" id="dfRestore">Възстанови го</button> <button class="btn small ghost" type="button" id="dfDrop">Изтрий</button></div>`:""}
     <div class="case-grid">
       <label class="f">Статус<select class="ui-in" id="csSt" ${ed?"":"disabled"}>${CASE_ST.map(([v,l])=>`<option value="${v}" ${s.v===v?"selected":""}>${l}${s.inferred&&s.v===v?" (изчислен)":""}</option>`).join("")}</select></label>
@@ -3676,7 +3719,7 @@ async function renderCal(){
       return `<div class="mx-wd${iso===today?" today":""}${d.getDay()===0||d.getDay()===6?" we":""}"><div class="dh"><b>${d.getDate()}</b><span>${["нед","пон","вт","ср","чет","пет","съб"][d.getDay()]}${iso===today?" · днес":""}</span>${ed?`<button class="cal-add" type="button" data-day="${iso}" title="Ново събитие на ${bgDate(iso)}">+</button>`:""}</div>
         <div class="evs">${list.map(x=>btn(x,"mx-ce")).join("")||`<span class="none">—</span>`}</div></div>`}).join("")}</div>`;
     const f=new Date(a+"T00:00:00"),t=new Date(b+"T00:00:00"),same=f.getMonth()===t.getMonth();
-    const lbl=same?`${f.getDate()} – ${t.getDate()} ${t.toLocaleDateString("bg-BG",{month:"long",year:"numeric"})}`:`${f.toLocaleDateString("bg-BG",{day:"numeric",month:"short"})} – ${t.toLocaleDateString("bg-BG",{day:"numeric",month:"short",year:"numeric"})}`;
+    const lbl=same?`${f.getDate()} – ${t.getDate()} ${t.toLocaleDateString("bg-BG",{month:"long",year:"numeric"})}`:`${dmy(f)} – ${dmy(t)}`;
     $("#calSum").textContent="Седмица "+lbl+" · "+(items.length?items.length+" "+(items.length===1?"запис":"записа"):"нищо насрочено")}
   else{const [y,m]=CALM.split("-").map(Number),first=new Date(y,m-1,1),days=new Date(y,m,0).getDate(),lead=(first.getDay()+6)%7,cells=[];
     for(let i=0;i<lead;i++)cells.push(`<div class="cal-d out"></div>`);
@@ -4239,7 +4282,7 @@ async function openLinks(){if(!CURRENT)return;if(DIRTY&&!(await saveCurrent()))r
   let L=[];try{L=await rpc("my_public_links",{p_ref:r.id})}catch(e){toast(/Could not find the function|PGRST202/.test(e.message)?"Тази функция още не е включена в базата.":e.message,true);return}
   const ed=can("req","edit"),st=l=>l.kind==="offer"?(l.response?(l.response.answer==="accept"?`<span class="acc-ok">✔ потвърдена${l.response.name?" от "+esc(l.response.name):""}</span>`:`<span class="acc-w">има въпрос${l.response.note?": "+esc(l.response.note):""}</span>`):l.opened_at?"отворена, без отговор":"още не е отворена")
       :(l.response?`<span class="acc-ok">${"★".repeat(l.response.rating)}${"☆".repeat(5-l.response.rating)}</span>${l.response.note?": "+esc(l.response.note):""}`:l.opened_at?"отворен, без оценка":"още не е отворен");
-  const dtt=v=>v?new Date(v).toLocaleString("bg-BG",{dateStyle:"short",timeStyle:"short"}):"";
+  const dtt=v=>v?dmyT(v):"";
   const m=openModal({title:"Линк към клиента за заявка № "+r.number,wide:true,body:`
     <p class="muted" style="margin:0 0 10px">Клиентът отваря линка на телефона си, без парола. Вижда само офертата (или формата за отзив), не и останалите данни от заявката.</p>
     ${ed?`<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn primary" id="lkOffer" type="button">Нов линк с офертата</button><button class="btn" id="lkReview" type="button">Молба за отзив</button></div>`:""}
@@ -5332,7 +5375,7 @@ async function toggleArchive(id){
 }
 function movesTable(list){
   return `<table class="list"><thead><tr><th>Дата и час</th><th>Артикул</th><th>Тип</th><th class="money">Количество</th><th class="money">Преди</th><th class="money">След</th><th class="money">Покупна ед.</th><th>Заявка</th><th>Бележка</th></tr></thead><tbody>${
-    list.map(x=>{const d=new Date(x.ts);return `<tr><td class="num">${d.toLocaleDateString("bg-BG")} <span class="muted">${d.toLocaleTimeString("bg-BG",{hour:"2-digit",minute:"2-digit"})}</span>${x.date&&x.date!==x.ts.slice(0,10)?`<div class="muted">покупка ${bgDate(x.date)}</div>`:""}</td>
+    list.map(x=>{const d=new Date(x.ts);return `<tr><td class="num">${dmy(d)} <span class="muted">${d.toLocaleTimeString("bg-BG",{hour:"2-digit",minute:"2-digit"})}</span>${x.date&&x.date!==x.ts.slice(0,10)?`<div class="muted">покупка ${bgDate(x.date)}</div>`:""}</td>
       <td>${esc(x.itemName)}</td><td><span class="tag ${MOVE_CLS[x.type]||""}">${MOVE_T[x.type]||x.type}</span></td>
       <td class="money" style="font-weight:600;color:${x.qty<0?"var(--err)":"var(--ok)"}">${x.qty>0?"+":""}${numIn(x.qty)}</td><td class="money muted">${numIn(x.before)}</td><td class="money">${numIn(x.after)}</td>
       <td class="money">${x.unitCost!=null?eur(x.unitCost):"—"}</td><td>${x.reqNo?"№ "+esc(x.reqNo):x.srNo?"Ст. разписка № "+esc(x.srNo):"—"}</td>
@@ -5520,7 +5563,7 @@ async function renderDash(){
   const when=r=>r.updated||r.created||"";
   const feed=all.slice().sort((a,b)=>when(b).localeCompare(when(a))).slice(0,9);
   $("#dashFeed").innerHTML=feed.map(r=>{const d=new Date(when(r));
-    return `<li class="click" data-id="${r.id}" style="cursor:pointer"><span class="t">${isNaN(d)?"":d.toLocaleDateString("bg-BG",{day:"2-digit",month:"2-digit"})+" · "+d.toLocaleTimeString("bg-BG",{hour:"2-digit",minute:"2-digit"})}</span><span class="dot"></span>
+    return `<li class="click" data-id="${r.id}" style="cursor:pointer"><span class="t">${isNaN(d)?"":dmy(d).slice(0,5)+" · "+d.toLocaleTimeString("bg-BG",{hour:"2-digit",minute:"2-digit"})}</span><span class="dot"></span>
       <span>Заявка <b>№ ${esc(r.number)}</b> ${r.updated?"е обновена":"е създадена"}${r.paid?" · платена":""}<br><span class="muted">${esc(r.decName||r.appName||"")}</span></span></li>`}).join("")||`<li class="empty">Още няма действия.</li>`;
 }
 
@@ -5934,7 +5977,7 @@ $("#btnResetCat").onclick=()=>{if(!confirm("Да върна ли оригина�
 
 /* ---------------- настройки ---------------- */
 /* ---------- абонамент: плащане с карта (Lemon Squeezy) ---------- */
-const bgD=d=>d?new Date(d).toLocaleDateString("bg-BG"):"";
+const bgD=d=>d?dmy(d):"";
 const eurP=v=>(Number(v)||0).toLocaleString("bg-BG",{maximumFractionDigits:2})+" €";
 function billCheckoutUrl(u,b){if(!u)return "";
   const q=/stripe\.com/.test(u)?"client_reference_id="+encodeURIComponent(b.agency_id) // Stripe Payment Link
@@ -5984,7 +6027,7 @@ async function renderSettings(){
   if(CLOUD)$("#archNote").innerHTML="Данните се пазят в <b>защитена база данни (Supabase, сървър в Париж, ЕС)</b>. Безплатният план <b>няма</b> автоматични резервни копия. Правете архив поне веднъж седмично и го пазете на флашка.";
   else if(SRV)$("#archNote").innerHTML="Данните се пазят на <b>компютъра в офиса</b> (папка <b>danni\\server</b> до START.bat на флашката). Нищо не се изпраща по интернет. Правете архив поне веднъж седмично.";
   renderPhones();
-  $("#lastBackup").textContent=S.lastBackup?"Последен архив: "+new Date(S.lastBackup).toLocaleString("bg-BG"):"Още няма архив.";
+  $("#lastBackup").textContent=S.lastBackup?"Последен архив: "+dmyT(S.lastBackup):"Още няма архив.";
   try{const p=navigator.storage&&navigator.storage.persisted?await navigator.storage.persisted():false;
     $("#storageInfo").textContent=`Запазени заявки: ${(await DB.all("requests")).length}. Защитено хранилище: ${p?"да":"не (затова архивът е важен)"}.`}catch(e){}
 }
@@ -6224,7 +6267,7 @@ function applyTitle(){LISTS.staff=SETTINGS.staff||[];renderFirmSel();
   $("#appTitle").textContent=SETTINGS.short?`Агенция „${SETTINGS.short}“`:"Погребална агенция";$("#appTitle").title=$("#appTitle").textContent;
   const sl=sideLogoSrc(SETTINGS),pl=$("#sideLogo"),im=pl.querySelector("img");
   im.src=sl.src;im.classList.toggle("hidden",!sl.src);im.classList.toggle("app-logo",sl.app);pl.classList.toggle("empty",!sl.src);pl.title=sl.src?"":"Логото се избира от Настройки";
-  $("#sideBackup").textContent=SETTINGS.lastBackup?"Архив: "+new Date(SETTINGS.lastBackup).toLocaleDateString("bg-BG"):"Още няма архив"}
+  $("#sideBackup").textContent=SETTINGS.lastBackup?"Архив: "+dmy(SETTINGS.lastBackup):"Още няма архив"}
 
 /* =====================================================================
    WORD (.docx) → HTML — без външни библиотеки
@@ -6397,7 +6440,7 @@ function safeDoc(d){const D={w:210,h:297,t:25,r:25,b:25,l:25},p=d&&d.page||{},n=
 const DOCX_MIME="application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 let DOCV=null,DOC_EDIT=false;
 const kb=n=>n>=1048576?(n/1048576).toFixed(1).replace(".",",")+" MB":Math.max(1,Math.round(n/1024))+" KB";
-const dt=iso=>iso?new Date(iso).toLocaleDateString("bg-BG"):"—";
+const dt=iso=>iso?dmy(iso):"—";
 async function renderDocs(){
   $("#docListView").classList.remove("hidden");$("#docView").classList.add("hidden");
   const q=$("#docSearch").value.trim().toLowerCase();
@@ -6841,8 +6884,8 @@ function platformShow(P){
     <div class="plat-tabs" id="plTabs"><button data-t="dash">Табло</button><button data-t="ag" class="on">Агенции</button><button data-t="inv">Фактури</button><button data-t="sign">Регистрации<span class="pl-badge hidden" id="plSignN"></span></button><button data-t="acc">История на достъпа</button><button data-t="log">Входове</button><button data-t="msg">Съобщения</button><button data-t="con">Съгласия</button><button data-t="set">Настройки</button></div>
     <div class="plat-scroll" id="plView"></div>
     <div class="auth-err" id="plErr"></div></div>`;
-  const dt=s=>s?new Date(s).toLocaleString("bg-BG",{dateStyle:"short",timeStyle:"short"}):"—";
-  const dd=s=>s?new Date(s).toLocaleDateString("bg-BG"):"—";
+  const dt=s=>s?dmyT(s):"—";
+  const dd=s=>s?dmy(s):"—";
   const money=v=>v==null||v===""?"—":Number(v).toFixed(2)+" €";
   const loc=d=>{d=new Date(d);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}; // дата по местно време
   const err=m=>{$("#plErr").textContent=m||""};
@@ -7097,12 +7140,12 @@ function platformShow(P){
   show("ag");
 }
 /* ---------- версия: показва се долу в менюто и при вход; ако сайтът е обновен, излиза лента ---------- */
-const APP_VERSION="1.0",APP_DATE="19.11.2026";
-const APP_BUILD="49"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
+const APP_VERSION="1.0",APP_DATE="19/11/2026";
+const APP_BUILD="50"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
 /* „Какво ново“ — най-новата версия най-отгоре. При всяко публикуване: нов ред тук + APP_VERSION/APP_DATE.
    Пише се на езика на служителите (какво виждат/правят), не технически. */
 const CHANGELOG=[
-  {v:"1.0",d:"19.11.2026",items:[
+  {v:"1.0",d:"19/11/2026",items:[
     "Стокови разписки: бутон „Фактура“. Перата се попълват от разписката и могат свободно да се променят, добавят и махат. Номерът е от общата поредица на фактурите и фактурата влиза в справката за счетоводителя.",
     "Инвентар: втора продажна цена за стоковите разписки. Ако е празна, в разписката излиза цената от заявката.",
     "Нов бутон „Помощ“ в менюто: ръководство по раздели с търсене и „Пишете ни“ за въпрос до екипа.",
@@ -7124,62 +7167,62 @@ const CHANGELOG=[
     "Светла тема по подразбиране. Тъмната се включва с „☾ Тъмна тема“ долу в менюто; изборът се помни на всяко устройство.",
     "Началното табло е „Днес“: ритуали днес, тела в хладилната камера, неплатени остатъци и помени за седмицата. Оборотът за месеца е отдолу.",
     "Празна заявка вече не се записва сама (например при „Работен лист“) и не хаби номер."]},
-  {v:"1.10",d:"19.11.2026",items:[
+  {v:"1.10",d:"19/11/2026",items:[
     "Нов раздел „Каталог за клиенти“: добавяте раздели (ковчези, урни, венци…) и артикули със снимка и цена.",
     "Близките го отварят с QR код на телефона си, без вход. QR кода и линка намирате в „Каталог за клиенти“ → „QR код / Линк“."]},
-  {v:"1.9.1",d:"19.11.2026",items:[
+  {v:"1.9.1",d:"19/11/2026",items:[
     "Екранът за вход вече показва „Memoriox“."]},
-  {v:"1.9",d:"19.11.2026",items:[
+  {v:"1.9",d:"19/11/2026",items:[
     "Нова агенция може да се регистрира сама от сайта и да получи веднага 14 дни безплатен достъп.",
     "Кратко обучение „как се работи с програмата“ при първата регистрация.",
     "Телефон за помощ от екипа: +359 893 008 182."]},
-  {v:"1.8.1",d:"18.11.2026",items:[
+  {v:"1.8.1",d:"18/11/2026",items:[
     "Приложението вече се казва Memoriox. Виждате го в раздела на браузъра и при добавяне към екрана. Името на вашата агенция вътре в програмата не се променя."]},
-  {v:"1.8",d:"18.11.2026",items:[
+  {v:"1.8",d:"18/11/2026",items:[
     "Нов раздел „Хладилна камера“ (в „Документи и склад“): регистър на телата в хладилната камера: име, клетка, дата на влизане и излизане. Показва колко тела са вътре сега, свободните клетки и дните престой на всяко. С бутона „Изведи“ отбелязвате излизането с днешна дата."]},
-  {v:"1.7.1",d:"17.11.2026",items:[
+  {v:"1.7.1",d:"17/11/2026",items:[
     "Числото „Оборот“ в таблото и отчетите вече е със същия шрифт като останалите, само в златист цвят."]},
-  {v:"1.7",d:"17.11.2026",items:[
+  {v:"1.7",d:"17/11/2026",items:[
     "Нов раздел Отчети → „Разходи“: заплати, наем, стока, ток, автомобили и др., с описание, на кого е платено и сума.",
     "Планови разходи (наем, заплати, лизинг) се въвеждат веднъж и влизат в отчетите сами всеки месец. С „Платено“ се записва реалната сума.",
     "Автомобили: разходите по всяка кола: гориво, ремонти, застраховки, данъци, прегледи.",
     "„Финанси“ и „Статистика“ показват и „Чиста печалба“ след общите разходи.",
     "В работния лист „Дадени на служителя“ стана „Аванс на служителя“, само аванс; програмата казва колко трябва да върне служителят."]},
-  {v:"1.6.4",d:"17.11.2026",items:[
+  {v:"1.6.4",d:"17/11/2026",items:[
     "В Настройки логото на документите (заявка, фактура, оферта) и логото горе вляво в програмата вече се избират поотделно. Ако махнете логото от менюто, то остава на заявката, и обратно."]},
-  {v:"1.6.3",d:"17.11.2026",items:[
+  {v:"1.6.3",d:"17/11/2026",items:[
     "Ново лого на програмата: златна буква с лилия. Вижда се на входа, в иконата на телефона и компютъра и в раздела на браузъра. Логото на агенцията върху документите не е променено."]},
-  {v:"1.6.2",d:"17.11.2026",items:[
+  {v:"1.6.2",d:"17/11/2026",items:[
     "Некролозите от заявка влизат в статистиката на „Некролози“ чак когато заявката е със статус „Приключена“. Докато не е, се виждат отделно като „Чакат приключване“."]},
-  {v:"1.6.1",d:"12.11.2026",items:[
+  {v:"1.6.1",d:"12/11/2026",items:[
     "Бланките от Word вече показват линиите с точки за попълване, разредените заглавия и височината на редовете в таблиците, както във Word."]},
-  {v:"1.6",d:"12.11.2026",items:[
+  {v:"1.6",d:"12/11/2026",items:[
     "„Документи“ приема и PDF файлове. Те се печатат точно като във Word. Във Word: „Запиши като“ → PDF и качете файла.",
     "Бланките от Word вече се печатат с правилните разстояния между редовете, както във Word.",
     "Бланка, която е малко над една страница, се събира на един лист, без адрес и дата на браузъра по краищата."]},
-  {v:"1.5",d:"12.11.2026",items:[
+  {v:"1.5",d:"12/11/2026",items:[
     "Версиите вече са с кратък номер и дата на обновяване (долу в менюто).",
     "След всяко обновяване се показва какво е новото. Цялата история е с натискане на версията долу в менюто."]},
-  {v:"1.4.1",d:"12.11.2026",items:[
+  {v:"1.4.1",d:"12/11/2026",items:[
     "Общите условия имат бутон „← Към програмата“ и вече не оставате „заключени“ в тях.",
     "Поправка: при работа без интернет програмата се отваря правилно."]},
-  {v:"1.4",d:"12.11.2026",items:[
+  {v:"1.4",d:"12/11/2026",items:[
     "На телефон заявката се попълва като форма с големи полета. Горе има превключвател „Форма / Бланка“.",
     "Бутоните над заявката са подредени в групи: Документи, Клиент и „Запази“.",
     "Дребният сив текст е по-светъл и се чете по-лесно."]},
-  {v:"1.3",d:"12.11.2026",items:[
+  {v:"1.3",d:"12/11/2026",items:[
     "Преди всяко обновяване програмата се проверява автоматично (сметки, фактури, печат).",
     "Телефони като „02/…“ се разпознават правилно при търсене.",
     "Дълъг текст при печат се смалява, за да се събере; ако пак не се събира, излиза предупреждение."]},
-  {v:"1.2",d:"12.11.2026",items:[
+  {v:"1.2",d:"12/11/2026",items:[
     "Всеки служител вижда само разделите, за които има право. Историята на действията е само за администраторите.",
     "Линкът към клиента спира да показва данни, след като изтече.",
     "Историята на действията се отваря по страници, по-бързо."]},
-  {v:"1.1",d:"12.11.2026",items:[
+  {v:"1.1",d:"12/11/2026",items:[
     "Номерата на заявките и фактурите никога не се повтарят, дори двама да създават едновременно.",
     "Ако двама променят едно и също едновременно, промените се сливат или излиза предупреждение. Нищо не се губи.",
     "По-добра защита при забравена парола."]},
-  {v:"1.0 (стара)",d:"11.11.2026",items:[
+  {v:"1.0 (стара)",d:"11/11/2026",items:[
     "Календар с ръчни събития и помени с напомняния; календарът може да се вижда и в телефона.",
     "Клиенти, партньори с телефони и търсене навсякъде.",
     "Плащания по заявката (капаро, доплащане) и справка за счетоводителя.",
@@ -7233,7 +7276,7 @@ async function agencyBars(){
   if(OF)bars.push(`<div class="nbar own"><span>Настройвате агенция <b>${esc(AG.name)}</b> от панела на собственика.</span><div class="own-tabs">${OWN_T.map(([k,l])=>`<button class="btn small${OF.t===k?" on":""}" data-own="${k}">${l}</button>`).join("")}</div><button class="btn small dark" id="nbBack">← Обратно към панела</button></div>`);
   else if(AG.owner)bars.push(`<div class="nbar own"><span>Вие сте в агенция <b>${esc(AG.name)}</b> като собственик и виждате и променяте всичко като администратор.</span><button class="btn small" id="nbBack">← Към панела на собственика</button></div>`);
   else if(AG.until&&!(await billActiveSub())){const d=Math.ceil((new Date(AG.until)-Date.now())/864e5);
-    if(d<=(AG.warn??5))bars.push(`<div class="nbar warn"><span>Достъпът ви до системата изтича на <b>${new Date(AG.until).toLocaleDateString("bg-BG")}</b>${d>0?` (след ${d} ${d===1?"ден":"дни"})`:""}. ${isAdmin()&&billPayButtons(BILL_CACHE)?"":` За удължаване: тел. <b>${esc(AG.phone||"")}</b>`}</span>${isAdmin()&&billPayButtons(BILL_CACHE)?`<button class="btn small primary" id="nbPay" type="button">Плати с карта</button>`:""}</div>`)}
+    if(d<=(AG.warn??5))bars.push(`<div class="nbar warn"><span>Достъпът ви до системата изтича на <b>${dmy(AG.until)}</b>${d>0?` (след ${d} ${d===1?"ден":"дни"})`:""}. ${isAdmin()&&billPayButtons(BILL_CACHE)?"":` За удължаване: тел. <b>${esc(AG.phone||"")}</b>`}</span>${isAdmin()&&billPayButtons(BILL_CACHE)?`<button class="btn small primary" id="nbPay" type="button">Плати с карта</button>`:""}</div>`)}
   if(!AG.owner)try{let seen=[];try{seen=JSON.parse(sessionStorage.getItem("zayavki-seen")||"[]")}catch(e){}
     for(const n of await rpc("my_announcements"))if(!seen.includes(n.id))bars.push(`<div class="nbar info"><span>${esc(n.text)}</span><button class="btn small ghost" data-nx="${n.id}" title="Скрий">✕</button></div>`)}catch(e){}
   box.innerHTML=bars.join("");
@@ -7484,7 +7527,7 @@ function renderUsers(){
   const sum=u=>u.role==="admin"?`<span class="tag ok">всичко</span>`:AREAS.filter(a=>(u.perms[a[0]]||"none")!=="none").map(a=>`<span class="tag ${u.perms[a[0]]==="edit"?"":"warn"}" title="${LVL[u.perms[a[0]]]}">${a[1]}${u.perms[a[0]]==="edit"?" ✎":""}</span>`).join(" ")||'<span class="muted">няма достъп</span>';
   $("#usrTable").innerHTML=`<thead><tr><th>Потребител</th><th>Роля</th><th>Достъп <span class="muted" style="text-transform:none;letter-spacing:0">(✎ = може да редактира)</span></th><th>Последен вход</th><th>Статус</th><th></th></tr></thead><tbody>${
     USERS.map(u=>`<tr><td><b>${esc(u.name)}</b><div class="muted">${esc(u.username)}${u.id===ME.id?" · това сте вие":""}</div></td><td>${u.role==="admin"?"Администратор":"Служител"}</td>
-      <td style="line-height:2">${sum(u)}</td><td class="num muted">${u.lastLogin?new Date(u.lastLogin).toLocaleString("bg-BG"):"—"}</td>
+      <td style="line-height:2">${sum(u)}</td><td class="num muted">${u.lastLogin?dmyT(u.lastLogin):"—"}</td>
       <td>${u.active?'<span class="tag ok">активен</span>':'<span class="tag err">спрян</span>'}</td>
       <td class="acts"><button class="btn small" data-ue="${u.id}">Редакция</button></td></tr>`).join("")}</tbody>`;
 }
@@ -7560,7 +7603,7 @@ async function renderLog(){
   list=list.filter(x=>(!us.value||x.userId===us.value)&&(!f||String(x.ts||"").slice(0,10)>=f)&&(!t||String(x.ts||"").slice(0,10)<=t)&&(!q||[x.action,x.details,x.user].join(" ").toLowerCase().includes(q)));
   $("#lgCount").textContent=more?"показани най-новите 500. Стеснете периода, за да видите по-старите":list.length>500?`показани 500 от ${list.length}`:`${list.length} записа`;
   $("#lgBody").innerHTML=`<table class="list"><thead><tr><th>Дата и час</th><th>Потребител</th><th>Действие</th><th>Подробности</th></tr></thead><tbody>${
-    list.slice(0,500).map(x=>{const d=auditTime(x);return `<tr><td class="num" style="white-space:nowrap">${d.toLocaleDateString("bg-BG")} <span class="muted">${d.toLocaleTimeString("bg-BG")}</span></td>
+    list.slice(0,500).map(x=>{const d=auditTime(x);return `<tr><td class="num" style="white-space:nowrap">${dmy(d)} <span class="muted">${d.toLocaleTimeString("bg-BG")}</span></td>
       <td style="white-space:nowrap">${esc(auditWho(x))}</td><td><b>${esc(x.action)}</b></td><td class="muted">${esc(x.details)}</td></tr>`}).join("")||`<tr><td colspan="4" class="empty">Няма записи.</td></tr>`}</tbody></table>`;
 }
 $("#lgUser").onchange=$("#lgFrom").onchange=$("#lgTo").onchange=renderLog;$("#lgQ").oninput=renderLog;
