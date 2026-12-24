@@ -716,6 +716,25 @@ table.inv-sum tr.tot td{background:var(--beige);font-weight:700;font-size:12pt;b
 .inv-foot{display:flex;justify-content:space-between;margin-top:14mm;font-size:10.5pt}
 .inv-foot .sl{display:inline-block;width:50mm;border-bottom:.8pt solid #2a2622;margin-left:2mm}
 .inv-foot small{display:block;text-align:center;color:#5d564d;margin-left:20mm}
+/* два броя на един лист (модул inv2): --s = въздух от 1 до 0, --f = шрифт на редовете (pt) */
+.sheet.inv2{--s:1;--f:9.5;padding:0;height:297mm;overflow:hidden;font-size:9pt;line-height:1.3}
+.half{height:148.5mm;padding:7.2mm 9mm 6mm 9.4mm;display:flex;flex-direction:column}
+.half+.half{border-top:.3mm dashed #b9ad9a}
+.half .s-head{zoom:.72;flex:none}
+/* шапката е смалена с zoom: дребният текст в нея се вдига, за да е поне 6,5 pt на хартия (Safari иначе сам го уголемява и разбутва логото) */
+.half .ml-c.lg{font-size:9.8pt;white-space:nowrap;text-wrap:nowrap}.half .s-tag{font-size:9.8pt}.half .s-addr,.half .s-gsm{font-size:10.6pt}
+.half .s-head:not(.ml):not(:has(.s-lily,img)){height:24mm} /* само име, адрес и телефон */
+.half .i2-top{display:flex;justify-content:space-between;align-items:center;margin:calc(1.2mm + 1.6mm*var(--s)) 0 calc(1mm + 1.2mm*var(--s))}
+.half .inv-title{font-size:14pt;margin:0;text-align:left;line-height:1.15}.half .inv-sub,.half .inv-orig{text-align:left;margin:0}.half .inv-sub{font-size:10.5pt}.half .inv-orig{font-size:8pt}
+.half table.inv-meta{margin:0}.half table.inv-meta td{padding:.2mm 0 .2mm 3mm}
+.half .inv-parties{gap:4mm;margin-bottom:calc(1.2mm + 1.8mm*var(--s))}.half .inv-party{padding:calc(1mm + .6mm*var(--s)) 3mm}.half .inv-party h4{font-size:7.5pt;margin-bottom:.4mm}.half .inv-party .nm{font-size:10pt;margin-bottom:.3mm}.half .inv-party div{margin:0}
+.half table.inv-t th{font-size:8pt;padding:.7mm 2mm}.half table.inv-t td{font-size:calc(1pt*var(--f));padding:calc(.25mm + .85mm*var(--s)) 2mm}
+.half .i2-bot{display:flex;justify-content:space-between;align-items:flex-start;gap:6mm;margin-top:calc(1.2mm + 1.3mm*var(--s))}.half .i2-bot>div{flex:1;min-width:0}
+.half table.inv-sum{margin:0;min-width:76mm}.half table.inv-sum td{padding:.4mm 2mm}.half table.inv-sum tr.tot td{font-size:10.5pt}
+.tt .inv-party>div:not(.nm){display:inline}.tt .inv-party>div:not(.nm):not(:last-child)::after{content:" · ";color:#5d564d}
+.tt table.inv-t td{line-height:1.2}.tt .s-head{zoom:.66}
+.half .inv-words{margin:0}.half .inv-note{font-size:8.5pt;margin-top:1mm}
+.half .inv-foot{margin-top:auto;padding-top:calc(4mm + 2mm*var(--s));font-size:9pt}
 #invPrev{overflow:auto;padding:4px 0}
 /* ---------- оферта ---------- */
 .sheet.ofp{min-height:297mm;font-size:10pt}
@@ -2200,7 +2219,7 @@ if(SITE)try{localStorage.setItem(AG_KEY,SITE)}catch(e){}
 // агенции със собствен адрес: след потвърждение на имейла или смяна на паролата (линковете водят към app.memoriox.eu) се връщат на своя адрес
 const OWN_SITES=["milenium"];
 // допълнителни модули по агенция. firm2: втора фирма (склад, стокови разписки и фактури към тях с отделна поредица); b2b: продажби на други агенции
-const AGENCY_MODS={milenium:["firm2","b2b","mform","calm","welcome","mlogo"]};
+const AGENCY_MODS={milenium:["firm2","b2b","mform","calm","welcome","mlogo","inv2"]};
 // „тих“ вид (модул calm): без поздрав, без главни разредени етикети, иконки вместо емоджита, без анимация при отваряне
 const calmOn=()=>mod("calm");
 const calmSync=()=>document.documentElement.classList.toggle("mx-calm",calmOn());
@@ -3150,7 +3169,13 @@ const FIT_SEL=".sheet.ofp,.sheet.invp,.sheet.wsp";
 const OF_MM=96/25.4,OF_MAX=295*OF_MM; // 2 мм запас до 297
 const ofHeight=s=>{s.style.minHeight="0";const h=s.offsetHeight;s.style.minHeight="";return h};
 const ofSet=(s,sp,f)=>{s.style.setProperty("--s",sp);s.style.setProperty("--f",f);return ofHeight(s)<=OF_MAX};
+/* два броя на лист: всяка половина до 148 мм; първо се свива въздухът, после шрифтът до 8 pt; иначе — два цели листа */
+function fitHalves(s){const H=[...s.querySelectorAll(".half")],ok=(sp,f)=>{s.style.setProperty("--s",sp);s.style.setProperty("--f",f);H.forEach(h=>h.style.height="auto");const r=H.every(h=>h.offsetHeight<=148*OF_MM);H.forEach(h=>h.style.height="");return r};
+  s.classList.remove("tt");for(let k=20;k>=0;k--)if(ok(k/20,9.5))return;
+  s.classList.add("tt");for(let f=95;f>=80;f--)if(ok(0,f/10))return; // .tt: данните на двете фирми са ред след ред, не всяко на нов ред
+  const P=[...s.querySelector("template").content.cloneNode(true).children];s.replaceWith(...P);P.forEach(fitSheet)}
 function fitSheet(s){
+  if(s.classList.contains("inv2"))return fitHalves(s);
   if(s.classList.contains("multi"))return;
   s.classList.remove("fit");if(ofHeight(s)<=297*OF_MM)return;
   s.classList.add("fit");
@@ -4571,7 +4596,7 @@ function renderInv(){
   </div></div>`;
   invPreview();
 }
-function invPreview(){$("#invPrev").innerHTML=buildInvPrint(INV)}
+function invPreview(){const p=$("#invPrev");p.innerHTML=buildInvPrint(INV);p.querySelectorAll(".inv2").forEach(fitSheet)}
 const invBody=$("#invBody");
 invBody.addEventListener("input",e=>{const el=e.target;
   if(INV&&el.dataset.il!=null){const l=INV.inv.lines[+el.dataset.il];if(!l)return;const f=el.dataset.lf;l[f]=f==="qty"||f==="price"?num(el.value):el.value;
@@ -4607,15 +4632,13 @@ function buildInvPrint(r){
   const I=r.inv,S=firmS(I.firm),c=invCalc(r),co=I.buyerType==="company";
   const row=(k,v)=>v?`<div><span class="k">${k}:</span> ${esc(v)}</div>`:"";
   const rate=fmt(c.rate).replace(/,00$/,"");
-  return `<div class="sheet invp">${headHTML(S)}
-    <div class="inv-title">ФАКТУРА</div>
-    <div class="inv-sub">№ <b>${esc(I.number||invNextNo())}</b></div>
-    <div class="inv-orig">ОРИГИНАЛ</div>
-    <table class="inv-meta">
+  const head=headHTML(S),title=`<div class="inv-title">ФАКТУРА</div>
+    <div class="inv-sub">№ <b>${esc(I.number||invNextNo())}</b></div>`,orig=k=>`<div class="inv-orig">${k}</div>`;
+  const meta=`<table class="inv-meta">
       <tr><td>Дата на издаване:</td><td><b>${bgDate(I.date)}</b></td></tr>
       <tr><td>Дата на данъчното събитие:</td><td>${bgDate(I.taxDate)}</td></tr>
-      ${I.place?`<tr><td>Място на издаване:</td><td>${esc(I.place)}</td></tr>`:""}</table>
-    <div class="inv-parties">
+      ${I.place?`<tr><td>Място на издаване:</td><td>${esc(I.place)}</td></tr>`:""}</table>`;
+  const mid=`<div class="inv-parties">
       <div class="inv-party"><h4>ПОЛУЧАТЕЛ</h4><div class="nm">${esc(I.buyerName)||"&nbsp;"}</div>
         ${row("Адрес",I.buyerAddr)}${row(co?"ЕИК":"ЕГН",I.buyerId)}${co?row("ДДС №",I.buyerVat)+row("МОЛ",I.buyerMol):row("Лична карта №",I.buyerLk?I.buyerLk+(I.buyerLkDate?", изд. на "+bgDate(I.buyerLkDate):""):"")+row("За наследници на",I.buyerHeirs)}</div>
       <div class="inv-party"><h4>ДОСТАВЧИК</h4><div class="nm">${esc(S.invName||S.agency)}</div>
@@ -4627,17 +4650,29 @@ function buildInvPrint(r){
       <tbody>${Array.isArray(I.lines)?I.lines.map((l,i)=>{const k=I.vat?1+c.rate/100:1,u=(num(l.price)??0)/k;
           return `<tr><td>${i+1}</td><td>${esc(l.name)}</td><td>${esc(l.unit||"")}</td><td class="m">${numIn(num(l.qty)??0)}</td><td class="m">${fmt(r2(u))} €</td><td class="m">${fmt(r2(invLineSum(l)/k))} €</td></tr>`}).join("")
         :`<tr><td>1</td><td>${esc(I.desc)}</td><td>услуга</td><td class="m">1</td><td class="m">${fmt(c.base)} €</td><td class="m">${fmt(c.base)} €</td></tr>`}</tbody>
-    </table>
-    <table class="inv-sum">
+    </table>`;
+  const sum=`<table class="inv-sum">
       <tr><td>Данъчна основа:</td><td class="m">${fmt(c.base)} €</td></tr>
       <tr><td>ДДС ${I.vat?rate+" %":"0 %"}:</td><td class="m">${fmt(c.vat)} €</td></tr>
       <tr class="tot"><td>СУМА ЗА ПЛАЩАНЕ:</td><td class="m">${fmt(c.total)} €</td></tr>
-    </table>
-    <div class="inv-words"><b>Словом:</b> ${amountWords(c.total)}</div>
+    </table>`;
+  const notes=`<div class="inv-words"><b>Словом:</b> ${amountWords(c.total)}</div>
     ${I.vat?"":`<div class="inv-note">Основание за неначисляване на ДДС: чл. 113, ал. 9 от ЗДДС. Доставчикът не е регистриран по ЗДДС.</div>`}
-    <div class="inv-note"><b>Начин на плащане:</b> ${esc(I.payment)}${I.payment==="по банков път"&&S.invIban?` · IBAN ${esc(S.invIban)}${S.invBank?" · "+esc(S.invBank):""}`:""}</div>
-    <div class="inv-foot"><span>Получател:<span class="sl"></span></span><span>Съставил:<span class="sl"></span><small>${esc(I.author)}</small></span></div>
+    <div class="inv-note"><b>Начин на плащане:</b> ${esc(I.payment)}${I.payment==="по банков път"&&S.invIban?` · IBAN ${esc(S.invIban)}${S.invBank?" · "+esc(S.invBank):""}`:""}</div>`;
+  const foot=`<div class="inv-foot"><span>Получател:<span class="sl"></span></span><span>Съставил:<span class="sl"></span><small>${esc(I.author)}</small></span></div>`;
+  const full=k=>`<div class="sheet invp">${head}
+    ${title}
+    ${orig(k)}
+    ${meta}
+    ${mid}
+    ${sum}
+    ${notes}
+    ${foot}
   </div>`;
+  if(!mod("inv2"))return full("ОРИГИНАЛ");
+  // Милениум: два броя на един лист A4 (реже се през средата). Ако редовете не се събират в половин лист, fitSheet взима двата цели листа от <template>
+  const half=k=>`<div class="half">${head}<div class="i2-top"><div>${title}${orig(k)}</div>${meta}</div>${mid}<div class="i2-bot"><div>${notes}</div>${sum}</div>${foot}</div>`;
+  return `<div class="sheet invp inv2">${half("ОРИГИНАЛ")}${half("КОПИЕ")}<template>${full("ОРИГИНАЛ")}${full("КОПИЕ")}</template></div>`;
 }
 
 /* =====================================================================
@@ -7255,7 +7290,7 @@ function platformShow(P){
 }
 /* ---------- версия: показва се долу в менюто и при вход; ако сайтът е обновен, излиза лента ---------- */
 const APP_VERSION="1.0",APP_DATE="19/11/2026";
-const APP_BUILD="55"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
+const APP_BUILD="56"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
 /* „Какво ново“ — най-новата версия най-отгоре. При всяко публикуване: нов ред тук + APP_VERSION/APP_DATE.
    Пише се на езика на служителите (какво виждат/правят), не технически. */
 const CHANGELOG=[
