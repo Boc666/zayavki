@@ -426,9 +426,10 @@ table.list td.money,table.list td.num{white-space:nowrap}
 .s-logo img{width:33mm;height:auto;display:block}
 .s-head.ml{display:block}.ml-l{position:absolute;left:0;bottom:1.2mm;width:37mm}.ml-l img{width:100%;display:block}
 .ml-r{position:absolute;left:38.5mm;bottom:2.4mm;width:76mm}.ml-w{display:block;width:100%;height:auto}
-.ml-c{display:flex;justify-content:space-between;gap:4mm;margin-top:2.2mm;padding-top:1.5mm;border-top:.35mm solid #b08a58;font-size:9.6pt;line-height:1.2;white-space:nowrap}.ml-c.lg{display:block;font-size:7.8pt;line-height:1.25;margin-top:1.4mm;padding-top:1mm;white-space:normal}.ml-c.lg>*{display:block}
+.ml-c{display:flex;justify-content:space-between;gap:4mm;margin-top:2.2mm;padding-top:1.5mm;border-top:.35mm solid #b08a58;font-size:9.6pt;line-height:1.2;white-space:nowrap}.ml-c.lg{display:block;font-size:7.8pt;line-height:1.25;margin-top:1.4mm;padding-top:1mm;white-space:normal;text-wrap:balance}.ml-c.lg>*{display:block}
 .s-agency{font-weight:700;font-size:16.5pt;letter-spacing:.2pt;white-space:nowrap}
 .s-addr{font-size:10.2pt;margin-top:1.2mm}
+.ml-c i{font-style:normal;white-space:nowrap}
 .s-gsm{font-weight:700;font-size:9.4pt;margin-top:.8mm;white-space:nowrap}
 .s-lily{position:absolute;right:-12mm;top:-10mm;width:52mm;height:41mm;background-size:cover;background-position:right top;pointer-events:none}
 .s-tag{position:absolute;right:13mm;bottom:2.2mm;text-align:right;font-style:italic;font-size:8.6pt;line-height:1.25;white-space:pre-line;color:#2a2622}
@@ -593,7 +594,7 @@ table.svc input.in{height:5.6mm;font-size:9pt;padding:0 1.2mm;text-align:right}
 .listProfit{font-weight:600}
 /* печат на работния лист */
 .sheet.wsp{min-height:297mm;font-size:10pt}
-.wsp-title{text-align:center;font-weight:700;font-size:18pt;letter-spacing:4pt;margin:3.5mm 0 .5mm}
+.wsp-title{text-align:center;font-weight:700;font-size:18pt;letter-spacing:4pt;margin:6.5mm 0 .5mm}
 .wsp-sub{text-align:center;font-size:10pt;margin-bottom:2.5mm}
 table.wsp-info{width:100%;border-collapse:collapse;margin-bottom:3mm}
 table.wsp-info td{padding:1mm 2mm;border-bottom:.6pt solid #d6cec2;vertical-align:top}
@@ -660,7 +661,7 @@ html.mx-calm main>section:not(.hidden),html.mx-calm body.intro #tab-dash .kpis,h
 .mfp .mt .nt{font-weight:400;font-family:Arial,Helvetica,sans-serif;font-style:normal;margin-left:2mm}
 .mfp .mb{border:3px double #111;margin:0 0 1mm}.mfp.pm .mb table.mt{margin:0;table-layout:fixed}
 .mfp.pm .mt td,.mfp.pm .mt th{height:4.25mm;padding:0 1.5mm;line-height:1.1;font-size:9pt;white-space:nowrap;overflow:hidden}.mfp.pm .mt th{border-left:0}.mfp.pm .mt td:first-child{border-left:0}.mfp.pm .mt tr:first-child th{border-top:0}.mfp.pm .mt tr:last-child td{border-bottom:0}
-.mfp.pm .mt th:first-child{text-align:center;font-size:9.5pt}.mfp.pm .mt .a{width:28%;text-decoration:none}.mfp.pm .mt .nt{font-size:8.5pt;white-space:normal}.sheet.pm.mf2{padding-top:6mm;padding-bottom:6mm}.mfp.pm.mf2 .mf-brand{margin:0 0 1mm;line-height:1.1}
+.mfp.pm .mt th:first-child{text-align:center;font-size:9.5pt}.mfp.pm .mt .a{width:28%;text-decoration:none}.mfp.pm .mt .nt{font-size:8.5pt;white-space:normal}.sheet.pm.mf2{padding-top:9mm;padding-bottom:5mm}.sheet.pm.mf2.br{padding-top:7.5mm}.mfp.pm.mf2 .mf-brand{margin:0 0 1mm;line-height:1.1}
 .mfp.pm .mt tr.sub td{font-size:7.5pt}.mfp.pm .pt-fees,.mfp.pm .pt-svc,.mfp.pm .pt-san{width:70%}.mfp.pm .pt-goods{width:100%}.mfp.pm .pt-goods .a{width:21%}
 .mfp .nmr{display:flex;align-items:center;gap:2mm}.mfp .nmr>[data-p2]{white-space:nowrap}.sheet.em.mfp .nmr .ntx{flex:1 1 0;min-width:0;width:auto;height:5.4mm;text-align:left;border-bottom-color:transparent;background:transparent;font-size:9.5pt;font-weight:400;font-style:normal}.sheet.em.mfp .nmr .ntx:focus{background:#fff}.mfp .nmr .ntx::placeholder{color:#8d857a;opacity:0}.mfp tr:hover .ntx::placeholder,.mfp .nmr .ntx:focus::placeholder{opacity:1}
 .sheet.em.mfp .nmr select.nec{flex:0 0 30mm;width:30mm;margin:0}.mfp .me small.sub{display:block;font-size:8pt;font-weight:400}.mfp .tot .nl{display:block;font-weight:700}.mfp .tot .nv b{font-family:"Times New Roman",Times,serif}
@@ -689,7 +690,7 @@ html.mx-calm main>section:not(.hidden),html.mx-calm body.intro #tab-dash .kpis,h
 .mfp .p2e{display:grid;grid-template-columns:1fr;gap:3mm}
 .sheet.em.mfp .tot textarea.in{height:auto;min-height:18mm;width:100%;display:block;white-space:pre-wrap;padding:1.5mm;border:1px solid #cfc8bd}
 .sheet.em.mfp .tot .sum .v{font-family:Arial,Helvetica,sans-serif;text-align:right}
-.inv-title{text-align:center;font-weight:700;font-size:20pt;letter-spacing:5pt;margin:4mm 0 .5mm}
+.inv-title{text-align:center;font-weight:700;font-size:20pt;letter-spacing:5pt;margin:7mm 0 .5mm}
 .inv-sub{text-align:center;font-size:11pt;margin-bottom:1mm}
 .inv-orig{text-align:center;font-size:9pt;letter-spacing:2pt;color:#5d564d;margin-bottom:3mm}
 table.inv-meta{margin:0 auto 4mm;border-collapse:collapse}
@@ -717,16 +718,21 @@ table.inv-sum tr.tot td{background:var(--beige);font-weight:700;font-size:12pt;b
 #invPrev{overflow:auto;padding:4px 0}
 /* ---------- оферта ---------- */
 .sheet.ofp{min-height:297mm;font-size:10pt}
-/* много пера: fitOffer() слага .fit и намалява първо въздуха (--s от 1 до 0), после шрифта (--f, pt) */
-.sheet.ofp.fit{--s:1;--f:10;padding-top:calc(7mm + 3mm*var(--s));padding-bottom:calc(6mm + 6mm*var(--s));line-height:calc(1.15 + .3*var(--s))}
-.ofp.fit .inv-title{font-size:calc(15pt + 5pt*var(--s));margin-top:calc(1.5mm + 2.5mm*var(--s))}
-.ofp.fit .inv-sub{margin-bottom:calc(.3mm + .7mm*var(--s))}.ofp.fit .inv-orig{margin-bottom:calc(1mm + 2mm*var(--s))}
-.ofp.fit table.of-info{margin-bottom:calc(1.5mm + 2.5mm*var(--s))}.ofp.fit table.of-info td{padding-top:calc(.2mm + .6mm*var(--s));padding-bottom:calc(.2mm + .6mm*var(--s))}
-.ofp.fit table.inv-t td{font-size:calc(1pt*var(--f));padding-top:calc(.35mm + 1.65mm*var(--s));padding-bottom:calc(.35mm + 1.65mm*var(--s))}
-.ofp.fit table.inv-t .d{font-size:.9em}.ofp.fit table.inv-t th{padding-top:calc(.7mm + .8mm*var(--s));padding-bottom:calc(.7mm + .8mm*var(--s))}
-.ofp.fit table.inv-sum{margin-top:calc(1.5mm + 1.5mm*var(--s))}
-.ofp.fit .of-terms{margin-top:calc(1.5mm + 3.5mm*var(--s));line-height:calc(1.2 + .3*var(--s))}
-.ofp.fit .inv-foot{margin-top:calc(6mm + 8mm*var(--s))}
+/* много пера (оферта, фактура, разписка, работен лист): fitSheet() слага .fit и намалява първо въздуха (--s от 1 до 0), после шрифта (--f, pt) */
+.sheet.fit{--s:1;--f:10;padding-top:calc(8mm + 2mm*var(--s));padding-bottom:calc(6mm + 6mm*var(--s));line-height:calc(1.15 + .3*var(--s))}
+.sheet.fit .inv-title{font-size:calc(15pt + 5pt*var(--s));margin-top:calc(2.5mm + 4.5mm*var(--s))}
+.sheet.fit .inv-sub{margin-bottom:calc(.3mm + .7mm*var(--s))}.sheet.fit .inv-orig{margin-bottom:calc(1mm + 2mm*var(--s))}
+.sheet.fit table.of-info{margin-bottom:calc(1.5mm + 2.5mm*var(--s))}.sheet.fit table.of-info td{padding-top:calc(.2mm + .6mm*var(--s));padding-bottom:calc(.2mm + .6mm*var(--s))}
+.sheet.fit table.inv-t td{font-size:calc(1pt*var(--f));padding-top:calc(.35mm + 1.65mm*var(--s));padding-bottom:calc(.35mm + 1.65mm*var(--s))}
+.sheet.fit table.inv-t .d{font-size:.9em}.sheet.fit table.inv-t th{padding-top:calc(.7mm + .8mm*var(--s));padding-bottom:calc(.7mm + .8mm*var(--s))}
+.sheet.fit table.inv-sum{margin-top:calc(1.5mm + 1.5mm*var(--s))}
+.sheet.fit .of-terms{margin-top:calc(1.5mm + 3.5mm*var(--s));line-height:calc(1.2 + .3*var(--s))}
+.sheet.fit .inv-foot{margin-top:calc(6mm + 8mm*var(--s))}
+.sheet.fit .inv-parties{margin-bottom:calc(2mm + 3mm*var(--s))}.sheet.fit .inv-words{margin-top:calc(1mm + 2mm*var(--s))}
+.sheet.fit .wsp-title{font-size:calc(14pt + 4pt*var(--s));margin-top:calc(2.5mm + 4mm*var(--s))}.sheet.fit .wsp-sub{margin-bottom:calc(1mm + 1.5mm*var(--s))}
+.sheet.fit table.wsp-info{margin-bottom:calc(1.5mm + 1.5mm*var(--s))}.sheet.fit table.wsp-info td{padding-top:calc(.4mm + .6mm*var(--s));padding-bottom:calc(.4mm + .6mm*var(--s))}
+.sheet.fit table.wsp-t td{font-size:calc(1pt*var(--f));padding-top:calc(.25mm + .5mm*var(--s));padding-bottom:calc(.25mm + .5mm*var(--s))}.sheet.fit table.wsp-t .d{font-size:.95em}
+.sheet.fit .wsp-foot{margin-top:calc(5mm + 2mm*var(--s))}
 .of-cont{display:flex;justify-content:space-between;border-bottom:1.3pt solid #2a2622;padding-bottom:1.5mm;margin-bottom:4mm;font-size:10.5pt}
 table.of-info{border-collapse:collapse;margin:0 0 4mm}
 table.of-info td{padding:.8mm 3mm .8mm 0;vertical-align:top}
@@ -1239,6 +1245,7 @@ em.mx{font-family:var(--mx-serif);font-style:italic;font-weight:600;color:var(--
 .kpi .v{font:700 26px/1.1 var(--display);letter-spacing:-.03em;margin-top:8px}
 .notice{border-radius:10px}
 .tag,.pill{border-radius:999px}
+td .tag{margin-top:3px;margin-bottom:3px}
 /* меню: плъзгащо се поле под активния раздел */
 nav.tabs{position:relative}
 nav.tabs .mx-pill{position:absolute;left:10px;right:10px;top:0;height:36px;border-radius:9px;background:var(--bronze-soft);pointer-events:none;z-index:0;transition:transform .35s cubic-bezier(.2,.8,.2,1),height .35s cubic-bezier(.2,.8,.2,1),opacity .2s}
@@ -1971,7 +1978,7 @@ main>section.mx-enter .mx-axis .ev{animation:mxGrow .55s cubic-bezier(.2,.8,.2,1
       <label class="f"><span><input type="checkbox" id="sLily"> Показвай цветето (кала) горе вдясно</span></label>
       <label class="f full">Текст до цветето (всеки ред на нов ред)<textarea id="sTag" class="ui-in" rows="3"></textarea></label>
     </div>
-    <div class="row"><span class="spacer"></span><button class="btn primary" id="btnSaveSet">Запази настройките</button></div>
+    <div class="row" style="margin-top:16px"><span class="spacer"></span><button class="btn primary" id="btnSaveSet">Запази настройките</button></div>
   </div>
   <div class="card">
     <h2>Данни за фактури</h2>
@@ -1989,7 +1996,7 @@ main>section.mx-enter .mx-axis .ev{animation:mxGrow .55s cubic-bezier(.2,.8,.2,1
       <label class="f">ДДС номер<input id="sInvVatNo" class="ui-in" placeholder="BG…"></label>
       <label class="f">ДДС ставка (%)<input id="sInvVatRate" class="ui-in" inputmode="decimal"></label>
     </div>
-    <div class="row"><span class="spacer"></span><button class="btn primary" id="btnSaveInvSet">Запази настройките</button></div>
+    <div class="row" style="margin-top:16px"><span class="spacer"></span><button class="btn primary" id="btnSaveInvSet">Запази настройките</button></div>
   </div>
   <div class="card hidden" id="f2Card">
     <h2>Втора фирма</h2>
@@ -2009,7 +2016,7 @@ main>section.mx-enter .mx-axis .ev{animation:mxGrow .55s cubic-bezier(.2,.8,.2,1
       <label class="f">ДДС номер<input id="f2invVatNo" class="ui-in" placeholder="BG…"></label>
       <label class="f">ДДС ставка (%)<input id="f2invVatRate" class="ui-in" inputmode="decimal"></label>
     </div>
-    <div class="row"><span class="spacer"></span><button class="btn primary" id="btnSaveF2">Запази втората фирма</button></div>
+    <div class="row" style="margin-top:16px"><span class="spacer"></span><button class="btn primary" id="btnSaveF2">Запази втората фирма</button></div>
   </div>
   <div class="card" id="phonesCard">
     <h2>📱 Приложение на телефона</h2>
@@ -2550,9 +2557,10 @@ const ML_REST="data:image/webp;base64,UklGRhRMAABXRUJQVlA4WAoAAAAwAAAAeQUA9QAASU
 const mlLogo=S=>mod("mlogo")&&S===SETTINGS&&!(S.logoMode==="custom"&&safeImg(S.logo)); // само основната фирма; качено свое лого има предимство
 function headHTML(S=SETTINGS){
   if(mlLogo(S))return `<div class="s-head ml"><div class="ml-l" role="img" aria-label="МИЛЕНИУМ"><img src="${ML_M}" alt=""></div>
-    <div class="ml-r"><img class="ml-w" src="${ML_REST}" alt=""><div class="ml-c${(S.addr+S.gsm).length>40?" lg":""}"><span>${esc(S.addr)}</span><b>${esc(S.gsm)}</b></div></div>
+    <div class="ml-r"><img class="ml-w" src="${ML_REST}" alt=""><div class="ml-c${(S.addr+S.gsm).length>40?" lg":""}"><span>${esc(S.addr)}</span><b>${String(S.gsm||"").split(/\s*\/\s*/).map(x=>`<i>${esc(x)}</i>`).join(" / ")}</b></div></div>
     ${S.showLily?`<div class="s-lily" style="background-image:url(${LILY})"></div>`:""}<div class="s-tag">${esc(S.tagline||"")}</div></div>`;
   const logo=docLogoSrc(S);
+  if(!logo&&![S.agency,S.addr,S.gsm].some(x=>String(x||"").trim()))return""; // няма какво да се покаже: без празна шапка с черта
   return `<div class="s-head">
     <div class="s-logo">${logo?`<img src="${esc(logo)}" alt="">`:""}</div>
     <div><div class="s-agency">${esc(S.agency)}</div><div class="s-addr">${esc(S.addr)}</div><div class="s-gsm">${esc(S.gsm)}</div></div>
@@ -2844,7 +2852,7 @@ function mfPage2(r,brand,mode="print"){const E=mode!=="print",G=mfGroups(r),c=ca
         <div class="mf-r">${L2("Доплащане в деня на ритуала")}<span class="v">${fmt(c.rest)}</span>${L2("€")}</div></div>
       <div class="church">Църковните такси <b>НЕ СА ВКЛ. В ЦЕНАТА НА ДОГОВОРА</b></div>
       <div class="mf-r sg">${L2("Заявител<br>подпис:")}<span class="v"></span></div></div>`;
-  return `<div class="sheet ${E?"em":"pm"} mfp mf2${!E&&(G.goods.filter(x=>(x.name+x.note).length>38).length>2||String(r.notes2||"").length>220)?" dn":""}">
+  return `<div class="sheet ${E?"em":"pm"} mfp mf2${brand?" br":""}${!E&&(G.goods.filter(x=>(x.name+x.note).length>38).length>2||String(r.notes2||"").length>220)?" dn":""}">
   ${brand?`<div class="mf-brand sm">${esc(mfBrandName())}</div>`:""}
   ${box("fees",MF_SECS[0][1])}${box("svc",MF_SECS[1][1])}${box("san",MF_SECS[2][1])}
   <div class="${E?"p2e":"p2 mb"}">${tb("goods",MF_SECS[3][1])}
@@ -3117,7 +3125,7 @@ async function printReady(){
   const imgs=[...document.querySelectorAll("#printArea img")];
   await Promise.all(imgs.map(i=>i.decode?i.decode().catch(()=>{}):Promise.resolve()));
   try{await document.fonts.ready}catch(e){}
-  {const pa=$("#printArea");if(pa.querySelector(".sheet.ofp"))withShown(pa,()=>pa.querySelectorAll(".sheet.ofp").forEach(fitOffer))} // пак, вече с истинския шрифт
+  {const pa=$("#printArea");if(pa.querySelector(FIT_SEL))withShown(pa,()=>pa.querySelectorAll(FIT_SEL).forEach(fitSheet))} // пак, вече с истинския шрифт
   void $("#printArea").offsetHeight;                  // принудително подреждане
   await new Promise(r=>setTimeout(r,250));
 }
@@ -3126,32 +3134,41 @@ async function printReady(){
 function fitPrintText(root){
   const clipped=e=>{const cs=getComputedStyle(e);return /hidden|clip/.test(cs.overflow+cs.overflowX+cs.overflowY)&&(e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1)};
   const left=[];
-  root.querySelectorAll(".sheet.ofp").forEach(fitOffer);
+  root.querySelectorAll(FIT_SEL).forEach(fitSheet);
   root.querySelectorAll(".sheet *").forEach(e=>{if(!e.firstChild||!clipped(e))return;
     const base=parseFloat(getComputedStyle(e).fontSize);let f=base;
     while(clipped(e)&&f>base*0.6){f-=0.5;e.style.fontSize=f+"px";e.style.lineHeight="1.15"}
     if(clipped(e)&&getComputedStyle(e).textOverflow!=="ellipsis")left.push(e)}); // „…“ е умишлено (напр. името в изречението — пълното е в полето над него)
   return left}
-/* Оферта с много пера: събира се на една страница A4. Първо се свива въздухът между редовете, после шрифтът, но не под 8 pt.
+/* Документ с много редове (оферта, фактура, разписка, фактури за искане, работен лист): събира се на една страница A4. Първо се свива въздухът между редовете, после шрифтът, но не под 8 pt.
    Ако и така не стига (напр. дълги бележки) — отделни цели листове с четлив шрифт; редовете не се режат, общото е на последния. */
+const FIT_SEL=".sheet.ofp,.sheet.invp,.sheet.wsp";
 const OF_MM=96/25.4,OF_MAX=295*OF_MM; // 2 мм запас до 297
 const ofHeight=s=>{s.style.minHeight="0";const h=s.offsetHeight;s.style.minHeight="";return h};
 const ofSet=(s,sp,f)=>{s.style.setProperty("--s",sp);s.style.setProperty("--f",f);return ofHeight(s)<=OF_MAX};
-function fitOffer(s){
+function fitSheet(s){
   if(s.classList.contains("multi"))return;
   s.classList.remove("fit");if(ofHeight(s)<=297*OF_MM)return;
   s.classList.add("fit");
   for(let k=95;k>=0;k-=5)if(ofSet(s,k/100,10))return;
   for(let f=99;f>=80;f--)if(ofSet(s,0,f/10))return;
-  const no=s.querySelector(".inv-sub b").textContent,tail=[...s.querySelectorAll(".inv-sum,.of-terms,.inv-foot")],pages=[s];let cur=s;
-  s.classList.add("multi");
-  for(;;){
-    if(ofSet(cur,.3,9.5))break;
-    const rows=cur.querySelector("table.inv-t tbody"),nx=document.createElement("div");nx.className="sheet ofp fit multi";
-    nx.innerHTML=`<div class="of-cont"><span>Оферта към заявка № <b>${esc(no)}</b></span><span class="pg"></span></div><table class="inv-t">${cur.querySelector("table.inv-t thead").outerHTML}<tbody></tbody></table>`;
-    cur.after(nx);tail.forEach(e=>nx.append(e));const nb=nx.querySelector("tbody");
-    do nb.prepend(rows.lastElementChild);while(rows.children.length>1&&!ofSet(cur,.3,9.5));
-    pages.push(nx);if(rows.children.length<=1&&!ofSet(cur,.3,9.5))break;cur=nx}
+  const DT="table.inv-t,table.wsp-t",txt=q=>{const e=s.querySelector(q);return e?e.textContent.replace(/\s+/g," ").trim():""},t=txt(".inv-title,.wsp-title");
+  const head=(t.charAt(0)+t.slice(1).toLowerCase()+" "+txt(".inv-sub,.wsp-sub").replace(/^ценово предложение /,"")).trim(),kind=[...s.classList].filter(c=>c!=="fit").join(" "),pages=[s];
+  s.classList.add("multi");let cur=s;
+  while(!ofSet(cur,.3,9.5)){
+    const nx=document.createElement("div");nx.className=kind+" fit multi";nx.innerHTML=`<div class="of-cont"><b>${esc(head)}</b><span class="pg"></span></div>`;cur.after(nx);
+    const put=e=>nx.firstElementChild.after(e),first=cur.querySelector(DT);let src=null,copy=null,moved=0;
+    // отзад напред: подписи и общо, после ред по ред; на новия лист винаги отива поне един ред, за да не остане само общото
+    while(!moved||!ofSet(cur,.3,9.5)){
+      const l=cur.lastElementChild;
+      if(!l.matches(DT)){if(!first||!(first.compareDocumentPosition(l)&Node.DOCUMENT_POSITION_FOLLOWING))break;put(l);continue}
+      const b=l.tBodies[l.tBodies.length-1];
+      if(b.rows.length<=1){if(l===first)break;if(src===l){copy.tBodies[0].prepend(b.rows[0]);l.remove()}else put(l);moved++;
+        const h=cur.lastElementChild;if(h&&h.tagName==="H3")put(h);continue}
+      if(src!==l){src=l;copy=l.cloneNode(false);if(l.tHead)copy.append(l.tHead.cloneNode(true));copy.append(document.createElement("tbody"));put(copy)}
+      copy.tBodies[0].prepend(b.lastElementChild);moved++;
+      while(b.rows.length>1&&b.lastElementChild.matches(".g")&&copy.tBodies[0].rows[0].matches(".i"))copy.tBodies[0].prepend(b.lastElementChild)} // името на групата върви с редовете си
+    pages.push(nx);if(!moved)break;cur=nx}
   pages.forEach((p,i)=>{const e=p.querySelector(".pg");if(e)e.textContent=`страница ${i+1} от ${pages.length}`})}
 function fitPrintArea(){const pa=$("#printArea"),old=pa.style.cssText;
   pa.style.cssText="display:block;position:absolute;left:-10000px;top:0;width:auto";let left=[];
@@ -4005,7 +4022,7 @@ async function saveCurrent(opts={}){
   if(isNew&&isFinite(n)&&n>=SETTINGS.nextNo)await bumpCounter("nextNo",n+1);
   if(!opts.quiet)audit(isNew?"Нова заявка":"Запазена заявка","№ "+CURRENT.number+(CURRENT.decName?", "+CURRENT.decName:"")+" · общо "+eur(calc(CURRENT).total),CURRENT.id);
   setDirty(false);renderCaseBar();
-  if(!opts.quiet){toast(gotNo?`Заявката е запазена с № ${gotNo} ✔ (предишният номер беше зает)`:"Заявката е запазена ✔");if(!CURRENT.clientId)suggestClient(CURRENT).catch(e=>console.warn(e))}
+  if(!opts.quiet){toast(gotNo?`Заявката е запазена с № ${gotNo} ✔ (предишният номер беше зает)`:"Заявката е запазена ✔");if(!CURRENT.clientId&&!opts.noClient)suggestClient(CURRENT).catch(e=>console.warn(e))}
   return true;
 }
 $("#btnSave").onclick=async()=>{if(await saveCurrent()&&stockPlan(CURRENT).length)setTimeout(()=>toast("Заявката е запазена. Складът още НЕ е обновен. Натиснете „Изпиши от склада“.",true),900)};
@@ -4293,12 +4310,18 @@ function offerRows(r){
     const q=qtyOf(l),u=it.unit==="ден"&&q!==1?"дни":it.unit||"бр."; // 1 ден, 2 дни
     add(it.name,ex,q,u,plain?l.price||0:null,lineAmount(l))});
   return rows}
-function buildOfferPrint(r){
+/* капаро: ако в заявката вече има записани плащания, офертата взима тях; иначе сумата се пита при печат */
+function offerDeposit(r){const c=calc(r),amount=r2(c.total-c.rest);if(!(amount>0))return null;
+  const ps=(r.payments||[]).filter(p=>p.type!=="refund").sort((a,b)=>String(a.date||"").localeCompare(String(b.date||""))),l=ps[ps.length-1];
+  return{amount,date:l?l.date||"":r.advanceDate||r.paidDate||"",method:ps.length===1&&PAY_METHODS.includes(l.method)?l.method:""}}
+function depositAmount(v,total){const n=num(v);if(n==null||!isFinite(n)||!(n>0))throw new Error("Въведете колко е капарото.");
+  if(r2(n)>total)throw new Error(`Капарото е повече от общата сума (${eur(total)}).`);return r2(n)}
+function buildOfferPrint(r,dep){
   const c=calc(r),S=SETTINGS,rows=offerRows(r);
   const days=parseInt(S.offerDays,10)||7;
   return `<div class="sheet ofp">${headHTML()}
     <div class="inv-title">ОФЕРТА</div>
-    <div class="inv-sub">ценово предложение към заявка № <b>${esc(r.number)}</b></div>
+    <div class="inv-sub">${dep?"с платено капаро":"ценово предложение"} към заявка № <b>${esc(r.number)}</b></div>
     <div class="inv-orig">от ${bgDate(todayISO())}</div>
     <table class="of-info">
       ${r.appName?`<tr><td>До:</td><td><b>${esc(r.appName)}</b>${r.appPhone?" · тел. "+esc(r.appPhone):""}</td></tr>`:""}
@@ -4311,13 +4334,20 @@ function buildOfferPrint(r){
     </table>
     <table class="inv-sum">
       ${c.discount>0?`<tr><td>Сума преди отстъпка:</td><td class="m">${fmt(c.sub)} €</td></tr><tr><td>Отстъпка ${numIn(c.pct)} %:</td><td class="m">− ${fmt(c.discount)} €</td></tr>`:""}
-      <tr class="tot"><td>ОБЩО ПО ОФЕРТАТА:</td><td class="m">${fmt(c.total)} €</td></tr>
+      ${dep?`<tr><td><b>ОБЩО ПО ОФЕРТАТА:</b></td><td class="m"><b>${fmt(c.total)} €</b></td></tr><tr><td>Платено капаро:</td><td class="m">− ${fmt(dep.amount)} €</td></tr>
+      <tr class="tot"><td>ОСТАВА ЗА ПЛАЩАНЕ:</td><td class="m">${fmt(Math.max(0,r2(c.total-dep.amount)))} €</td></tr>`
+      :`<tr class="tot"><td>ОБЩО ПО ОФЕРТАТА:</td><td class="m">${fmt(c.total)} €</td></tr>`}
     </table>
-    <div class="of-terms">
+    ${dep?`<div class="of-terms">
+      Получено капаро: <b>${fmt(dep.amount)} €</b> (${amountWords(dep.amount)})${dep.date?` на ${bgDate(dep.date)}`:""}${dep.method?`, ${esc(dep.method)}`:""}.<br>
+      Капарото е част от общата сума и се приспада от нея. Цените са в евро.<br>
+      С подписите си страните потвърждават избраните услуги и полученото капаро. Документът не замества касова бележка или фактура.
+    </div>
+    <div class="inv-foot"><span>Получил:<span class="sl"></span><small>${esc(r.representative||"")}</small></span><span>Платил:<span class="sl"></span><small>${esc(r.appName||"")}</small></span></div>`:`<div class="of-terms">
       Офертата е валидна <b>${days} дни</b> от датата на издаване. Цените са в евро.<br>
       Настоящата оферта е информативна и не е документ за извършено плащане.
     </div>
-    <div class="inv-foot"><span>Изготвил:<span class="sl"></span><small>${esc(r.representative||"")}</small></span><span>Запознат:<span class="sl"></span></span></div>
+    <div class="inv-foot"><span>Изготвил:<span class="sl"></span><small>${esc(r.representative||"")}</small></span><span>Запознат:<span class="sl"></span></span></div>`}
   </div>`;
 }
 /* ---------- линкове към клиента: оферта (потвърждава се от телефона) и молба за отзив ---------- */
@@ -4356,12 +4386,34 @@ async function openLinks(){if(!CURRENT)return;if(DIRTY&&!(await saveCurrent()))r
   m.el.querySelectorAll("[data-lc]").forEach(b=>b.onclick=()=>copy(linkUrl(b.dataset.lc)));
   m.el.querySelectorAll("[data-lr]").forEach(b=>b.onclick=async()=>{if(!confirm("Линкът ще спре да се отваря. Продължаване?"))return;try{await rpc("revoke_public_link",{p_token:b.dataset.lr});m.close();openLinks()}catch(e){m.err(e.message)}})}
 $("#btnLink").onclick=()=>{closeMenu();openLinks()};
-$("#btnOffer").onclick=async()=>{if(CURRENT)audit("Печат на оферта","№ "+CURRENT.number,CURRENT.id);
-  closeMenu();if(DIRTY&&!(await saveCurrent()))return;
-  $("#printArea").innerHTML=buildOfferPrint(CURRENT);
+function printOffer(dep){
+  audit("Печат на оферта","№ "+CURRENT.number+(dep?" · с капаро "+eur(dep.amount):""),CURRENT.id);
+  $("#printArea").innerHTML=buildOfferPrint(CURRENT,dep);
   const old=document.title;document.title=`Оферта_${CURRENT.number}`;
-  printNow(()=>{document.title=old});
+  printNow(()=>{document.title=old})}
+$("#btnOffer").onclick=async()=>{
+  closeMenu();if(!CURRENT||DIRTY&&!(await saveCurrent({noClient:true})))return; // без въпроса за клиентски профил: би затворил този прозорец
+  const has=offerDeposit(CURRENT),go=d=>{closeModal();printOffer(d);return false}; // затваря се преди печата: на iPhone печатът отваря свой прозорец
+  openModal({title:"Оферта",body:`<p style="margin:0">Платил ли е клиентът капаро?</p>${has?`<p class="muted" style="margin:8px 0 0">В заявката вече са записани <b>${eur(has.amount)}</b>. „С капаро“ ще отпечата тази сума.</p>`:""}`,
+    actions:[{label:"Без капаро",act:()=>go(null)},{label:"С капаро",cls:"primary",act:()=>{if(has)return go(has);askDeposit();return false}}]});
 };
+function askDeposit(){
+  const id=CURRENT.id,total=calc(CURRENT).total,ed=can("req","edit");
+  const m=openModal({title:"Оферта с капаро",body:`<div class="row" style="gap:12px;flex-wrap:wrap"><label class="f" style="flex:1 1 130px">Колко е капарото (€)<input class="ui-in" id="odA" inputmode="decimal" autocomplete="off"></label>
+      <label class="f" style="flex:1 1 130px">Начин<select class="ui-in" id="odM">${PAY_METHODS.slice(0,3).map(x=>`<option>${x}</option>`).join("")}</select></label></div>
+    <p style="margin:12px 0 0">Обща сума <b style="white-space:nowrap">${eur(total)}</b> · остава за плащане <b id="odR" style="white-space:nowrap">${eur(total)}</b></p>
+    ${ed?`<label style="display:flex;gap:8px;align-items:flex-start;margin-top:14px;cursor:pointer"><input type="checkbox" id="odS" checked style="flex:0 0 auto;margin-top:3px"><span>Запиши капарото и в „Плащания“ на заявката</span></label>`:""}`,
+    actions:[{label:"Отказ"},{label:"Печат",cls:"primary",act:async m=>{
+      if(!CURRENT||CURRENT.id!==id)return;
+      const dep={amount:depositAmount(m.q("#odA").value,total),date:todayISO(),method:m.q("#odM").value};
+      if(m.q("#odS")&&m.q("#odS").checked){
+        const r=CURRENT,old={payments:r.payments,advance:r.advance,paid:r.paid,paidDate:r.paidDate};
+        r.payments=[...(Array.isArray(r.payments)?r.payments:legacyToPayments(r)),{id:uid(),type:"payment",date:dep.date,amount:dep.amount,method:dep.method,note:"капаро",by:ME?ME.name:"",at:new Date().toISOString()}];
+        syncPayFields(r);
+        if(!(await saveCurrent({quiet:true}))){if(CURRENT===r){Object.assign(r,old);renderSheets()}throw new Error("Капарото не е записано и офертата не е отпечатана.")}
+        renderSheets();audit("Плащане","№ "+CURRENT.number+" · "+eur(dep.amount)+" · "+dep.method+" · капаро",id)}
+      closeModal();printOffer(dep);return false}}]});
+  m.q("#odA").oninput=e=>{m.err("");const n=num(e.target.value);m.q("#odR").textContent=eur(Math.max(0,r2(total-(n>0?n:0))))}}
 
 /* =====================================================================
    ФАКТУРА — един общ ред за сумата по заявката
@@ -4792,13 +4844,13 @@ function srAgReport(list,from,to){const ag={};
       I.qty=qn(I.qty+q);I.sum=r2(I.sum+p);if(invd){I.qtyInv=qn(I.qtyInv+q);A.inv=r2(A.inv+p)}A.sum=r2(A.sum+p)})});
   return Object.values(ag).map(A=>Object.assign(A,{items:Object.values(A.items).sort((a,b)=>b.qty-a.qty||a.name.localeCompare(b.name,"bg"))})).sort((a,b)=>b.sum-a.sum)}
 function srReportModal(){const t=todayISO(),m0=t.slice(0,8)+"01";
-  const m=openModal({title:"Отчет по агенции",body:`<div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px">
-      <label class="f">От<input class="ui-in" type="date" id="srrF" value="${m0}"></label><label class="f">До<input class="ui-in" type="date" id="srrT" value="${t}"></label>
+  const m=openModal({title:"Отчет по агенции",body:`<div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:20px">
+      <label class="f" style="flex:1 1 130px;max-width:210px">От<input class="ui-in" type="date" id="srrF" value="${m0}"></label><label class="f" style="flex:1 1 130px;max-width:210px">До<input class="ui-in" type="date" id="srrT" value="${t}"></label>
       <button type="button" class="btn ghost" id="srrCsv">Изтегли за Excel</button></div><div id="srrOut"></div>`,actions:[{label:"Затвори"}]});
   const data=()=>srAgReport(Object.values(SR.items||{}).filter(srMine),m.q("#srrF").value,m.q("#srrT").value);
-  const draw=()=>{const R=data();m.q("#srrOut").innerHTML=R.length?R.map(A=>`<details class="card" style="margin:0 0 10px;padding:12px 14px" ${R.length===1?"open":""}>
+  const draw=()=>{const R=data();m.q("#srrOut").innerHTML=R.length?R.map(A=>`<details class="card" style="margin:0 0 12px;padding:14px 16px" ${R.length===1?"open":""}>
       <summary style="cursor:pointer;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap"><b>${esc(A.name)}</b><span class="muted">${A.docs} ${A.docs===1?"разписка":"разписки"}</span><span class="spacer"></span><b>${eur(A.sum)}</b><span class="muted">фактурирано ${eur(A.inv)}</span></summary>
-      <table class="list" style="margin-top:8px"><thead><tr><th>Артикул</th><th class="money">Бройки</th><th class="money">С фактура</th><th class="money">Без фактура</th><th class="money">Сума</th></tr></thead><tbody>
+      <table class="list" style="margin-top:14px"><thead><tr><th>Артикул</th><th class="money">Бройки</th><th class="money">С фактура</th><th class="money">Без фактура</th><th class="money">Сума</th></tr></thead><tbody>
       ${A.items.map(I=>`<tr><td>${esc(I.name)}</td><td class="money">${numIn(I.qty)}</td><td class="money">${numIn(I.qtyInv)}</td><td class="money">${numIn(qn(I.qty-I.qtyInv))}</td><td class="money">${eur(I.sum)}</td></tr>`).join("")}</tbody></table></details>`).join("")
       :`<div class="empty">Няма стокови разписки за този период.</div>`};
   m.q("#srrF").onchange=m.q("#srrT").onchange=draw;draw();
@@ -4814,7 +4866,7 @@ function fiscAskPrint(Gs){const t=todayISO(),A=firmS("b");
       ${g.rows.map(x=>`<tr><td>${esc(x.itemName)}</td><td class="m">${numIn(x.qty)} ${esc(x.unit)}</td><td>${x.date?bgDate(x.date):"—"}</td><td>${esc(x.doc)||"—"}</td></tr>`).join("")}</tbody></table>`).join("")}</div>`}
 function fiscAskModal(){const A=fiscAsk(INVD),Gs=fiscAskGroups(A);
   const m=openModal({title:"Фактури за искане",body:A.length?`<p class="muted" style="margin-top:0">Тези бройки са фактурирани към агенции, но още нямате фактура от доставчика за тях. Поискайте фактура за посоченото количество. Когато дойде, натиснете „Дойде фактурата“ в Инвентар.</p>
-      ${Gs.map(g=>`<div class="card" style="margin:0 0 10px;padding:12px 14px"><div style="display:flex;gap:10px;align-items:baseline"><b>${esc(g.supplier||"Без посочен доставчик")}</b><span class="spacer"></span><span class="muted">${numIn(g.qty)} бр. общо</span></div>
+      ${Gs.map(g=>`<div class="card" style="margin:0 0 12px;padding:14px 16px"><div style="display:flex;gap:10px;align-items:baseline"><b>${esc(g.supplier||"Без посочен доставчик")}</b><span class="spacer"></span><span class="muted">${numIn(g.qty)} бр. общо</span></div>
         <table class="list" style="margin-top:8px"><thead><tr><th>Артикул</th><th class="money">Бройки</th><th>Доставка от</th><th>Документ</th></tr></thead><tbody>
         ${g.rows.map(x=>`<tr><td>${esc(x.itemName)}</td><td class="money">${numIn(x.qty)} <span class="muted">${esc(x.unit)}</span></td><td class="num">${x.date?bgDate(x.date):"—"}</td><td>${esc(x.doc)||"—"}</td></tr>`).join("")}</tbody></table>
         ${g.supplier?"":`<p class="muted" style="margin:8px 0 0;font-size:12px">Няма записана доставка без фактура за тези бройки — проверете от кой доставчик са.</p>`}</div>`).join("")}`
@@ -4830,8 +4882,8 @@ async function srFlush(){clearTimeout(srTimer);if(!srPending)return;srPending=fa
   auditThrottled("sr","Промени в стокови разписки",SRID&&SR.items[SRID]?"№ "+SR.items[SRID].number:"");
   const s=$("#srState");s.textContent="Запазено ✓";s.classList.remove("dirty")}
 function buildSrPrint(x){
-  const A=firmS(srFirmOf(x)),L=(x.lines||[]).filter(l=>String(l.name||"").trim()||num(l.price)),tot=srTotal({lines:L}),br=x.brand!==false;
-  return `<div class="sheet invp">${br?headHTML(A):`<div style="height:10mm"></div>`}
+  const A=firmS(srFirmOf(x)),L=(x.lines||[]).filter(l=>String(l.name||"").trim()||num(l.price)),tot=srTotal({lines:L}),br=x.brand!==false&&!!String(A.invName||A.agency||A.addr||"").trim();
+  return `<div class="sheet invp">${br?headHTML(A):""}
     <div class="inv-title">СТОКОВА РАЗПИСКА</div>
     <div class="inv-sub">№ <b>${esc(x.number||"")}</b> от ${bgDate(x.date)}</div>
     <div class="inv-parties" style="margin-top:5mm;${br?"":"grid-template-columns:1fr"}">
@@ -7199,7 +7251,7 @@ function platformShow(P){
 }
 /* ---------- версия: показва се долу в менюто и при вход; ако сайтът е обновен, излиза лента ---------- */
 const APP_VERSION="1.0",APP_DATE="19/11/2026";
-const APP_BUILD="53"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
+const APP_BUILD="54"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
 /* „Какво ново“ — най-новата версия най-отгоре. При всяко публикуване: нов ред тук + APP_VERSION/APP_DATE.
    Пише се на езика на служителите (какво виждат/правят), не технически. */
 const CHANGELOG=[
@@ -7448,7 +7500,7 @@ const HELP=[
   ["Как се прави фактура?","<ol><li>Отворете заявката и натиснете <b>Фактура</b>.</li><li>Попълнете получателя: физическо лице или фирма.</li><li>Проверете прегледа долу и натиснете <b>Печат фактура</b>.</li></ol>Ако полето за номер е празно, номерът се дава автоматично."],
   ["Къде се попълва фирмата ни?","<b>Настройки → Данни за фактури</b>: ЕИК, МОЛ, банка, IBAN, ДДС. Само от администратор."],
   ["Как се добавя ДДС?","С отметката „С ДДС“ във фактурата. Сумата остава същата и се разделя на основа и ДДС."],
-  ["Как се печата оферта?","В заявката натиснете <b>Оферта</b>. Тя не е документ за плащане. Срокът ѝ се задава в Настройки."]]},
+  ["Как се печата оферта?","В заявката натиснете <b>Оферта</b> и изберете „Без капаро“ или „С капаро“. При капаро въвеждате сумата, а остатъкът се смята сам. Офертата не замества касова бележка или фактура. Срокът ѝ се задава в Настройки."]]},
  {id:"sr",g:"Работа",t:"Стокови разписки",tab:"sr",q:[
   ["Как се издава?","<b>+ Нова разписка</b>, попълнете получателя, добавете перата и натиснете <b>Печат разписка</b>."],
   ["Какво правят трите отметки?","<b>С данните на агенцията</b>: лого и „Доставчик“. <b>Изписва от склада</b>: намалява наличността. <b>Влиза в статистиката</b>: сумата се брои в отчетите."]]},
