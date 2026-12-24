@@ -392,7 +392,7 @@ function run(){
   T("цветето в шапката: Милениум има свое, другите агенции остават със старото",()=>eq(E(`(()=>{const o=AG,f=S=>{const d=document.createElement("div");d.innerHTML=headHTML(S);const e=d.querySelector(".s-lily");return e?[e.classList.contains("ml2"),e.style.backgroundImage.includes(LILY.slice(0,200))]:null};try{AG={code:"tangra"};const t=f({...SETTINGS,showLily:true});AG={code:"milenium"};return [t,f({...SETTINGS,showLily:true}),f({...SETTINGS,showLily:false})]}finally{AG=o}})()`),[[false,true],[true,false],null]));
   T("прекалено дълга бележка: печатът предупреждава (не отрязва безшумно)",()=>{const v=measure(`page1(Object.assign(sampleRequests()[0],{notes:"Много дълга бележка. ".repeat(60)}),"print")`);return v.clipped.length>0?true:{info:"не е отчетено отрязване"}});
 
-  ownerTabs().then(helpSendTests).then(show);
+  ownerTabs().then(helpSendTests).then(ownerHelpList).then(show);
 }
 // асинхронни тестове: мрежата е подменена (нищо не излиза навън)
 async function TA(name,fn){let ok=false,info="";try{const r=await fn();ok=r===true;if(!ok)info=r&&r.info!==undefined?r.info:JSON.stringify(r)}catch(e){info="грешка: "+e.message}
@@ -415,6 +415,22 @@ async function helpSendTests(){
     await TA("над 1500 знака не се изпраща",async()=>{sent=[];reply=ok;const m=await fails({...D,text:"я".repeat(1501)});return sent.length===0&&/1500/.test(m)?true:{info:m}});
     await TA("базата още няма функцията: ясно съобщение с телефон",async()=>{reply=er(404,"Could not find the function public.help_request");const m=await fails(D);return /\+359/.test(m)&&!/function/.test(m)?true:{info:m}});
     await TA("съобщението за лимит от сървъра стига до потребителя",async()=>{reply=er(400,"Изпратихте много съобщения.");const m=await fails(D);return /много съобщения/.test(m)?true:{info:m}});
+  }finally{W.fetch=orig;E(`SBS=null;AG=null`)}
+}
+async function ownerHelpList(){ // накрая: показва панела на собственика в рамката
+  const W=document.getElementById("app").contentWindow,E=c=>W.eval(c),orig=W.fetch,D=W.document;
+  const row={id:"1",created_at:"2026-12-24T10:00:00Z",agency:"Мир",code:"mir",user_name:"Иван",topic:"Проблем",body:"<img src=x onerror=alert(1)> Не печата",phone:"0888 123 456",info:"екран: Заявки"};
+  let missing=false;
+  W.fetch=async url=>/rpc\/platform_help_requests$/.test(url)&&missing?new Response(JSON.stringify({message:"Could not find the function"}),{status:404,headers:{"Content-Type":"application/json"}})
+    :new Response(JSON.stringify(/rpc\/platform_help_requests$/.test(url)?[row]:[]),{status:200,headers:{"Content-Type":"application/json"}});
+  E(`SBS={access:"t",refresh:"r",exp:Date.now()+3600e3,uid:"u"}`);
+  G("Собственик: запитвания от „Помощ“");
+  const open=async()=>{D.querySelector('#plTabs [data-t="help"]').click();await new Promise(r=>setTimeout(r,60))};
+  try{
+    E(`platformShow({name:"Собственик"})`);
+    await TA("текстът и телефонът се виждат, без да се изпълнява чужд код",async()=>{await open();const v=D.querySelector("#plView");
+      return eq([v.textContent.includes("Не печата"),v.textContent.includes("0888 123 456"),v.querySelectorAll("img").length],[true,true,0])});
+    await TA("базата още няма миграция 23: ясно съобщение",async()=>{missing=true;await open();return /миграция 23/.test(D.querySelector("#plErr").textContent)?true:{info:D.querySelector("#plErr").textContent}});
   }finally{W.fetch=orig;E(`SBS=null;AG=null`)}
 }
 async function ownerTabs(){
