@@ -7030,7 +7030,7 @@ function platformShow(P){
   $("#authBody").innerHTML=`<div class="auth-form">
     <div class="plat-bar"><button class="btn primary" id="plNew" type="button">+ Нова агенция</button><span class="spacer"></span>
       <button class="btn" id="plPw" type="button">Моята парола</button><button class="btn" id="plRec" type="button">Код за възстановяване</button><button class="btn" id="plOut" type="button">Изход</button></div>
-    <div class="plat-tabs" id="plTabs"><button data-t="dash">Табло</button><button data-t="ag" class="on">Агенции</button><button data-t="inv">Фактури</button><button data-t="sign">Регистрации<span class="pl-badge hidden" id="plSignN"></span></button><button data-t="acc">История на достъпа</button><button data-t="log">Входове</button><button data-t="msg">Съобщения</button><button data-t="con">Съгласия</button><button data-t="set">Настройки</button></div>
+    <div class="plat-tabs" id="plTabs"><button data-t="dash">Табло</button><button data-t="ag" class="on">Агенции</button><button data-t="inv">Фактури</button><button data-t="sign">Регистрации<span class="pl-badge hidden" id="plSignN"></span></button><button data-t="help">Запитвания</button><button data-t="acc">История на достъпа</button><button data-t="log">Входове</button><button data-t="msg">Съобщения</button><button data-t="con">Съгласия</button><button data-t="set">Настройки</button></div>
     <div class="plat-scroll" id="plView"></div>
     <div class="auth-err" id="plErr"></div></div>`;
   const dt=s=>s?dmyT(s):"—";
@@ -7219,6 +7219,13 @@ function platformShow(P){
         <td style="text-align:right;white-space:nowrap">${x.status==="pending"?`<button class="btn small primary" data-sa="${x.id}">Създай агенцията</button> <button class="btn small" data-sr="${x.id}">Откажи</button>`:""}</td></tr>`).join("")||`<tr><td class="empty">Още няма заявки за регистрация.</td></tr>`}</tbody></table>`;
     $$("#plView [data-sr]").forEach(b=>b.onclick=async()=>{if(!confirm("Да откажа ли тази заявка?"))return;try{await rpc("platform_signup_set",{p_id:+b.dataset.sr,p_status:"rejected",p_agency:null});loadSignups();signBadge()}catch(e){err(e.message)}});
     $$("#plView [data-sa]").forEach(b=>b.onclick=()=>{const x=L.find(y=>y.id===+b.dataset.sa);newAgency(x)})}
+  // запитванията от „Помощ“: в Telegram идва само видът и агенцията, текстът се чете тук (миграция 23)
+  async function loadHelp(){err();let L;try{L=await rpc("platform_help_requests",{p_limit:200})}catch(e){err(/Could not find the function|PGRST202/.test(e.message)?"Липсва миграция 23 в базата.":e.message);return}
+    if(TAB!=="help")return;
+    $("#plView").innerHTML=`<p class="auth-note">Последните 200 съобщения, изпратени от агенциите с „Пишете ни“ в „Помощ“.</p>
+      <table class="list" style="margin-top:8px"><tbody>${L.map(x=>`<tr><td class="nw muted">${dt(x.created_at)}</td>
+        <td><b>${esc(x.agency)}</b> <code>${esc(x.code)}</code><br>${esc(x.user_name)}<br><a href="tel:${telHref(x.phone)}">${esc(x.phone)}</a></td>
+        <td><span class="tag">${esc(x.topic)}</span><div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px">${esc(x.body)}</div>${x.info?`<small class="muted">${esc(x.info)}</small>`:""}</td></tr>`).join("")||`<tr><td class="empty">Още няма запитвания.</td></tr>`}</tbody></table>`}
   async function signBadge(){try{const d=await rpc("platform_dashboard");const n=+d.signups_pending||0;$("#plSignN").textContent=n;$("#plSignN").classList.toggle("hidden",!n)}catch(e){}}
   async function loadSettings(){err();let S;try{S=await rpc("platform_settings_get")}catch(e){err(e.message);return}
     $("#plView").innerHTML=`<div class="grid" style="grid-template-columns:1fr 1fr 1fr;gap:12px;max-width:760px">
@@ -7251,7 +7258,7 @@ function platformShow(P){
       monthly_price:parseFloat($("#pbMP").value.replace(",","."))||69.99,yearly_price:parseFloat($("#pbYP").value.replace(",","."))||690}});toast("Плащането с карта е запазено ✔")}catch(e){err(e.message)}};
     $("#psSave").onclick=async()=>{try{await rpc("platform_settings_set",{p_phone:$("#psPhone").value,p_trial_days:parseInt($("#psTrial").value)||0,p_warn_days:parseInt($("#psWarn").value)||0});toast("Настройките са запазени ✔")}catch(e){err(e.message)}}}
   const show=t=>{TAB=t;$$("#plTabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));$("#plView").innerHTML=`<p class="auth-note">Зареждане…</p>`;
-    ({dash:loadDash,ag:loadAgencies,inv:loadInvoices,sign:loadSignups,acc:loadAccess,log:loadLogins,msg:loadMsgs,con:loadConsents,set:loadSettings})[t]()};
+    ({dash:loadDash,ag:loadAgencies,inv:loadInvoices,sign:loadSignups,help:loadHelp,acc:loadAccess,log:loadLogins,msg:loadMsgs,con:loadConsents,set:loadSettings})[t]()};
   signBadge();
   $$("#plTabs button").forEach(b=>b.onclick=()=>show(b.dataset.t));
   const newAgency=SU=>openModal({title:SU?"Нова агенция от заявка за регистрация":"Нова агенция",wide:true,body:`<div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
@@ -7470,7 +7477,7 @@ async function authStart(){
   authShow("login");
 }
 /* =====================================================================
-   ПОМОЩ — ръководство по раздели + запитване до екипа (Telegram на собственика през help_request, миграция 20)
+   ПОМОЩ — ръководство по раздели + запитване до екипа (help_request, миграции 20 и 23: текстът се чете в панела на собственика, в Telegram идва само известие)
    HELP: tab = раздел от менюто (показва се само на хора с достъп до него); q = [въпрос, отговор]
    ===================================================================== */
 const HELP=[
