@@ -177,6 +177,18 @@ function run(){
       doDelivery(d,{itemId:"i1",qty:5,price:1,date:"2026-11-20",supplier:"Иглика",fiscalQty:4});
       d.items[0].fstock=-4;d.items[1].fstock=2;
       return fiscAsk(d).map(r=>[r.itemName,r.need,r.rows.map(x=>[x.supplier,x.qty])])})()`),[["Ковчег",4,[["Дърво ООД",2],["Иглика",1],["",1]]]]));
+  T("складът е разделен на „с фактура“ и „без фактура“",()=>eq(E(`[[5,3],[5,5],[5,0],[3,5],[4,-2],[0,-2],[0,0]].map(([stock,fstock])=>{const x=fiscSplit({stock,fstock});return [x.yes,x.no,x.ask,x.late]})`),
+    [[3,2,0,0],[5,0,0,0],[0,5,0,0],[3,0,0,2],[0,4,2,0],[0,0,2,0],[0,0,0,0]]));
+  T("Инвентар на Милениум: двете бройки се виждат на картите, в списъка и горе; филтърът отделя артикулите",()=>eq(E(`(()=>{const oI=INVD,oA=AG,oQ=STKQ,oV=STKV;
+      try{AG={code:"milenium"};INVD=migrateInvd({items:[{id:"a",name:"Ковчег А",stock:5,fstock:3},{id:"b",name:"Ковчег Б",stock:2,fstock:2},{id:"c",name:"Ковчег В",stock:4,fstock:0}]});
+        const names=()=>[...document.querySelectorAll("#stkCards .nm")].map(x=>x.textContent.slice(-1)).join(""),out=[];STKV="cards";
+        for(const q of ["all","fisc","nof"]){STKQ=q;renderStock();out.push(names())}
+        STKQ="all";renderStock();out.push([...document.querySelectorAll("#stkCards .fsplit")].map(x=>x.textContent.replace(/\\s+/g," ").trim())[0]);
+        STKV="table";renderStock();out.push([...document.querySelectorAll("#stkTable tbody tr:first-child [data-f]")].map(x=>x.dataset.f+x.textContent.trim()).join(" "));
+        out.push([...document.querySelectorAll("#stkKpis [data-fk]")].map(x=>x.dataset.fk+x.textContent.trim()).join(" "));return out}
+      finally{INVD=oI;AG=oA;STKQ=oQ;STKV=oV;renderStock()}})()`),["АБВ","АБ","АВ","С фактура 3 Без фактура 2","yes3 no2","yes5 no6"]));
+  T("другите агенции не виждат „с / без фактура“ в склада",()=>eq(E(`(()=>{const oI=INVD,oV=STKV;try{INVD=migrateInvd({items:[{id:"a",name:"Ковчег",stock:5}]});STKV="cards";renderStock();const a=document.querySelectorAll("#stkCards .fsplit,#stkKpis [data-fk]").length;STKV="table";renderStock();
+      return [a,document.querySelectorAll("#stkTable [data-f]").length,document.querySelector("#stkQv").classList.contains("hidden")]}finally{INVD=oI;STKV=oV;renderStock()}})()`),[0,0,true]));
   T("без модула доставката не пипа наличността по фактура",()=>eq(E(`(()=>{const d=migrateInvd({items:[{id:"i1",name:"Ковчег",stock:0}]});const m=doDelivery(d,{itemId:"i1",qty:2,price:1,date:"2026-12-01"});return [d.items[0].fstock,m.fiscal===undefined,d.fmoves.length]})()`),[0,true,0]));
   T("фактура към разписка вади само разликата спрямо предишния печат",()=>eq(E(`(()=>{const I={lines:[{item:"i1",qty:2},{item:"i1",qty:1},{item:"",qty:5},{item:"i2",qty:1}]};
       const a=invFiscDiff(I);I.fiscalOut=invFiscNeed(I);I.lines[0].qty=1;I.lines.pop();return [a,invFiscDiff(I)]})()`),[{i1:3,i2:1},{i1:-1,i2:-1}]));
