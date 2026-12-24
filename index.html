@@ -1260,11 +1260,14 @@ main>section.mx-enter .kpis>.kpi:nth-child(4),main>section.mx-enter>.card:nth-of
 .mx-chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 9px;font:600 12px var(--ui);white-space:nowrap;background:var(--panel)}
 .mx-chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 .mx-chip.ok{color:var(--ok)}.mx-chip.warn{color:var(--caution)}.mx-chip.bad{color:var(--err)}.mx-chip.neu{color:var(--text2)}
+.stk-wh{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.stk-wh.hidden{display:none}
+.stk-wh button{text-align:left;border:1px solid var(--border);border-radius:12px;background:var(--panel);padding:12px 16px;cursor:pointer;color:var(--text2);font:400 13px var(--ui)}
+.stk-wh b{display:block;font-size:16px;font-weight:600;color:var(--text);margin-bottom:2px}.stk-wh button.on{border-color:var(--text);box-shadow:inset 0 0 0 1px var(--text)}
 .fsplit{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 2px}.fsplit>div{border-radius:8px;padding:6px 9px;background:var(--panel2)}
 .fsplit span{display:block;font-size:12px;color:var(--text2)}.fsplit b{font-size:17px;font-variant-numeric:tabular-nums}.fsplit .y b{color:var(--ok)}.fsplit .n.on b{color:var(--err)}
 .fnote{font-weight:400;font-size:12px;color:var(--text2);margin-top:3px}.fnote.bad{color:var(--err)}td .fnote{max-width:120px;margin-left:auto;white-space:normal}
 @media(min-width:761px){#stkTable.fisc th,#stkTable.fisc td{padding-left:7px;padding-right:7px}#stkTable.fisc .acts{white-space:normal;width:172px;min-width:172px}#stkTable.fisc .acts .btn{margin:2px 0}}
-.kpis:has([data-fk]){grid-template-columns:repeat(3,1fr)}@media(max-width:700px){.kpis:has([data-fk]){grid-template-columns:1fr 1fr}}
+.kpis:has([data-fk=yes]){grid-template-columns:repeat(3,1fr)}@media(max-width:700px){.kpis:has([data-fk=yes]){grid-template-columns:1fr 1fr}}
 .mx-seg.sm button{padding:5px 10px;font-size:12.5px}
 .mx-sw{position:relative;width:36px;height:21px;border-radius:99px;background:var(--border-strong);border:0;padding:0;flex:none;cursor:pointer;transition:background .2s}
 .mx-sw::after{content:"";position:absolute;left:3px;top:3px;width:15px;height:15px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
@@ -1523,6 +1526,7 @@ main>section.mx-enter .mx-axis .ev{animation:mxGrow .55s cubic-bezier(.2,.8,.2,1
     <button class="btn dark" id="stkDel">Нова доставка</button>
     <button class="btn primary" id="stkNew"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Нов артикул</button>
   </div>
+  <div class="stk-wh hidden" id="stkQv" role="group" aria-label="Кой склад"><button type="button" data-qv="all"><b>Склад</b><span>всички артикули</span></button><button type="button" data-qv="fisc"><b>Счетоводен склад</b><span>само това, за което има фактура</span></button></div>
   <div class="kpis" id="stkKpis"></div>
   <div class="card hidden" id="stkFisc"></div>
   <div class="card">
@@ -1531,7 +1535,7 @@ main>section.mx-enter .mx-axis .ev{animation:mxGrow .55s cubic-bezier(.2,.8,.2,1
       <select id="stkCat" class="ui-in" style="width:auto"></select>
       <select id="stkFilter" class="ui-in" style="width:auto"><option value="all">Всякаква наличност</option><option value="in">В наличност</option><option value="low">Под минимума</option><option value="od">Купуват се при нужда</option><option value="zero">Изчерпани</option></select>
       <select id="stkStatus" class="ui-in" style="width:auto"><option value="active">Активни</option><option value="archived">Архивирани</option><option value="all">Всички</option></select>
-      <span class="spacer"></span><div class="mx-seg hidden" id="stkQv" role="group" aria-label="Наличност"><button type="button" data-qv="all">Всички</button><button type="button" data-qv="fisc">С фактура</button><button type="button" data-qv="nof">Без фактура</button></div><div class="mx-seg" id="stkView" role="group" aria-label="Изглед"><button type="button" data-sv="cards">Карти</button><button type="button" data-sv="table">Таблица</button></div>
+      <span class="spacer"></span><div class="mx-seg" id="stkView" role="group" aria-label="Изглед"><button type="button" data-sv="cards">Карти</button><button type="button" data-sv="table">Таблица</button></div>
     </div>
     <table class="list" id="stkTable"></table>
     <div class="mx-cards hidden" id="stkCards"></div>
@@ -5185,6 +5189,8 @@ function fiscSplit(i){const s=Math.max(0,i.stock||0),f=i.fstock||0,p=Math.max(0,
 const fiscNote=F=>(F.ask>0?`<div class="fnote bad">за искане ${numIn(F.ask)}</div>`:"")+(F.late>0?`<div class="fnote" title="Излезли са от склада, но към клиента още не е издадена фактура">продадени без издадена фактура ${numIn(F.late)}</div>`:"");
 function fiscCard(i){const F=fiscSplit(i);return `<div class="fsplit"><div class="y"><span>С фактура</span> <b>${numIn(F.yes)||0}</b></div> <div class="n${F.no>0?" on":""}"><span>Без фактура</span> <b>${numIn(F.no)||0}</b></div></div>${fiscNote(F)}`}
 function stkQtyHtml(i){return `${numIn(i.stock)} <span class="muted">${esc(i.unit)}</span>${isLow(i)?'<div class="muted" style="color:var(--caution)">под минимума</div>':""}`}
+// „Счетоводен склад“: само артикулите с наличност по фактура, с бройките по фактура; „Склад“ е всичко, което е физически налично
+const acctView=()=>fiscOn()&&STKQ==="fisc";
 let STKV=(()=>{try{return localStorage.getItem("mx-stk-view")||"cards"}catch(e){return "cards"}})();
 function renderFisc(){const box=$("#stkFisc");if(!box)return;const P=fiscOn()?INVD.moves.filter(m=>fiscPending(m)>0):[];
   box.classList.toggle("hidden",!P.length);if(!P.length){box.innerHTML="";return}const ed=can("stock","edit");
@@ -5201,46 +5207,50 @@ function renderFisc(){const box=$("#stkFisc");if(!box)return;const P=fiscOn()?IN
     catch(err){toast(err.message,true)}}}
 function renderStock(){renderFisc();
   const act=INVD.items.filter(i=>i.status==="active"),low=act.filter(isLow),od=act.filter(i=>i.onDemand),stk=act.filter(i=>!i.onDemand);
-  $("#stkKpis").innerHTML=kpi("Активни артикули",act.length,`${od.length} при нужда · ${INVD.items.length-act.length} архивирани`)+kpi("Обща наличност",numIn(r2(stk.reduce((s,i)=>s+Math.max(0,i.stock),0))),"единици на склад")
+  const AV=acctView(),qOf=i=>AV?i.fstock||0:i.stock,byF=stk.filter(i=>(i.fstock||0)>1e-9),ask=stk.filter(i=>(i.fstock||0)<-1e-9);
+  if(AV)$("#stkKpis").innerHTML=kpi("Артикули по фактура",byF.length)+kpi("Бройки по фактура",`<span data-fk="sum">${numIn(qn(byF.reduce((s,i)=>s+i.fstock,0)))||0}</span>`,"от фактурите на доставчиците")
+    +kpi("За искане",`<span style="color:${ask.length?"var(--err)":"inherit"}">${numIn(qn(ask.reduce((s,i)=>s-i.fstock,0)))||0}</span>`,"продадени с фактура, а от доставчика няма")
+    +kpi("Стойност по фактура",`<span data-fk="val">${eur(r2(byF.reduce((s,i)=>s+i.fstock*(i.avgCost||0),0)))}</span>`,"по среднопретеглена цена","lead");
+  else $("#stkKpis").innerHTML=kpi("Активни артикули",act.length,`${od.length} при нужда · ${INVD.items.length-act.length} архивирани`)+kpi("Обща наличност",numIn(r2(stk.reduce((s,i)=>s+Math.max(0,i.stock),0))),"единици на склад")
     +(fiscOn()?(t=>kpi("С фактура",`<span data-fk="yes" style="color:var(--ok)">${numIn(qn(t.yes))||0}</span>`,"единици на склад с фактура от доставчика")+kpi("Без фактура",`<span data-fk="no" style="color:${t.no>0?"var(--err)":"inherit"}">${numIn(qn(t.no))||0}</span>`,"единици на склад, за които още няма фактура"))(stk.map(fiscSplit).reduce((a,x)=>({yes:a.yes+x.yes,no:a.no+x.no}),{yes:0,no:0})):"")
     +kpi("Под минимума",`<span style="color:${low.length?"var(--caution)":"inherit"}">${low.length}</span>`,low.length?esc(low.slice(0,3).map(i=>i.name).join(", "))+(low.length>3?"…":""):"всички са над минимума")
     +kpi("Стойност на склада",eur(stockValue()),"по среднопретеглена цена","lead");
   const cats=[...new Set(INVD.items.map(i=>i.cat).filter(Boolean))].sort(),cs=$("#stkCat"),cv=cs.value;
   cs.innerHTML=`<option value="">Всички категории</option>`+cats.map(c=>`<option ${c===cv?"selected":""}>${esc(c)}</option>`).join("");
-  const q=$("#stkSearch").value.trim().toLowerCase(),fs=$("#stkFilter").value,st=$("#stkStatus").value,cat=cs.value;
+  const q=$("#stkSearch").value.trim().toLowerCase(),fs=AV?"all":$("#stkFilter").value,st=$("#stkStatus").value,cat=cs.value;
   let rows=INVD.items.filter(i=>(st==="all"||i.status===st)&&(!cat||i.cat===cat)&&(!q||[i.name,i.sku].join(" ").toLowerCase().includes(q))
     &&(fs==="all"||(fs==="low"&&isLow(i))||(fs==="zero"&&!i.onDemand&&i.stock<=0)||(fs==="in"&&!i.onDemand&&i.stock>0)||(fs==="od"&&i.onDemand))
-    &&(!fiscOn()||STKQ==="all"||(!i.onDemand&&(F=>STKQ==="fisc"?F.yes>0:F.no>0||F.ask>0)(fiscSplit(i)))));
-  const key={name:i=>i.name.toLowerCase(),stock:i=>i.stock,cost:i=>i.lastCost??-1,price:i=>i.salePrice??-1}[STK_SORT.k];
+    &&(!AV||(!i.onDemand&&(i.fstock||0)>1e-9)));
+  const key={name:i=>i.name.toLowerCase(),stock:i=>qOf(i),cost:i=>i.lastCost??-1,price:i=>i.salePrice??-1}[STK_SORT.k];
   rows.sort((a,b)=>{const x=key(a),y=key(b);return(x<y?-1:x>y?1:0)*STK_SORT.dir});
   const th=(k,l,cls="")=>`<th class="${cls} sortable" data-sort="${k}">${l}${STK_SORT.k===k?(STK_SORT.dir>0?" ↑":" ↓"):""}</th>`;
-  $("#stkTable").classList.toggle("fisc",fiscOn());$("#stkTable").innerHTML=`<thead><tr><th>Код</th>${th("name","Артикул")}<th>Категория</th>${th("stock",fiscOn()?"Общо":"Наличност","money")}${fiscOn()?'<th class="money">С фактура</th><th class="money">Без фактура</th>':""}<th class="money">Мин.</th>${th("cost","Посл. покупна","money")}${th("price","Продажна","money")}<th>Посл. доставка</th><th></th></tr></thead><tbody>${
+  $("#stkTable").classList.toggle("fisc",fiscOn());$("#stkTable").innerHTML=`<thead><tr><th>Код</th>${th("name","Артикул")}<th>Категория</th>${th("stock",AV?"По фактура":fiscOn()?"Общо":"Наличност","money")}${fiscOn()&&!AV?'<th class="money">С фактура</th><th class="money">Без фактура</th>':""}<th class="money">Мин.</th>${th("cost","Посл. покупна","money")}${th("price","Продажна","money")}<th>Посл. доставка</th><th></th></tr></thead><tbody>${
     rows.map(i=>`<tr class="${i.status==="archived"?"arch":""}"><td class="num muted">${esc(i.sku)||"—"}</td>
       <td><b>${esc(i.name)}</b>${i.status==="archived"?' <span class="tag">архивиран</span>':""}${i.desc?`<div class="muted">${esc(i.desc)}</div>`:""}<div class="lnk">${lineNames(i).map(n=>`<span>${esc(n)}</span>`).join("")}</div></td>
       <td class="muted">${esc(i.cat)||"—"}</td>
-      <td class="money" style="font-weight:600;${!i.onDemand&&(isLow(i)||i.stock<=0)?"color:var(--caution)":""}">${i.onDemand?'<span class="tag">при нужда</span>':stkQtyHtml(i)}</td>${fiscOn()?(F=>i.onDemand?'<td class="money muted">—</td><td class="money muted">—</td>':`<td class="money" data-f="yes" style="font-weight:600;color:var(--ok)">${numIn(F.yes)||0}</td><td class="money" style="font-weight:600${F.no>0?";color:var(--err)":""}"><span data-f="no">${numIn(F.no)||0}</span>${fiscNote(F)}</td>`)(fiscSplit(i)):""}
+      <td class="money" data-q="${i.onDemand?"":qOf(i)}" style="font-weight:600;${!AV&&!i.onDemand&&(isLow(i)||i.stock<=0)?"color:var(--caution)":""}">${i.onDemand?'<span class="tag">при нужда</span>':AV?`${numIn(i.fstock)} <span class="muted">${esc(i.unit)}</span>`:stkQtyHtml(i)}</td>${fiscOn()&&!AV?(F=>i.onDemand?'<td class="money muted">—</td><td class="money muted">—</td>':`<td class="money" data-f="yes" style="font-weight:600;color:var(--ok)">${numIn(F.yes)||0}</td><td class="money" style="font-weight:600${F.no>0?";color:var(--err)":""}"><span data-f="no">${numIn(F.no)||0}</span>${fiscNote(F)}</td>`)(fiscSplit(i)):""}
       <td class="money muted">${numIn(i.minStock)||"—"}</td><td class="money">${i.lastCost!=null?eur(i.lastCost):"—"}</td><td class="money">${i.salePrice!=null?eur(i.salePrice):"—"}${i.srPrice!=null?`<div class="muted" title="Цена в стоковите разписки">разписка ${eur(i.srPrice)}</div>`:""}</td>
       <td class="num muted">${bgDate(i.lastBuy)||"—"}</td>
       <td class="acts"><button class="btn small" data-sa="del" data-id="${i.id}" ${i.status==="archived"||i.onDemand?"disabled":""}>Доставка</button>
         <button class="btn small ghost" data-sa="hist" data-id="${i.id}">История</button><button class="btn small ghost" data-sa="edit" data-id="${i.id}">Редакция</button>
         <button class="btn small ghost ${i.status==="archived"?"":"ico del"}" data-sa="arch" data-id="${i.id}" title="${i.status==="archived"?"Върни в активните":"Архивирай"}">${i.status==="archived"?"Активирай":ICO.arch}</button></td></tr>`).join("")
-    ||`<tr><td colspan="${fiscOn()?11:9}" class="empty">${INVD.items.length?"Няма артикули по тези филтри.":"Още няма складови артикули. Натиснете „Нов артикул“."}</td></tr>`}</tbody>`;
+    ||`<tr><td colspan="${fiscOn()&&!AV?11:9}" class="empty">${AV&&!byF.length?"Още няма артикули по фактура. Влизат тук, когато запишете доставка с фактура.":INVD.items.length?"Няма артикули по тези филтри.":"Още няма складови артикули. Натиснете „Нов артикул“."}</td></tr>`}</tbody>`;
   // изглед „Карти“: снимка, цена, разход, марж, наличност или „при нужда“, каталог за клиенти
   const cardsOn=STKV==="cards";$("#stkTable").classList.toggle("hidden",cardsOn);$("#stkCards").classList.toggle("hidden",!cardsOn);
   $$("#stkView [data-sv]").forEach(b=>b.classList.toggle("on",b.dataset.sv===STKV));
-  $("#stkQv").classList.toggle("hidden",!fiscOn());$$("#stkQv [data-qv]").forEach(b=>b.classList.toggle("on",b.dataset.qv===STKQ));
+  $("#stkQv").classList.toggle("hidden",!fiscOn());$$("#stkQv [data-qv]").forEach(b=>b.classList.toggle("on",b.dataset.qv===(AV?"fisc":"all")));$("#stkFilter").classList.toggle("hidden",AV);if(AV)$("#stkFisc").classList.add("hidden");
   {const n=fiscOn()?INVD.items.filter(i=>(i.fstock||0)<-1e-9).length:0,b=$("#stkAsk");b.classList.toggle("hidden",!fiscOn());b.textContent="Фактури за искане"+(n?` (${n})`:"")}
   const ed=can("stock","edit"),adm=isAdmin();
   if(cardsOn)$("#stkCards").innerHTML=rows.length?rows.map(i=>{const c=itemCost(i),m=i.salePrice&&c!=null?Math.round((i.salePrice-c)/i.salePrice*100):null;
-    const chip=i.onDemand?'<span class="mx-chip neu">при нужда</span>':i.stock<=0?'<span class="mx-chip bad">изчерпан</span>':isLow(i)?`<span class="mx-chip warn">${numIn(i.stock)} ${esc(i.unit)} · малко</span>`:`<span class="mx-chip ok">${numIn(i.stock)} ${esc(i.unit)}</span>`;
+    const chip=i.onDemand?'<span class="mx-chip neu">при нужда</span>':AV?`<span class="mx-chip ok">${numIn(i.fstock)} ${esc(i.unit)}</span>`:i.stock<=0?'<span class="mx-chip bad">изчерпан</span>':isLow(i)?`<span class="mx-chip warn">${numIn(i.stock)} ${esc(i.unit)} · малко</span>`:`<span class="mx-chip ok">${numIn(i.stock)} ${esc(i.unit)}</span>`;
     const ini=esc(String(i.name||"?").trim().charAt(0).toUpperCase());
     return `<article class="mx-card${i.status==="archived"?" arch":""}"><div class="img" ${i.img?`style="background-image:url('${esc(scImgUrl(i.img))}')"`:""}>${i.img?"":`<span>${ini}</span>`}${chip}</div>
-      <div class="b"><div class="nm">${esc(i.name)}</div><div class="muted cat">${esc(i.cat||"Без категория")}${i.sku?" · "+esc(i.sku):""}</div>${fiscOn()&&!i.onDemand?fiscCard(i):""}
+      <div class="b"><div class="nm">${esc(i.name)}</div><div class="muted cat">${esc(i.cat||"Без категория")}${i.sku?" · "+esc(i.sku):""}</div>${fiscOn()&&!AV&&!i.onDemand?fiscCard(i):""}
       <div class="kv"><div><span>Цена</span><b>${i.salePrice!=null?eur(i.salePrice):"—"}</b>${i.srPrice!=null?`<small class="muted" title="Цена в стоковите разписки">разписка ${eur(i.srPrice)}</small>`:""}</div><div><span>Разход</span><b>${c!=null?eur(c):"—"}</b></div><div><span>Марж</span><b style="color:${m==null?"inherit":m>=30?"var(--ok)":"var(--caution)"}">${m==null?"—":m+" %"}</b></div></div>
       ${ed&&i.status==="active"?`<div class="mx-seg sm"><button type="button" data-od="${i.id}" data-v="0" class="${i.onDemand?"":"on"}">На склад</button><button type="button" data-od="${i.id}" data-v="1" class="${i.onDemand?"on":""}">При нужда</button></div>`:""}
       ${CLOUD?`<div class="qr"><span>В каталога за клиенти</span><button type="button" class="mx-sw" role="switch" aria-checked="${!!i.qr}" data-qr="${i.id}" ${adm?"":"disabled title=\"Само администратор\""} aria-label="Каталог за клиенти: ${esc(i.name)}"></button></div>`:""}
       <div class="acts">${!i.onDemand&&i.status==="active"?`<button class="btn small" data-sa="del" data-id="${i.id}">Доставка</button>`:""}<button class="btn small ghost" data-sa="hist" data-id="${i.id}">История</button>${ed?`<button class="btn small ghost" data-sa="edit" data-id="${i.id}">Редакция</button>`:""}</div></div></article>`}).join("")
-    :`<div class="empty">${INVD.items.length?"Няма артикули по тези филтри.":"Още няма артикули. Натиснете „Нов артикул“."}</div>`;
+    :`<div class="empty">${AV&&!byF.length?"Още няма артикули по фактура. Влизат тук, когато запишете доставка с фактура.":INVD.items.length?"Няма артикули по тези филтри.":"Още няма артикули. Натиснете „Нов артикул“."}</div>`;
   if(!$("#stkMovesCard").classList.contains("hidden"))renderMoves();permLock();
 }
 $("#stkQv").addEventListener("click",e=>{const b=e.target.closest("[data-qv]");if(!b)return;STKQ=b.dataset.qv;try{localStorage.setItem("mx-stk-q",STKQ)}catch(_){}renderStock()});
