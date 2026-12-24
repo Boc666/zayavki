@@ -373,6 +373,7 @@ function run(){
   okEdges("работен лист с 70 разхода: цели листове, нито един ред не се губи",`buildWsPrint((()=>{const r=sampleRequests()[0];ensureWs(r);r.ws.custom=Array.from({length:70},(_,i)=>({name:"Перо "+(i+1),cost:5}));return r})())`,v=>v.length>1?all(v,/Перо \d+/g,70):{info:String(v.length)});
   okEdges("заявка — двете страници са с нормални полета",`page1(sampleRequests()[0],"print")+page2(sampleRequests()[0],"print")`);
   ["buildOfferPrint(sampleRequests()[0])",SRP(3),"buildWsPrint((()=>{const r=sampleRequests()[0];ensureWs(r);return r})())"].forEach((c,i)=>T("заглавието има поне 6 мм въздух под шапката · "+["оферта","разписка","работен лист"][i],()=>{const g=edges(c)[0].gap;return g>=6?true:{info:g.toFixed(1)+" мм"}}));
+  T("цветето в шапката: Милениум има свое, другите агенции остават със старото",()=>eq(E(`(()=>{const o=AG,f=S=>{const d=document.createElement("div");d.innerHTML=headHTML(S);const e=d.querySelector(".s-lily");return e?[e.classList.contains("ml2"),e.style.backgroundImage.includes(LILY.slice(0,200))]:null};try{AG={code:"tangra"};const t=f({...SETTINGS,showLily:true});AG={code:"milenium"};return [t,f({...SETTINGS,showLily:true}),f({...SETTINGS,showLily:false})]}finally{AG=o}})()`),[[false,true],[true,false],null]));
   T("прекалено дълга бележка: печатът предупреждава (не отрязва безшумно)",()=>{const v=measure(`page1(Object.assign(sampleRequests()[0],{notes:"Много дълга бележка. ".repeat(60)}),"print")`);return v.clipped.length>0?true:{info:"не е отчетено отрязване"}});
 
   ownerTabs().then(helpSendTests).then(show);
