@@ -717,6 +717,17 @@ table.inv-sum tr.tot td{background:var(--beige);font-weight:700;font-size:12pt;b
 #invPrev{overflow:auto;padding:4px 0}
 /* ---------- оферта ---------- */
 .sheet.ofp{min-height:297mm;font-size:10pt}
+/* много пера: fitOffer() слага .fit и намалява първо въздуха (--s от 1 до 0), после шрифта (--f, pt) */
+.sheet.ofp.fit{--s:1;--f:10;padding-top:calc(7mm + 3mm*var(--s));padding-bottom:calc(6mm + 6mm*var(--s));line-height:calc(1.15 + .3*var(--s))}
+.ofp.fit .inv-title{font-size:calc(15pt + 5pt*var(--s));margin-top:calc(1.5mm + 2.5mm*var(--s))}
+.ofp.fit .inv-sub{margin-bottom:calc(.3mm + .7mm*var(--s))}.ofp.fit .inv-orig{margin-bottom:calc(1mm + 2mm*var(--s))}
+.ofp.fit table.of-info{margin-bottom:calc(1.5mm + 2.5mm*var(--s))}.ofp.fit table.of-info td{padding-top:calc(.2mm + .6mm*var(--s));padding-bottom:calc(.2mm + .6mm*var(--s))}
+.ofp.fit table.inv-t td{font-size:calc(1pt*var(--f));padding-top:calc(.35mm + 1.65mm*var(--s));padding-bottom:calc(.35mm + 1.65mm*var(--s))}
+.ofp.fit table.inv-t .d{font-size:.9em}.ofp.fit table.inv-t th{padding-top:calc(.7mm + .8mm*var(--s));padding-bottom:calc(.7mm + .8mm*var(--s))}
+.ofp.fit table.inv-sum{margin-top:calc(1.5mm + 1.5mm*var(--s))}
+.ofp.fit .of-terms{margin-top:calc(1.5mm + 3.5mm*var(--s));line-height:calc(1.2 + .3*var(--s))}
+.ofp.fit .inv-foot{margin-top:calc(6mm + 8mm*var(--s))}
+.of-cont{display:flex;justify-content:space-between;border-bottom:1.3pt solid #2a2622;padding-bottom:1.5mm;margin-bottom:4mm;font-size:10.5pt}
 table.of-info{border-collapse:collapse;margin:0 0 4mm}
 table.of-info td{padding:.8mm 3mm .8mm 0;vertical-align:top}
 table.of-info td:first-child{color:#5d564d;width:24mm}
@@ -3106,6 +3117,7 @@ async function printReady(){
   const imgs=[...document.querySelectorAll("#printArea img")];
   await Promise.all(imgs.map(i=>i.decode?i.decode().catch(()=>{}):Promise.resolve()));
   try{await document.fonts.ready}catch(e){}
+  {const pa=$("#printArea");if(pa.querySelector(".sheet.ofp"))withShown(pa,()=>pa.querySelectorAll(".sheet.ofp").forEach(fitOffer))} // пак, вече с истинския шрифт
   void $("#printArea").offsetHeight;                  // принудително подреждане
   await new Promise(r=>setTimeout(r,250));
 }
@@ -3114,11 +3126,33 @@ async function printReady(){
 function fitPrintText(root){
   const clipped=e=>{const cs=getComputedStyle(e);return /hidden|clip/.test(cs.overflow+cs.overflowX+cs.overflowY)&&(e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1)};
   const left=[];
+  root.querySelectorAll(".sheet.ofp").forEach(fitOffer);
   root.querySelectorAll(".sheet *").forEach(e=>{if(!e.firstChild||!clipped(e))return;
     const base=parseFloat(getComputedStyle(e).fontSize);let f=base;
     while(clipped(e)&&f>base*0.6){f-=0.5;e.style.fontSize=f+"px";e.style.lineHeight="1.15"}
     if(clipped(e)&&getComputedStyle(e).textOverflow!=="ellipsis")left.push(e)}); // „…“ е умишлено (напр. името в изречението — пълното е в полето над него)
   return left}
+/* Оферта с много пера: събира се на една страница A4. Първо се свива въздухът между редовете, после шрифтът, но не под 8 pt.
+   Ако и така не стига (напр. дълги бележки) — отделни цели листове с четлив шрифт; редовете не се режат, общото е на последния. */
+const OF_MM=96/25.4,OF_MAX=295*OF_MM; // 2 мм запас до 297
+const ofHeight=s=>{s.style.minHeight="0";const h=s.offsetHeight;s.style.minHeight="";return h};
+const ofSet=(s,sp,f)=>{s.style.setProperty("--s",sp);s.style.setProperty("--f",f);return ofHeight(s)<=OF_MAX};
+function fitOffer(s){
+  if(s.classList.contains("multi"))return;
+  s.classList.remove("fit");if(ofHeight(s)<=297*OF_MM)return;
+  s.classList.add("fit");
+  for(let k=95;k>=0;k-=5)if(ofSet(s,k/100,10))return;
+  for(let f=99;f>=80;f--)if(ofSet(s,0,f/10))return;
+  const no=s.querySelector(".inv-sub b").textContent,tail=[...s.querySelectorAll(".inv-sum,.of-terms,.inv-foot")],pages=[s];let cur=s;
+  s.classList.add("multi");
+  for(;;){
+    if(ofSet(cur,.3,9.5))break;
+    const rows=cur.querySelector("table.inv-t tbody"),nx=document.createElement("div");nx.className="sheet ofp fit multi";
+    nx.innerHTML=`<div class="of-cont"><span>Оферта към заявка № <b>${esc(no)}</b></span><span class="pg"></span></div><table class="inv-t">${cur.querySelector("table.inv-t thead").outerHTML}<tbody></tbody></table>`;
+    cur.after(nx);tail.forEach(e=>nx.append(e));const nb=nx.querySelector("tbody");
+    do nb.prepend(rows.lastElementChild);while(rows.children.length>1&&!ofSet(cur,.3,9.5));
+    pages.push(nx);if(rows.children.length<=1&&!ofSet(cur,.3,9.5))break;cur=nx}
+  pages.forEach((p,i)=>{const e=p.querySelector(".pg");if(e)e.textContent=`страница ${i+1} от ${pages.length}`})}
 function fitPrintArea(){const pa=$("#printArea"),old=pa.style.cssText;
   pa.style.cssText="display:block;position:absolute;left:-10000px;top:0;width:auto";let left=[];
   try{left=fitPrintText(pa)}finally{pa.style.cssText=old}
@@ -7165,7 +7199,7 @@ function platformShow(P){
 }
 /* ---------- версия: показва се долу в менюто и при вход; ако сайтът е обновен, излиза лента ---------- */
 const APP_VERSION="1.0",APP_DATE="19/11/2026";
-const APP_BUILD="52"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
+const APP_BUILD="53"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
 /* „Какво ново“ — най-новата версия най-отгоре. При всяко публикуване: нов ред тук + APP_VERSION/APP_DATE.
    Пише се на езика на служителите (какво виждат/правят), не технически. */
 const CHANGELOG=[

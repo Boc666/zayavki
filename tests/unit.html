@@ -342,6 +342,15 @@ function run(){
   fit("фактура",`buildInvPrint((()=>{const r=sampleRequests()[0];r.inv=Object.assign(emptyInv(),r.inv||{},{number:"0000000001",date:"2026-10-22",buyerName:"Тестов Примеров Измислев",desc:"Организация на погребение"});return r})())`);
   fit("оферта",`buildOfferPrint(sampleRequests()[0])`);
   fit("заявка с много дълги имена и бележка от няколко реда",`page1(Object.assign(sampleRequests()[0],{appName:"Генерал-лейтенант о.з. Христо Тодоров Христов-Бояджиев-Николаев-Стоянов",decName:"Анастасия Христова Тодорова-Бояджиева-Лазарова-Попова",notes:"Близките молят за кратка панихида в 11 ч. и венец от семейството. ".repeat(3)}),"print")`);
+  // оферта с n избрани пера от списъка на Милениум (54 пера + организация + лекар); note = допълнителен текст към всяко перо
+  const OF=(n,note="")=>JSON.stringify(MF(`const r=newRequest();r.appName="Тестов Заявител";r.decName="Тестов Починал";r.orgFee=300;r.doctorOn=true;r.doctorFee=50;r.lines.forEach((l,i)=>{if(i<${n}){l.used=true;l.qty=1;l.price=50;l.note=${JSON.stringify(note)}}});return buildOfferPrint(r)`));
+  const ofM=html=>E(`(()=>{const box=document.createElement("div");box.style.cssText="position:absolute;left:-5000px;top:0";box.innerHTML=${html};document.body.appendChild(box);const all=box.querySelectorAll("table.inv-t tbody tr").length;fitPrintText(box);
+    const S=[...box.querySelectorAll(".sheet")],pt=S.map(s=>+(parseFloat(getComputedStyle(s.querySelector("table.inv-t td")).fontSize)*.75).toFixed(1));
+    const r={n:S.length,h:Math.max(...S.map(s=>Math.round(s.offsetHeight/96*25.4))),pt:Math.min(...pt),rows:box.querySelectorAll("table.inv-t tbody tr").length===all,nos:[...box.querySelectorAll("table.inv-t tbody tr")].every((t,i)=>+t.cells[0].textContent===i+1),tot:(box.textContent.match(/ОБЩО ПО ОФЕРТАТА/g)||[]).length,lastTot:/ОБЩО ПО ОФЕРТАТА/.test(S[S.length-1].textContent)};box.remove();return r})()`);
+  T("оферта с малко пера остава както е: 10 pt, една страница",()=>{const v=ofM(OF(8));return eq([v.n,v.h,v.pt],[1,297,10])});
+  T("оферта с 28 реда: една страница, шрифтът е поне 9 pt",()=>{const v=ofM(OF(26));return v.n===1&&v.h<=297&&v.pt>=9&&v.rows?true:{info:JSON.stringify(v)}});
+  T("оферта с 44 реда: една страница, шрифтът е поне 8 pt",()=>{const v=ofM(OF(42));return v.n===1&&v.h<=297&&v.pt>=8&&v.rows?true:{info:JSON.stringify(v)}});
+  T("оферта, която не се събира четливо: две цели страници, без изгубен ред, общото е на последната",()=>{const v=ofM(OF(54,"много дълга бележка към перото, която се пренася на повече от един ред в таблицата на офертата"));return v.n>=2&&v.h<=297&&v.pt>=9&&v.rows&&v.nos&&v.tot===1&&v.lastTot?true:{info:JSON.stringify(v)}});
   T("прекалено дълга бележка: печатът предупреждава (не отрязва безшумно)",()=>{const v=measure(`page1(Object.assign(sampleRequests()[0],{notes:"Много дълга бележка. ".repeat(60)}),"print")`);return v.clipped.length>0?true:{info:"не е отчетено отрязване"}});
 
   ownerTabs().then(helpSendTests).then(show);
