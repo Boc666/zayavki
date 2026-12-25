@@ -392,7 +392,7 @@ function run(){
   T("цветето в шапката: Милениум има свое, другите агенции остават със старото",()=>eq(E(`(()=>{const o=AG,f=S=>{const d=document.createElement("div");d.innerHTML=headHTML(S);const e=d.querySelector(".s-lily");return e?[e.classList.contains("ml2"),e.style.backgroundImage.includes(LILY.slice(0,200))]:null};try{AG={code:"tangra"};const t=f({...SETTINGS,showLily:true});AG={code:"milenium"};return [t,f({...SETTINGS,showLily:true}),f({...SETTINGS,showLily:false})]}finally{AG=o}})()`),[[false,true],[true,false],null]));
   T("прекалено дълга бележка: печатът предупреждава (не отрязва безшумно)",()=>{const v=measure(`page1(Object.assign(sampleRequests()[0],{notes:"Много дълга бележка. ".repeat(60)}),"print")`);return v.clipped.length>0?true:{info:"не е отчетено отрязване"}});
 
-  ownerTabs().then(helpSendTests).then(show);
+  ownerTabs().then(helpSendTests).then(archiveTests).then(show);
 }
 // асинхронни тестове: мрежата е подменена (нищо не излиза навън)
 async function TA(name,fn){let ok=false,info="";try{const r=await fn();ok=r===true;if(!ok)info=r&&r.info!==undefined?r.info:JSON.stringify(r)}catch(e){info="грешка: "+e.message}
@@ -416,6 +416,43 @@ async function helpSendTests(){
     await TA("базата още няма функцията: ясно съобщение с телефон",async()=>{reply=er(404,"Could not find the function public.help_request");const m=await fails(D);return /\+359/.test(m)&&!/function/.test(m)?true:{info:m}});
     await TA("съобщението за лимит от сървъра стига до потребителя",async()=>{reply=er(400,"Изпратихте много съобщения.");const m=await fails(D);return /много съобщения/.test(m)?true:{info:m}});
   }finally{W.fetch=orig;E(`SBS=null;AG=null`)}
+}
+// архив: истинските бутони „Свали архив“ и „Възстанови от архив“ върху база в паметта (нищо не се записва наистина)
+async function archiveTests(){
+  const W=document.getElementById("app").contentWindow,E=c=>W.eval(c),KP={meta:"key"};
+  let mem={},alerts=[],asked=[],file=null,fail=null;
+  const all=s=>{if(fail&&fail.store===s)throw fail.err;return Object.values(mem[s]||{}).map(x=>structuredClone(x))},
+    put=(s,o)=>{(mem[s]=mem[s]||{})[o[KP[s]||"id"]]=JSON.parse(JSON.stringify(o))};
+  W.__db={all:async s=>all(s),get:async(s,k)=>structuredClone((mem[s]||{})[k]),put:async(s,o)=>put(s,o),del:async(s,k)=>{delete (mem[s]||{})[k]},putAtomic:async ops=>ops.forEach(o=>put(o.store,o.value))};
+  E(`window.__old={db:{...DB},ME,SR,INVD,PARTNERS,SETTINGS,CATALOG,srPending};Object.assign(DB,__db);ME={id:"u",username:"admin",name:"Админ",role:"admin",perms:{},active:true}`);
+  const oa=W.alert,oc=W.confirm,ou=W.URL.createObjectURL;
+  W.alert=m=>alerts.push(String(m));W.confirm=m=>{asked.push(String(m));return true};
+  W.HTMLAnchorElement.prototype.click=function(){}; // без истинско сваляне
+  W.URL.createObjectURL=b=>{file=b;return "blob:test"};
+  const save=async()=>{file=null;alerts=[];await E(`$("#btnExport").onclick()`);return file?JSON.parse(await file.text()):null};
+  const load=async d=>{alerts=[];asked=[];W.__f=new W.File([JSON.stringify(d)],"arhiv.json");await E(`$("#importFile").onchange({target:{files:[__f]}})`)};
+  const R=(id,number,x={})=>({id,number,date:"2026-12-20",buyerName:"Агенция Х",brand:true,stock:true,lines:[{name:"Ковчег",price:100,qty:1,item:"i1",issued:{itemId:"i1",itemName:"Ковчег",qty:1,cost:60}}],orphans:[],...x});
+  const fresh=()=>{mem={requests:{r1:{id:"r1",number:"001"}},partners:{p1:{id:"p1",name:"Агенция Х",cat:"agency"}},clients:{c1:{id:"c1",name:"Иван"}},
+    meta:{receipts:{key:"receipts",value:{items:{a:R("a","1",{inv:{number:"0000000012",amount:100,vat:true}}),b:R("b","2")}}}}};fail=null;E(`SR={items:{}};srPending=false`)};
+  G("Архив: сваляне и възстановяване");
+  try{
+    await TA("в архива влизат стоковите разписки и фактурите към тях",async()=>{fresh();const d=await save();
+      return eq(d&&d.receipts&&[Object.keys(d.receipts.items),d.receipts.items.a.inv.number],[["a","b"],"0000000012"])});
+    await TA("в архива влизат партньорите",async()=>{fresh();const d=await save();return eq(d&&d.partners,[{id:"p1",name:"Агенция Х",cat:"agency"}])});
+    await TA("току-що написаното в разписка влиза, дори още да не е записано",async()=>{fresh();E(`SR=${JSON.stringify({items:{a:R("a","1",{buyerName:"Нов купувач"})}})};srPending=true`);
+      const d=await save();return eq(d&&d.receipts&&d.receipts.items.a.buyerName,"Нов купувач")});
+    await TA("празна програма + архив: всичко се връща същото",async()=>{fresh();const was=structuredClone(mem),d=await save();mem={};await load(d);
+      return eq([alerts,mem.meta.receipts&&mem.meta.receipts.value.items,mem.partners,mem.clients],[[],was.meta.receipts.value.items,was.partners,was.clients])});
+    await TA("възстановяване: по-новите разписки остават, същите се заменят",async()=>{fresh();const d=await save();
+      mem.meta.receipts.value.items.a.buyerName="Сгрешено";mem.meta.receipts.value.items.n=R("n","3");await load(d);const it=mem.meta.receipts.value.items;
+      return eq([Object.keys(it).sort(),it.a.buyerName],[["a","b","n"],"Агенция Х"])});
+    await TA("стар архив без разписки не пипа сегашните",async()=>{fresh();const d=await save();delete d.receipts;delete d.partners;await load(d);
+      return eq([alerts,Object.keys(mem.meta.receipts.value.items),Object.keys(mem.partners)],[[],["a","b"],["p1"]])});
+    await TA("въпросът преди възстановяване казва колко разписки и партньори има",async()=>{fresh();await load(await save());return /2 стокови разписки/.test(asked[0])&&/1 партньор(?!и)/.test(asked[0])?true:{info:asked[0]}});
+    await TA("прекъснат интернет: архивът не се сваля наполовина, има съобщение",async()=>{fresh();fail={store:"partners",err:Object.assign(new Error("Няма интернет"),{net:true})};
+      const d=await save();return d===null&&/НЕ е свален/.test(alerts[0]||"")?true:{info:[d&&d.partners,alerts]}});
+  }finally{W.alert=oa;W.confirm=oc;W.URL.createObjectURL=ou;delete W.HTMLAnchorElement.prototype.click;
+    E(`Object.assign(DB,__old.db);ME=__old.ME;SR=__old.SR;INVD=__old.INVD;PARTNERS=__old.PARTNERS;SETTINGS=__old.SETTINGS;CATALOG=__old.CATALOG;srPending=__old.srPending`)}
 }
 async function ownerTabs(){
   const W=document.getElementById("app").contentWindow,E=c=>W.eval(c),orig=W.fetch,calls=[];let acting="A";

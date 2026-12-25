@@ -6260,18 +6260,27 @@ $("#logoFile").onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>3e6
   const rd=new FileReader();rd.onload=async()=>{SETTINGS.logo=rd.result;SETTINGS.logoMode="custom";await setMeta("settings",SETTINGS);renderSettings();toast("Логото е запазено ✔")};rd.readAsDataURL(f)};
 
 const blobToDataUrl=b=>new Promise((res,rej)=>{if(!b){res(null);return}const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
-$("#btnExport").onclick=async()=>{
+/* хранилище, което го няма в старите локални бази → празно; прекъсната връзка → грешка (иначе архивът излиза непълен, без да личи) */
+const archStore=s=>DB.all(s).catch(e=>{if(CLOUD||e.net)throw e;return[]});
+const nOf=(n,one,many)=>n+" "+(n===1?one:many);
+const srSaved=async()=>{await srFlush();if(srPending)throw new Error("Последните промени в стоковите разписки още не са записани.")};
+$("#btnExport").onclick=async()=>{let data;try{
+  await srSaved(); // току-що написаното в разписка също влиза
   // потребителите (само отпечатъци на паролите) и историята също влизат в архива — за преместване на друг компютър или флашка
-  const data={app:"pogrebalni-zayavki",version:3,exported:new Date().toISOString(),settings:SETTINGS,catalog:CATALOG,necro:NECRO,costs:COSTS,fridge:FRIDGE,showcase:SHOWCASE,inventory:INVD,
+  data={app:"pogrebalni-zayavki",version:3,exported:new Date().toISOString(),settings:SETTINGS,catalog:CATALOG,necro:NECRO,costs:COSTS,fridge:FRIDGE,showcase:SHOWCASE,inventory:INVD,
     users:USERS,auth:CLOUD?null:await getMeta("auth",null),audit:await DB.all("audit"),requests:await DB.all("requests"),
-    template:TEMPLATE,clients:await DB.all("clients").catch(()=>[]),events:await DB.all("events").catch(()=>[]),
+    template:TEMPLATE,clients:await archStore("clients"),events:await archStore("events"),partners:await archStore("partners"),
+    receipts:await getMeta("receipts",null), // стоковите разписки, заедно с фактурите към тях
     docs:await Promise.all((await DB.all("docs")).map(async d=>({...d,file:await blobToDataUrl(d.file||(await DB.get("docs",d.id)).file)})))};
+  }catch(e){alert("Архивът НЕ е свален: "+e.message+"\n\nОпитайте пак.");return}
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:"application/json"}));
   a.download=`arhiv-zayavki-${todayISO()}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
   SETTINGS.lastBackup=new Date().toISOString();await setMeta("settings",SETTINGS);audit("Свален архив");renderSettings();toast("Архивът е свален в „Изтегляния“ ✔")};
 $("#importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value="";
   try{const d=JSON.parse(await f.text());if(d.app!=="pogrebalni-zayavki"||!Array.isArray(d.requests))throw new Error("Това не е архив от това приложение.");
-    if(!confirm(`Архивът съдържа ${d.requests.length} заявки.\nЗаявките ще бъдат добавени (същите ще бъдат заменени). Каталогът и настройките също ще бъдат заменени.\n\nПродължаване?`))return;
+    const rec=d.receipts&&isObj(d.receipts.items)?d.receipts.items:{},nr=Object.keys(rec).length,np=Array.isArray(d.partners)?d.partners.length:0;
+    const what=[nOf(d.requests.length,"заявка","заявки"),nr&&nOf(nr,"стокова разписка","стокови разписки"),np&&nOf(np,"партньор","партньори")].filter(Boolean).join(", ");
+    if(!confirm(`Архивът съдържа ${what}.\nТе ще бъдат добавени (същите ще бъдат заменени). Каталогът и настройките също ще бъдат заменени.\n\nПродължаване?`))return;
     if(CLOUD){for(let i=0;i<d.requests.length;i+=100)await DB.putAtomic(d.requests.slice(i,i+100).map(v=>({store:"requests",value:v})))} // на порции — по-бързо през интернет
     else for(const r of d.requests)await DB.put("requests",r);
     if(d.catalog){CATALOG=migrateCatalog(d.catalog);await setMeta("catalog",CATALOG)}
@@ -6280,13 +6289,15 @@ $("#importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;e.tar
     if(d.fridge){FRIDGE=migrateFridge(d.fridge);await setMeta("fridge",FRIDGE)}
     if(d.showcase){SHOWCASE=migrateShowcase(d.showcase);await setMeta("showcase",SHOWCASE)}
     if(d.inventory){INVD=migrateInvd(d.inventory);await setMeta("inventory",INVD)}
+    if(nr){await srSaved();const cur=(await getMeta("receipts",null))||{};SR={...d.receipts,...cur,items:{...cur.items,...rec}};await setMeta("receipts",SR)} // по-новите разписки остават
     if(d.settings){const lb=SETTINGS.lastBackup;SETTINGS=migrateSettings(d.settings);SETTINGS.lastBackup=lb;await setMeta("settings",SETTINGS)}
     if(Array.isArray(d.audit)){if(CLOUD){for(let i=0;i<d.audit.length;i+=300)await DB.putAtomic(d.audit.slice(i,i+300).map(v=>({store:"audit",value:v})))}else for(const x of d.audit)await DB.put("audit",x)}
     if(Array.isArray(d.docs))for(const x of d.docs){if(typeof x.file!=="string"||!x.file.startsWith("data:"))continue; // износът от панела не съдържа самите Word файлове (остават в хранилището)
       await DB.put("docs",{...x,file:await (await fetch(x.file)).blob()})}
     for(const st of ["clients","events","partners"])if(Array.isArray(d[st])&&d[st].length){ // клиентски профили и събития от календара (архиви след 11.2026)
       if(CLOUD){for(let i=0;i<d[st].length;i+=100)await DB.putAtomic(d[st].slice(i,i+100).map(v=>({store:st,value:v})))}else for(const x of d[st])await DB.put(st,x).catch(()=>{})}
-    audit("Възстановен архив",f.name+" · "+d.requests.length+" заявки");
+    await loadPartners();
+    audit("Възстановен архив",f.name+" · "+what);
     const au=!CLOUD&&Array.isArray(d.users)?d.users.filter(u=>u.active&&u.role==="admin"):[]; // в облака потребителите се създават наново (паролите не могат да се пренесат)
     if(au.length&&confirm(`Архивът съдържа и ${d.users.length} ${d.users.length===1?"потребител":"потребители"} (${d.users.map(u=>u.username).join(", ")}).\n\nДа заменя ли сегашните потребители с тях? След това влизате с потребителското име и паролата от архива.`)){
       USERS=d.users;await saveUsers();if(d.auth)await setMeta("auth",d.auth);
@@ -7117,7 +7128,7 @@ function platformShow(P){
       try{const X=await rpc("platform_export_agency",{p_agency:a.id}),by=st=>X.records.filter(r=>r.store===st).map(r=>r.value),meta=k=>{const r=X.records.find(r=>r.store==="meta"&&r.key===k);return r?r.value.value:null};
         // същият формат като „Свали архив“ в агенцията — връща се с „Възстанови от архив“
         const data={app:"pogrebalni-zayavki",version:3,exported:new Date().toISOString(),source:"platform",agency:X.agency,
-          settings:meta("settings"),catalog:meta("catalog"),necro:meta("necro"),inventory:meta("inventory"),template:meta("template"),
+          settings:meta("settings"),catalog:meta("catalog"),necro:meta("necro"),inventory:meta("inventory"),template:meta("template"),costs:meta("costs"),fridge:meta("fridge"),showcase:meta("showcase"),receipts:meta("receipts"),
           users:X.profiles,audit:by("audit"),requests:by("requests"),clients:by("clients"),events:by("events"),partners:by("partners"),
           docs:by("docs").map(d=>({...d,file:null})),files:X.files,
           note:"Word файловете не са вътре. Остават в хранилището на базата (списъкът е в „files“)."};
