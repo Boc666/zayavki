@@ -289,6 +289,13 @@ table.list td.money,table.list td.num{white-space:nowrap}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel);border:1px solid var(--border-soft);border-radius:var(--r);margin-bottom:16px}
 .kpi{padding:18px 22px;border-right:1px solid var(--border-soft);min-width:0}
 .kpi:last-child{border-right:0}
+#tab-fin:not(.finday) #finDay{display:none}#tab-fin.finday>*:not(.subnav):not(.ph):not(#finDay){display:none}
+.dyn{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:16px}.dyn .dmy{flex:0 0 150px;width:150px}
+table.dyc{width:100%;border-collapse:collapse}table.dyc td{padding:9px 4px;border-bottom:1px solid var(--border-soft);font-size:14px}table.dyc td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.dyc tr.tot td{font-weight:700;font-size:17px;border-bottom:0;padding-top:14px}table.dyc tr.tot td:last-child{font-size:22px;color:var(--bronze-hi)}
+.dya{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#finDay .notice{color:var(--text)}#finDay .dyp{width:auto;min-width:130px;padding-top:5px;padding-bottom:5px}
+@media(max-width:560px){#finDay .dya .btn{flex:1 1 140px;min-height:44px;justify-content:center}#finDay table.dyr{display:block}#finDay table.dyr thead{display:none}#finDay table.dyr tbody{display:block}#finDay table.dyr tr{display:grid;grid-template-columns:auto 1fr auto;align-items:center}#finDay table.dyr td{border:0;padding:6px 4px;white-space:normal}#finDay table.dyr tr{border-bottom:1px solid var(--border-soft)}#finDay table.dyr td:last-child{grid-column:1/-1}#finDay table.dyr .dyp{width:100%;min-height:44px}}
 table.list tr.wkr td{padding-top:0;white-space:normal}table.list tr:has(+ tr.wkr) td{border-bottom:0;padding-bottom:8px}
 .wkb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--text2)}
 .wkc{border:1px solid var(--border);background:transparent;color:var(--text2);border-radius:99px;padding:6px 13px;font:500 13px var(--ui);cursor:pointer;min-height:34px}
@@ -1721,11 +1728,12 @@ main>section.mx-enter .mx-axis .ev{animation:mxGrow .55s cubic-bezier(.2,.8,.2,1
   <div class="seg subnav"><button data-sub="fin">Финанси</button><button data-sub="stats">Статистика</button><button data-sub="costs">Разходи</button></div>
   <div class="ph"><div><h2>Финанси</h2><p id="finRange"></p></div><span class="spacer"></span>
     <div class="filters">
-      <div class="seg" id="finSeg"><button data-p="month">Този месец</button><button data-p="prev">Миналия месец</button><button data-p="year">Тази година</button><button data-p="all">Всичко</button><button data-p="custom">Период</button></div>
+      <div class="seg" id="finSeg"><button data-p="day">Днес</button><button data-p="month">Този месец</button><button data-p="prev">Миналия месец</button><button data-p="year">Тази година</button><button data-p="all">Всичко</button><button data-p="custom">Период</button></div>
       <span id="finCustom" class="row hidden"><input type="date" id="finFrom" class="ui-in" style="width:150px"><span class="muted">—</span><input type="date" id="finTo" class="ui-in" style="width:150px"></span>
       <label class="muted"><input type="checkbox" id="finSamples"> с примерните</label>
     </div>
   </div>
+  <div id="finDay"></div>
   <div class="kpis" id="finKpis"></div>
   <div class="cols2 mx-fin2"><div class="card" id="finMoney"></div><div class="card" id="finChart"></div></div>
   <div class="card"><div class="row" style="margin-bottom:6px"><h2 style="margin:0">Неплатени суми</h2><span class="spacer"></span><span class="muted">всички заявки с остатък, независимо от периода</span></div><div id="finUnpaid"></div></div>
@@ -4812,9 +4820,12 @@ function srMatches(name){
   return list.sort((a,b)=>(a.cat||"яяя").localeCompare(b.cat||"яяя","bg")||a.name.localeCompare(b.name,"bg"))}
 /* за статистиката: приход = сумата по разписката; разход = покупната цена на изписаните артикули
    (реално изписаното; ако още не е отпечатана — по текущата средна покупна цена). Без покупна цена → разход 0. */
+function srLineCost(x,l){if(l.issued&&l.issued.qty>0)return l.issued.cost||0;
+  if(x.stock&&l.item){const it=itemById(l.item);if(it)return(it.avgCost||it.lastCost||0)*(num(l.qty)??1)}return 0}
+const payMOpts=x=>`<option value="">не е платена</option>`+PAY_METHODS.map(v=>`<option ${x.payM===v?"selected":""}>${v}</option>`).join("");
+function srSetPay(x,m){x.payM=m;if(m)x.payD=x.payD||todayISO();else x.payD=""}
 function srCalc(x){const income=srTotal(x);let expenses=0;
-  (x.lines||[]).forEach(l=>{if(l.issued&&l.issued.qty>0)expenses+=l.issued.cost||0;
-    else if(x.stock&&l.item){const it=itemById(l.item);if(it)expenses+=(it.avgCost||it.lastCost||0)*(num(l.qty)??1)}});
+  (x.lines||[]).forEach(l=>{expenses+=srLineCost(x,l)});
   expenses=r2(expenses);return{income,expenses,profit:r2(income-expenses)}}
 /* издадени фактури към стокови разписки (за „Парите в периода“ и справката за счетоводителя) */
 async function srInvoices(){try{await srFlush();const v=await getMeta("receipts",null);return Object.values((v&&v.items)||{}).filter(x=>x&&x.inv&&String(x.inv.number||"").trim())}catch(e){return[]}}
@@ -4837,7 +4848,7 @@ async function renderSr(){await srFlush();await srLoad();
 }
 $("#srNew").onclick=async()=>{if(!needEdit("docs","издаване на стокови разписки"))return;await srLoad();
   const last=srList()[0]; // новата разписка взима настройките на последната
-  const id=uid(),x=srNorm({id,number:srNextNo(),date:todayISO(),buyerName:"",author:ME&&ME.name||"",brand:last?last.brand!==false:true,stock:last&&srStockOk()?!!last.stock:false,stats:last?!!last.stats:false,lines:srNewLines(),created:new Date().toISOString()});
+  const id=uid(),x=srNorm({id,number:srNextNo(),date:todayISO(),buyerName:"",author:ME&&ME.name||"",brand:last?last.brand!==false:true,stock:last&&srStockOk()?!!last.stock:false,stats:srPreOn()||(last?!!last.stats:false),lines:srNewLines(),created:new Date().toISOString()});
   if(mod("firm2"))x.firm=curFirm();
   SR.items[id]=x;SRID=id;srPending=true;await srFlush();renderSr();setTimeout(()=>{const i=srPreOn()?$("#srBody [data-ag]")||$('#srBody [data-s="buyerName"]'):$('#srBody [data-f="name"]');if(i)i.focus()},50)};
 $("#srBack").onclick=async()=>{await srFlush();SRID=null;renderSr()};
@@ -4885,6 +4896,7 @@ function srEditor(){
     ${iT("number","Номер")}${iT("date","Дата","","","date")}
     ${mod("b2b")?`<label class="f full">Агенция-клиент<select class="ui-in" data-ag ${dis}><option value="">— друг получател (пише се на ръка) —</option>${agClients().map(p=>`<option value="${esc(p.id)}" ${x.agId===p.id?"selected":""}>${esc(p.name)}</option>`).join("")}${x.agId&&!agClients().some(p=>p.id===x.agId)?`<option value="${esc(x.agId)}" selected>${esc(x.buyerName||"изтрита агенция")}</option>`:""}</select>${agClients().length?"":`<span class="muted" style="font-size:12px">Агенциите се добавят в „Партньори“ с категория „Погребална агенция (клиент)“.</span>`}</label>`:""}
     ${iT("buyerName","Получател","име или фирма","full")}${iT("author","Предал")}
+    <label class="f">Плащане<select class="ui-in" data-paym ${dis}>${payMOpts(x)}</select></label>${x.payM?iT("payD","Платено на","","","date"):""}
   </div>
   <h3>Пера</h3>
   <table class="list ${srPreOn()?"srp":""}"><thead><tr><th style="width:36px">№</th><th>Наименование${x.stock?` <span class="muted" style="font-weight:400;text-transform:none;letter-spacing:0">(пишете или изберете от склада)</span>`:""}</th>${x.stock?`<th style="width:80px;text-align:right">К-во</th>`:""}<th style="width:140px;text-align:right">Цена (€)</th><th style="width:44px"></th></tr></thead>
@@ -4911,6 +4923,7 @@ $("#srBody").addEventListener("input",e=>{const el=e.target,x=SR.items[SRID];if(
   else return;srPreview();srSaveSoon()});
 $("#srBody").addEventListener("change",e=>{const el=e.target,x=SR.items[SRID];if(!x)return;
   if(el.dataset.t){x[el.dataset.t]=el.checked;srEditor();srSaveSoon();return}
+  if(el.hasAttribute("data-paym")){srSetPay(x,el.value);srEditor();srSaveSoon();return}
   if(el.hasAttribute("data-ag")){const p=PARTNERS.find(q=>q.id===el.value);x.agId=p?p.id:"";if(p)x.buyerName=p.name;srEditor();srPreview();srSaveSoon();return}
 });
 $("#srBody").addEventListener("keydown",e=>{const el=e.target;
@@ -6068,16 +6081,19 @@ function coFields(x){
 function coBind(m){const sync=()=>{const car=m.q("#coC").value==="car";m.q("#coKW").classList.toggle("hidden",!car)};m.q("#coC").onchange=sync;sync()}
 function coRead(m){const a=num(m.q("#coA").value);if(!a||a<=0)throw new Error("Въведете сума.");const cat=m.q("#coC").value;
   return{cat,carKind:cat==="car"?m.q("#coK").value:"",desc:m.q("#coD").value.trim(),payee:m.q("#coP").value.trim(),car:m.q("#coV").value,amount:r2(a)}}
-function openCost(x,pre){if(!isAdmin())return;const isNew=!x;x=x?structuredClone(x):{id:uid(),date:todayISO(),cat:"pay",carKind:"",desc:"",payee:"",car:"",amount:null,note:"",...(pre||{})};
+const x_planBank=pre=>pre&&pre.planId?"банков път":"в брой"; // плановите (наем и др.) обикновено са по банка
+function openCost(x,pre){if(!isAdmin())return;const isNew=!x;x=x?structuredClone(x):{id:uid(),date:todayISO(),cat:"pay",carKind:"",desc:"",payee:"",car:"",amount:null,note:"",method:x_planBank(pre),firm:curFirm(),...(pre||{})};
   const m=openModal({title:x.planId?(isNew?"Плащане на планов разход":"Плащане на планов разход"):(isNew?"Нов разход":"Разход"),body:`<div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
       <label class="f">Дата<input type="date" class="ui-in" id="coT" value="${esc(x.date)}"></label>${coFields(x)}
-      <label class="f" style="grid-column:1/-1">Бележка<input class="ui-in" id="coN" value="${esc(x.note||"")}" placeholder="по желание: № на фактура, начин на плащане"></label></div>`,
+      <label class="f">Платено<select class="ui-in" id="coM">${x.method?"":`<option value="">не е посочено</option>`}${PAY_METHODS.map(v=>`<option ${x.method===v?"selected":""}>${v}</option>`).join("")}</select></label>
+      ${mod("firm2")?`<label class="f">За коя фирма<select class="ui-in" id="coW"><option value="b" ${x.firm==="b"?"selected":""}>Камера</option><option value="" ${x.firm==="b"?"":"selected"}>Агенция</option></select></label>`:""}
+      <label class="f" style="grid-column:1/-1">Бележка<input class="ui-in" id="coN" value="${esc(x.note||"")}" placeholder="по желание, напр. № на фактура"></label></div>`,
     actions:[{label:"Отказ"},...(isNew?[]:[{label:"Изтрий",cls:"danger",act:async()=>{if(!confirm("Да изтрия ли този разход?"))return false;
-      COSTS.items=COSTS.items.filter(y=>y.id!==x.id);await saveCosts("Изтрит разход · "+(x.desc||coLbl(CO_CATS,x.cat))+" · "+eur(x.amount));toast("Изтрито");renderCosts()}}]),
+      COSTS.items=COSTS.items.filter(y=>y.id!==x.id);await saveCosts("Изтрит разход · "+(x.desc||coLbl(CO_CATS,x.cat))+" · "+eur(x.amount));toast("Изтрито");renderCosts();dayRefresh()}}]),
       {label:isNew?"Добави":"Запази",cls:"primary",act:async m=>{const v=coRead(m),d=m.q("#coT").value;if(!d)throw new Error("Изберете дата.");
-        Object.assign(x,v,{date:d,note:m.q("#coN").value.trim(),updated:new Date().toISOString(),updatedBy:ME?ME.name:""});
+        Object.assign(x,v,{date:d,method:m.q("#coM").value,...(m.q("#coW")?{firm:m.q("#coW").value}:{}),note:m.q("#coN").value.trim(),updated:new Date().toISOString(),updatedBy:ME?ME.name:""});
         if(isNew)COSTS.items.push(x);else COSTS.items=COSTS.items.map(y=>y.id===x.id?x:y);
-        await saveCosts((isNew?"Нов разход":"Променен разход")+" · "+(x.desc||coLbl(CO_CATS,x.cat))+" · "+eur(x.amount));toast(isNew?"Разходът е добавен ✔":"Запазено ✔");renderCosts()}}]});coBind(m)}
+        await saveCosts((isNew?"Нов разход":"Променен разход")+" · "+(x.desc||coLbl(CO_CATS,x.cat))+" · "+eur(x.amount));toast(isNew?"Разходът е добавен ✔":"Запазено ✔");renderCosts();dayRefresh()}}]});coBind(m)}
 function openPlan(p){if(!isAdmin())return;const isNew=!p;p=p?structuredClone(p):{id:uid(),cat:"rent",carKind:"",desc:"",payee:"",car:"",amount:null,freq:"month",day:1,start:ymOf(todayISO()),end:"",active:true};
   const m=openModal({title:isNew?"Нов планов разход":"Планов разход",body:`<div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">${coFields(p)}
       <label class="f">Колко често<select class="ui-in" id="coF">${CO_FREQ.map(([v,l])=>`<option value="${v}" ${p.freq===v?"selected":""}>${l}</option>`).join("")}</select></label>
@@ -6220,9 +6236,10 @@ $("#frAdd").onclick=()=>openBody(null);$("#frCap").onclick=openFridgeCap;$("#frS
 $("#scAdd").onclick=()=>scSection(-1);$("#scQr").onclick=scQrDialog;
 
 /* ---- финанси ---- */
-let FINP="month";
+let FINP="month",FIND="";
 function finRange(){
   const t=todayISO(),y=t.slice(0,4),ym=t.slice(0,7),last=(yy,mm)=>new Date(+yy,+mm,0).getDate();
+  if(FINP==="day")return[FIND||t,FIND||t];
   if(FINP==="month")return[ym+"-01",ym+"-"+last(y,ym.slice(5))];
   if(FINP==="prev"){const d=new Date(+y,+ym.slice(5)-2,1),p=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");return[p+"-01",p+"-"+last(d.getFullYear(),d.getMonth()+1)]}
   if(FINP==="year")return[y+"-01-01",y+"-12-31"];
@@ -6230,8 +6247,9 @@ function finRange(){
   return null;
 }
 async function renderFin(){
-  $$("#finSeg button").forEach(b=>b.classList.toggle("on",b.dataset.p===FINP));$("#finCustom").classList.toggle("hidden",FINP!=="custom");
+  $$("#finSeg button").forEach(b=>b.classList.toggle("on",b.dataset.p===FINP));$("#finCustom").classList.toggle("hidden",FINP!=="custom");$("#tab-fin").classList.toggle("finday",FINP==="day");
   const all=(await allReqs()).filter(r=>$("#finSamples").checked||!r.sample),rg=finRange();
+  if(FINP==="day"){await renderDay(all);return}
   const list=all.filter(r=>!rg||(reqDay(r)>=rg[0]&&reqDay(r)<=rg[1])).sort((a,b)=>reqDay(b).localeCompare(reqDay(a)));
   $("#finRange").textContent=rg?(FINP==="custom"&&!$("#finFrom").value&&!$("#finTo").value?"Изберете начална и крайна дата":`Период ${bgDate(rg[0])||"…"} – ${bgDate(rg[1])||"…"} · по дата на заявката`):"Всички записи";
   const srs=(await srForStats()).filter(x=>!rg||(x.date>=rg[0]&&x.date<=rg[1])).sort((a,b)=>b.date.localeCompare(a.date));
@@ -6253,7 +6271,97 @@ async function renderFin(){
     <tfoot><tr><td colspan="4">Общо</td><td class="money">${eur(inc)}</td><td class="money">${eur(exp)}</td><td class="money ${pr<0?"neg":"pos"}">${eur(pr)}</td></tr></tfoot></table>`:`<div class="empty">Няма заявки за избрания период.</div>`;
   $$("#finList [data-sr]").forEach(tr=>tr.onclick=e=>{e.stopPropagation();SRID=tr.dataset.sr;showTab("sr")});
 }
-$$("#finSeg button").forEach(b=>b.onclick=()=>{FINP=b.dataset.p;renderFin()});
+$$("#finSeg button").forEach(b=>b.onclick=()=>{FINP=b.dataset.p;FIND="";renderFin()});
+/* ---- „Днес“: дневен отчет и каса ----
+   meta "cash" → {marks:{ключ:{f,t,date,amount}}, moves:{id:{id,f,t:"in"|"out",date,amount,note}}}
+   marks t="start": толкова е имало в началото на деня; t="count": толкова е преброено в края на деня.
+   Отделна каса за всяка фирма (f: "b" — камерата, "" — агенцията). В касата влиза само платеното „в брой“.
+   Остатъкът се смята от последното отбелязване: то + всички движения след него. */
+let CASH={marks:{},moves:{}};
+const CASH_M="в брой";
+function cashNorm(v){v=isObj(v)?v:{};if(!isObj(v.marks))v.marks={};if(!isObj(v.moves))v.moves={};return v}
+async function cashWrite(fn,what,details){const C=cashNorm(await getMeta("cash",null));fn(C);await setMeta("cash",C);CASH=C;audit(what,details)}
+const coFirm=x=>mod("firm2")?(x.firm||""):"";
+/* всички движения на пари в касата на фирма f: a — сумата с нейния знак */
+function cashFlows(X){const{f}=X,out=[],add=(date,a,k,t)=>{if(date&&a)out.push({date,a:r2(a),k,t})};
+  X.srs.filter(x=>srFirmOf(x)===f&&x.payM===CASH_M).forEach(x=>add(x.payD||x.date,srTotal(x),"sr",`Разписка № ${x.number||""}${x.buyerName?", "+x.buyerName:""}`));
+  if(f!=="b")X.reqs.forEach(r=>(r.payments||[]).filter(p=>p.method===CASH_M).forEach(p=>add(p.date,(p.type==="refund"?-1:1)*(Number(p.amount)||0),p.type==="refund"?"ref":"req",`Заявка № ${r.number||""}${r.appName?", "+r.appName:""}`)));
+  X.costs.filter(x=>coFirm(x)===f&&x.method===CASH_M).forEach(x=>add(x.date,-(+x.amount||0),"cost",coLbl(CO_CATS,x.cat)+(x.desc?": "+x.desc:"")));
+  if(f==="b")Object.values(X.pay.ops||{}).forEach(o=>{const n=((X.pay.workers||{})[o.w]||{}).name||"";if(o.t==="pay")add(o.date,-(o.cash||0),"pay","Заплата: "+n);if(o.t==="adv")add(o.date,-(o.amount||0),"pay","Аванс: "+n)});
+  Object.values(X.cash.moves).filter(m=>(m.f||"")===f).forEach(m=>{add(m.date,(m.t==="in"?1:-1)*(+m.amount||0),m.t,(m.t==="in"?"Внесени в касата":"Изтеглени от касата")+(m.note?": "+m.note:""));if(out.length)out[out.length-1].id=m.id});
+  return out}
+function dayCalc(X){const{f,d}=X,sum=(a,g)=>r2(a.reduce((s,x)=>s+g(x),0)),F=cashFlows(X),I={},noCost=[];
+  const own=X.srs.filter(x=>srFirmOf(x)===f&&x.date===d),srs=own.filter(x=>f==="b"||x.stats),reqs=f==="b"?[]:X.reqs.filter(r=>reqDay(r)===d); // при камерата разписките са единственият приход: броят се всички
+  srs.forEach(x=>(x.lines||[]).filter(srLive).forEach(l=>{const nm=String(l.name||"").trim()||"—",k=l.item||"n:"+nm.toLowerCase(),c=srLineCost(x,l),it=I[k]||(I[k]={name:nm,qty:0,income:0,cost:0,wages:0});
+    it.qty=qn(it.qty+(l.item&&num(l.qty)>0?num(l.qty):1));it.income=r2(it.income+(num(l.price)||0));it.cost=r2(it.cost+c);it.wages=r2(it.wages+wkSum(l));
+    if(!c&&(l.item||["coffin","drapery","cross"].includes(l.pk))&&!noCost.includes(nm))noCost.push(nm)}));
+  const items=Object.values(I).map(i=>({...i,profit:r2(i.income-i.cost-i.wages)})).sort((a,b)=>b.income-a.income);
+  const reqR=reqs.map(r=>({id:r.id,number:r.number,name:r.appName||"",income:calc(r).total,cost:wsCalc(r).expenses,has:wsCalc(r).has,rest:r.paid?0:Math.max(0,calc(r).rest)}));
+  const co=X.costs.filter(x=>x.date===d&&coFirm(x)===f),income=r2(sum(items,i=>i.income)+sum(reqR,r=>r.income)),cogs=r2(sum(items,i=>i.cost)+sum(reqR,r=>r.cost)),wages=sum(items,i=>i.wages),
+    goods=sum(co.filter(x=>x.cat==="goods"),x=>+x.amount||0),costs=sum(co.filter(x=>x.cat!=="goods"),x=>+x.amount||0); // купената стока влиза в печалбата чак при продажба
+  // последното отбелязване преди деня: „start“ важи от началото на датата си, „count“ — от следващия ден
+  const marks=Object.values(X.cash.marks).filter(m=>(m.f||"")===f),from=marks.filter(m=>m.t==="start"?m.date<=d:m.date<d).map(m=>({...m,p:m.date+(m.t==="start"?"a":"z")})).sort((a,b)=>b.p.localeCompare(a.p))[0];
+  const open=from?r2((+from.amount||0)+sum(F.filter(m=>m.date<d&&(from.t==="start"?m.date>=from.date:m.date>from.date)),m=>m.a)):0;
+  const flows=F.filter(m=>m.date===d),inn=sum(flows.filter(m=>m.a>0),m=>m.a),outT=r2(-sum(flows.filter(m=>m.a<0),m=>m.a)),close=r2(open+inn-outT),cnt=marks.find(m=>m.t==="count"&&m.date===d),st=marks.find(m=>m.t==="start"&&m.date===d);
+  const other=r2(sum(X.srs.filter(x=>srFirmOf(x)===f&&x.payM&&x.payM!==CASH_M&&(x.payD||x.date)===d),srTotal)+(f==="b"?0:sum(X.reqs.flatMap(r=>r.payments||[]).filter(p=>p.date===d&&p.method!==CASH_M),p=>(p.type==="refund"?-1:1)*(Number(p.amount)||0))));
+  return{f,d,income,cogs,wages,costs,goods,profit:r2(income-cogs-wages-costs),items,reqR,srs:own,co,noCost,noStats:f==="b"?own.filter(x=>!x.stats&&srTotal(x)).length:0,noMethod:co.filter(x=>!x.method).length,
+    open,known:!!from,start:st?st.amount:null,flows,in:inn,out:outT,close,counted:cnt?r2(+cnt.amount||0):null,diff:cnt?r2(cnt.amount-close):null,other,unpaid:r2(sum(own.filter(x=>!x.payM),srTotal)+sum(reqR,r=>r.rest))}}
+const DAY_K=[["sr","Платени разписки в брой"],["req","Плащания по заявки в брой"],["in","Внесени в касата"],["ref","Върнати на клиенти"],["cost","Разходи в брой"],["pay","Заплати и аванси"],["out","Изтеглени от касата"]];
+const dayRows=c=>DAY_K.map(([k,l])=>[l,r2(c.flows.filter(m=>m.k===k).reduce((s,m)=>s+m.a,0))]).filter(x=>x[1]);
+const sgn=v=>(v<0?"− ":"+ ")+eur(Math.abs(v));
+const dayDiff=v=>v===0?"Касата е точна":v>0?`Има ${eur(v)} в повече`:`Липсват ${eur(-v)}`;
+let DAYC=null;
+async function renderDay(all){const d=finRange()[0];await srFlush();await srLoad();
+  let pay={ops:{}};try{CASH=cashNorm(await getMeta("cash",null));COSTS=migrateCosts(await getMeta("costs",null));if(mod("pay")&&curFirm()==="b")pay=PAY=payNorm(await getMeta("payroll",null))}catch(e){toast("Дневният отчет не се зареди: "+e.message,true);return}
+  if(FINP!=="day"||finRange()[0]!==d)return;
+  DAYC=dayCalc({f:curFirm(),d,reqs:all,srs:Object.values(SR.items),costs:COSTS.items,pay,cash:CASH});
+  $("#finRange").textContent="Дневен отчет за "+bgDate(d)+(mod("firm2")?" · "+(curFirm()==="b"?"Камера":"Агенция"):"");$("#finDay").innerHTML=dayHtml(DAYC)}
+const dayRefresh=()=>{if(FINP==="day"&&!$("#tab-fin").classList.contains("hidden"))renderFin()};
+function dayHtml(c){const adm=isAdmin(),neg=v=>v<0?"neg":"pos",t=c.d===todayISO();
+  const warn=[!c.known&&`Още не е въведено колко пари има в касата, затова се броят само парите от този ден. Натиснете „Начална сума“.`,c.noCost.length&&`Без покупна цена: ${c.noCost.map(esc).join(", ")}. Печалбата излиза по-голяма от истинската. Изберете артикула от склада в разписката.`,
+    c.reqR.some(r=>!r.has)&&"Има заявки без работен лист. Разходите им не са извадени от печалбата.",c.noMethod&&`При ${nOf(c.noMethod,"разход","разхода")} не е посочено как е платено. Не е изваден от касата.`,c.noStats&&`${nOf(c.noStats,"разписка е","разписки са")} без отметка „Влиза в статистиката“. Тук се броят, но в месечния отчет не.`].filter(Boolean);
+  return `<div class="dyn"><button type="button" class="btn" data-dyd="-1" aria-label="Предишен ден">←</button><input type="date" class="ui-in" id="dyD" value="${c.d}" max="${todayISO()}" aria-label="Дата"><button type="button" class="btn" data-dyd="1" aria-label="Следващ ден" ${t?"disabled":""}>→</button><span class="spacer"></span><button type="button" class="btn dark" data-dyp>Печат на дневния отчет</button></div>
+  ${warn.length?`<div class="notice">${warn.join("<br>")}</div>`:""}
+  <div class="kpis">${kpi("Приходи",eur(c.income),"продадено през деня")}${kpi("Покупна цена",eur(c.cogs),c.f==="b"?"на продадената стока":"стока и разходи по заявките")}${kpi(c.f==="b"&&mod("pay")?"Работници и разходи":"Други разходи",eur(r2(c.wages+c.costs)),c.wages?`${eur(c.wages)} за работниците`:"")}${kpi("Печалба за деня",`<span class="${neg(c.profit)}">${eur(c.profit)}</span>`,"","lead")}</div>
+  <div class="cols2"><div class="card"><h2>Каса</h2><table class="dyc"><tbody>
+      <tr><td>В началото на деня</td><td>${eur(c.open)}</td></tr>${dayRows(c).map(([l,v])=>`<tr><td>${l}</td><td>${sgn(v)}</td></tr>`).join("")}
+      <tr class="tot"><td>Трябва да има в касата</td><td>${eur(c.close)}</td></tr>
+      ${c.counted!=null?`<tr><td>Преброени</td><td>${eur(c.counted)}</td></tr><tr><td colspan="2" style="text-align:left"><b class="${c.diff<0?"neg":"pos"}">${dayDiff(c.diff)}</b></td></tr>`:""}</tbody></table>
+      <p class="muted" style="font-size:12.5px;margin:10px 0 0">${c.other?`По банка и с карта: ${eur(c.other)}. `:""}${c.unpaid?`Продадено днес, но още неплатено: ${eur(c.unpaid)}. `.replace("днес",t?"днес":"през деня"):""}Тези пари не са в касата.</p>
+      ${adm?`<div class="dya"><button type="button" class="btn primary" data-dy="count">Преброй касата</button><button type="button" class="btn" data-dy="cost">+ Разход</button><button type="button" class="btn" data-dy="move">Внасяне / теглене</button><button type="button" class="btn" data-dy="start">Начална сума</button></div>`:""}</div>
+    <div class="card"><h2>Движения в касата</h2>${c.flows.length?`<table class="dyc"><tbody>${c.flows.map(m=>`<tr><td>${esc(m.t)}${m.id&&adm?` <button type="button" class="btn small ghost" data-dymx="${esc(m.id)}" title="Изтрий">✕</button>`:""}</td><td>${sgn(m.a)}</td></tr>`).join("")}</tbody></table>`:`<div class="empty">Няма движения за този ден.</div>`}</div></div>
+  <div class="card"><h2>Какво е продадено</h2>${c.items.length?`<table class="list"><thead><tr><th>Перо</th><th class="money">Брой</th><th class="money">Приход</th><th class="money">Покупна цена</th>${c.wages?`<th class="money">За работниците</th>`:""}<th class="money">Печалба</th></tr></thead><tbody>${c.items.map(i=>`<tr><td>${esc(i.name)}</td><td class="money">${numIn(i.qty)}</td><td class="money">${eur(i.income)}</td><td class="money">${i.cost?eur(i.cost):"—"}</td>${c.wages?`<td class="money">${i.wages?eur(i.wages):"—"}</td>`:""}<td class="money ${neg(i.profit)}" style="font-weight:600">${eur(i.profit)}</td></tr>`).join("")}</tbody></table>`:`<div class="empty">Няма продажби по разписки за този ден.</div>`}</div>
+  ${c.srs.length?`<div class="card"><h2>Разписки</h2><table class="list dyr"><thead><tr><th>№</th><th>Получател</th><th class="money">Сума</th><th>Плащане</th></tr></thead><tbody>${c.srs.map(x=>`<tr><td><button type="button" class="btn small ghost" data-dysr="${esc(x.id)}">№ ${esc(x.number||"—")}</button></td><td>${esc(x.buyerName||"—")}</td><td class="money">${eur(srTotal(x))}</td><td><select class="ui-in dyp" data-dypay="${esc(x.id)}" aria-label="Плащане" ${adm?"":"disabled"}>${payMOpts(x)}</select></td></tr>`).join("")}</tbody></table></div>`:""}
+  ${c.reqR.length?`<div class="card"><h2>Заявки</h2><table class="list"><thead><tr><th>№</th><th>Заявител</th><th class="money">Приход</th><th class="money">Разходи</th><th class="money">Остатък за плащане</th></tr></thead><tbody>${c.reqR.map(r=>`<tr class="click" data-id="${esc(r.id)}"><td><b>${esc(r.number||"—")}</b></td><td>${esc(r.name||"—")}</td><td class="money">${eur(r.income)}</td><td class="money">${r.has?eur(r.cost):"—"}</td><td class="money">${r.rest?eur(r.rest):"—"}</td></tr>`).join("")}</tbody></table></div>`:""}
+  <div class="card"><h2>Разходи за деня</h2>${c.co.length?`<table class="list"><thead><tr><th>Вид</th><th>За какво</th><th>Платено</th><th class="money">Сума</th><th></th></tr></thead><tbody>${c.co.map(x=>`<tr><td>${esc(coLbl(CO_CATS,x.cat))}</td><td>${esc(x.desc||"—")}</td><td>${esc(x.method||"не е посочено")}</td><td class="money">${eur(+x.amount||0)}</td><td style="text-align:right">${adm?`<button type="button" class="btn small ghost" data-dyco="${esc(x.id)}">Промени</button>`:""}</td></tr>`).join("")}</tbody></table>`:`<div class="empty">Няма записани разходи.</div>`}
+    <p class="muted" style="font-size:12.5px;margin:10px 0 0">${c.goods?`Купената стока (${eur(c.goods)}) не намалява печалбата днес. Влиза в нея, когато се продаде. `:""}${c.f==="b"&&mod("pay")?"Заплатите и авансите идват сами от „Заплати“. Не ги пишете и тук.":""}</p></div>`}
+$("#finDay").addEventListener("click",e=>{const q=s=>e.target.closest(s);let b;
+  if(b=q("[data-dyd]")){const[y,m,d]=DAYC.d.split("-").map(Number),n=new Date(y,m-1,d+ +b.dataset.dyd),v=n.getFullYear()+"-"+p2(n.getMonth()+1)+"-"+p2(n.getDate());if(v<=todayISO()){FIND=v;renderFin()}}
+  else if(q("[data-dyp]")){$("#printArea").innerHTML=buildDayPrint(DAYC);audit("Печат на дневен отчет",bgDate(DAYC.d));const old=document.title;document.title="Dneven_otchet_"+DAYC.d;printNow(()=>{document.title=old})}
+  else if(b=q("[data-dysr]")){SRID=b.dataset.dysr;showTab("sr")}
+  else if(b=q("[data-dyco]"))openCost(COSTS.items.find(x=>x.id===b.dataset.dyco));
+  else if(b=q("[data-dymx]"))dayMoveDel(b.dataset.dymx);
+  else if(b=q("[data-dy]")){const k=b.dataset.dy;if(k==="cost")openCost(null,{date:DAYC.d,cat:"other"});else if(k==="move")dayMove();else dayMark(k)}});
+$("#finDay").addEventListener("change",async e=>{const el=e.target;
+  if(el.id==="dyD"){if(el.value&&el.value<=todayISO()){FIND=el.value;renderFin()}return}
+  if(el.dataset.dypay){const x=SR.items[el.dataset.dypay];if(!x||!needEdit("docs","промяна на стокови разписки"))return;x.payD="";srSetPay(x,el.value);if(el.value)x.payD=DAYC.d;srPending=true;await srFlush();renderFin()}});
+function dayMark(t){const{f,d}=DAYC,k=(f||"a")+"-"+t+"-"+d,cnt=t==="count",was=CASH.marks[k];
+  openModal({title:cnt?"Преброй касата":"Начална сума",body:`<p class="muted" style="margin-top:0">${cnt?`Пребройте парите в края на деня. По сметка трябва да има <b>${eur(DAYC.close)}</b>.`:`Колко пари е имало в касата в началото на ${bgDate(d)}. Въвежда се веднъж, после остатъкът се пренася сам.`}</p>
+      <label class="f" style="max-width:220px">Сума (€)<input class="ui-in" id="dyA" inputmode="decimal" value="${was?numIn(was.amount):""}" placeholder="0,00"></label>`,
+    actions:[{label:"Отказ"},...(was?[{label:"Изтрий",cls:"danger",act:async()=>{await cashWrite(C=>{delete C.marks[k]},"Каса","изтрито: "+(cnt?"броене":"начална сума")+" "+bgDate(d));renderFin()}}]:[]),{label:"Запиши",cls:"primary",act:async m=>{const a=num(m.q("#dyA").value);if(a==null||!(a>=0))throw new Error("Въведете сума.");
+      await cashWrite(C=>{C.marks[k]={f,t,date:d,amount:r2(a),by:ME?ME.name:"",at:new Date().toISOString()}},"Каса",(cnt?"преброени ":"начална сума ")+eur(a)+" · "+bgDate(d));renderFin();toast("Записано ✔")}}]})}
+function dayMove(){const{f,d}=DAYC;openModal({title:"Внасяне / теглене",body:`<div class="grid"><label class="f">Какво<select class="ui-in" id="dyT"><option value="out">Изтеглени от касата</option><option value="in">Внесени в касата</option></select></label><label class="f">Сума (€)<input class="ui-in" id="dyA" inputmode="decimal" placeholder="0,00"></label><label class="f full">Бележка<input class="ui-in" id="dyN" placeholder="напр. внесени в банката"></label></div><p class="muted" style="margin:12px 0 0">Не променя печалбата, само парите в касата.</p>`,
+    actions:[{label:"Отказ"},{label:"Запиши",cls:"primary",act:async m=>{const a=num(m.q("#dyA").value),o={id:uid(),f,t:m.q("#dyT").value,date:d,amount:r2(a||0),note:m.q("#dyN").value.trim(),by:ME?ME.name:""};if(!(o.amount>0))throw new Error("Въведете сума.");
+      await cashWrite(C=>{C.moves[o.id]=o},"Каса",(o.t==="in"?"внесени ":"изтеглени ")+eur(o.amount)+" · "+bgDate(d));renderFin();toast("Записано ✔")}}]})}
+async function dayMoveDel(id){const o=CASH.moves[id];if(!o||!isAdmin()||!confirm(`Да изтрия ли: ${o.t==="in"?"внесени":"изтеглени"} ${eur(o.amount)}?`))return;
+  try{await cashWrite(C=>{delete C.moves[id]},"Каса","изтрито движение "+eur(o.amount));renderFin()}catch(e){toast("Не е изтрито: "+e.message,true)}}
+function buildDayPrint(c){const A=firmS(c.f),tr=(l,v,cls="")=>`<tr class="${cls}"><td>${l}</td><td class="m">${v}</td></tr>`,m=v=>fmt(v)+" €",h=t=>`<div style="font-weight:700;margin:6mm 0 1.5mm">${t}</div>`;
+  return `<div class="sheet invp"><div style="font-size:11pt;margin-bottom:4mm">${esc(A.invName||A.agency||"")}</div><div class="inv-title">ДНЕВЕН ОТЧЕТ</div><div class="inv-sub">за ${bgDate(c.d)}</div>
+    ${c.items.length||c.reqR.length?h("Продажби")+`<table class="inv-t"><thead><tr><th>Перо</th><th class="m">Брой</th><th class="m">Приход</th><th class="m">Разход</th><th class="m">Печалба</th></tr></thead><tbody>${c.items.map(i=>`<tr><td>${esc(i.name)}</td><td class="m">${numIn(i.qty)}</td><td class="m">${fmt(i.income)}</td><td class="m">${fmt(r2(i.cost+i.wages))}</td><td class="m">${fmt(i.profit)}</td></tr>`).join("")}${c.reqR.map(r=>`<tr><td>Заявка № ${esc(r.number||"")}${r.name?", "+esc(r.name):""}</td><td class="m">1</td><td class="m">${fmt(r.income)}</td><td class="m">${fmt(r.cost)}</td><td class="m">${fmt(r2(r.income-r.cost))}</td></tr>`).join("")}</tbody></table>`:""}
+    ${h("Печалба")}<table class="inv-t"><tbody>${tr("Приходи",m(c.income))}${tr(c.f==="b"?"Покупна цена на стоката":"Стока и разходи по заявките","− "+m(c.cogs))}${c.wages?tr("За работниците","− "+m(c.wages)):""}${tr("Разходи за деня","− "+m(c.costs))}${tr("<b>Печалба за деня</b>",`<b>${m(c.profit)}</b>`)}</tbody></table>
+    ${h("Каса")}<table class="inv-t"><tbody>${tr("В началото на деня",m(c.open))}${dayRows(c).map(([l,v])=>tr(l,(v<0?"− ":"+ ")+m(Math.abs(v)))).join("")}${tr("<b>Трябва да има в касата</b>",`<b>${m(c.close)}</b>`)}${c.counted!=null?tr("Преброени",m(c.counted))+tr("Разлика",(c.diff<0?"− ":"")+m(Math.abs(c.diff))):""}</tbody></table>
+    ${c.other||c.unpaid?`<div style="font-size:9.5pt;margin-top:3mm">${c.other?`По банка и с карта: ${m(c.other)}. `:""}${c.unpaid?`Продадено, но още неплатено: ${m(c.unpaid)}.`:""}</div>`:""}
+    <div class="inv-foot"><span>Изготвил:<span class="sl"></span></span></div></div>`}
 // „Парите в периода“: какво реално е влязло (плащания по дата на плащане) и какво е фактурирано (по дата на фактурата)
 function mxFinMoney(all,rg,srInv=[]){const inR=d=>finIn(d,rg);let paid=0,refund=0,np=0;
   for(const r of all)for(const p of (r.payments||[])){if(!inR(p.date))continue;const a=Number(p.amount)||0;if(p.type==="refund")refund+=a;else{paid+=a;np++}}
@@ -6273,7 +6381,7 @@ function mxFinChart(all){const now=new Date(),M=[];for(let i=5;i>=0;i--){const d
     ${ticks.map(v=>`<line x1="${pl}" x2="${W-4}" y1="${y(v)}" y2="${y(v)}" stroke="var(--border)"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--text3)">${lab(v)}</text>`).join("")}
     ${M.map((ym,i)=>{const x=pl+step*i+step/2,mn=MONTHS[+ym.slice(5)-1].slice(0,3);return `<rect class="mxb" x="${x-bw-1}" y="${y(T[i])}" width="${bw}" height="${y(0)-y(T[i])}" rx="3" fill="var(--bronze)"><title>${mn}: оборот ${eur(T[i])}</title></rect><rect class="mxb" x="${x+1}" y="${y(C[i])}" width="${bw}" height="${y(0)-y(C[i])}" rx="3" fill="var(--text3)" opacity=".45"><title>${mn}: разходи ${eur(C[i])}</title></rect><text x="${x}" y="${H-8}" text-anchor="middle" font-size="11.5" fill="var(--text2)">${mn}</text>`}).join("")}</svg>
     <div class="row" style="gap:16px;font-size:12.5px;color:var(--text2);margin-top:6px"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--bronze);margin-right:6px"></i>Оборот</span><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--text3);opacity:.45;margin-right:6px"></i>Разходи по случаите</span></div>`}
-$("#finKpis").addEventListener("click",e=>{if(e.target.closest("[data-gocosts]")){e.preventDefault();COP=FINP;if(FINP==="custom"){$("#coFrom").value=$("#finFrom").value;$("#coTo").value=$("#finTo").value}showTab("costs")}});
+$("#finKpis").addEventListener("click",e=>{if(e.target.closest("[data-gocosts]")){e.preventDefault();COP=FINP==="day"?"month":FINP;if(FINP==="custom"){$("#coFrom").value=$("#finFrom").value;$("#coTo").value=$("#finTo").value}showTab("costs")}});
 // справка за счетоводителя: CSV с „;“ и BOM — Excel на български го отваря направо
 function downloadCsv(name,head,rows){
   const cell=v=>{if(typeof v==="string"&&/^0\d+$|^\d{10,}$/.test(v.trim()))return '="'+v.trim()+'"'; // номера и ЕГН с водеща нула — като текст
@@ -6492,6 +6600,7 @@ $("#btnExport").onclick=async()=>{let data;try{
     users:USERS,auth:CLOUD?null:await getMeta("auth",null),audit:await DB.all("audit"),requests:await DB.all("requests"),
     template:TEMPLATE,clients:await archStore("clients"),events:await archStore("events"),partners:await archStore("partners"),
     receipts:await getMeta("receipts",null), // стоковите разписки, заедно с фактурите към тях
+    cash:await getMeta("cash",null), // каса: начални суми, броене, внасяне и теглене
     payroll:await getMeta("payroll",null), // работници, плащания, аванси и удръжки
     docs:await Promise.all((await DB.all("docs")).map(async d=>({...d,file:await blobToDataUrl(d.file||(await DB.get("docs",d.id)).file)})))};
   }catch(e){alert("Архивът НЕ е свален: "+e.message+"\n\nОпитайте пак.");return}
@@ -6512,6 +6621,7 @@ $("#importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;e.tar
     if(d.showcase){SHOWCASE=migrateShowcase(d.showcase);await setMeta("showcase",SHOWCASE)}
     if(d.inventory){INVD=migrateInvd(d.inventory);await setMeta("inventory",INVD)}
     if(nr){await srSaved();const cur=(await getMeta("receipts",null))||{};SR={...d.receipts,...cur,items:{...cur.items,...rec}};await setMeta("receipts",SR)} // по-новите разписки остават
+    if(d.cash&&isObj(d.cash)){const cur=cashNorm(await getMeta("cash",null)),a=cashNorm(d.cash);CASH={marks:{...cur.marks,...a.marks},moves:{...cur.moves,...a.moves}};await setMeta("cash",CASH)}
     if(d.payroll&&isObj(d.payroll)){const cur=payNorm(await getMeta("payroll",null)),a=payNorm(d.payroll);PAY={...a,...cur,workers:{...cur.workers,...a.workers},ops:{...cur.ops,...a.ops}};await setMeta("payroll",PAY)}
     if(d.settings){const lb=SETTINGS.lastBackup;SETTINGS=migrateSettings(d.settings);SETTINGS.lastBackup=lb;await setMeta("settings",SETTINGS)}
     if(Array.isArray(d.audit)){if(CLOUD){for(let i=0;i<d.audit.length;i+=300)await DB.putAtomic(d.audit.slice(i,i+300).map(v=>({store:"audit",value:v})))}else for(const x of d.audit)await DB.put("audit",x)}
@@ -7351,7 +7461,7 @@ function platformShow(P){
       try{const X=await rpc("platform_export_agency",{p_agency:a.id}),by=st=>X.records.filter(r=>r.store===st).map(r=>r.value),meta=k=>{const r=X.records.find(r=>r.store==="meta"&&r.key===k);return r?r.value.value:null};
         // същият формат като „Свали архив“ в агенцията — връща се с „Възстанови от архив“
         const data={app:"pogrebalni-zayavki",version:3,exported:new Date().toISOString(),source:"platform",agency:X.agency,
-          settings:meta("settings"),catalog:meta("catalog"),necro:meta("necro"),inventory:meta("inventory"),template:meta("template"),costs:meta("costs"),fridge:meta("fridge"),showcase:meta("showcase"),receipts:meta("receipts"),payroll:meta("payroll"),
+          settings:meta("settings"),catalog:meta("catalog"),necro:meta("necro"),inventory:meta("inventory"),template:meta("template"),costs:meta("costs"),fridge:meta("fridge"),showcase:meta("showcase"),receipts:meta("receipts"),payroll:meta("payroll"),cash:meta("cash"),
           users:X.profiles,audit:by("audit"),requests:by("requests"),clients:by("clients"),events:by("events"),partners:by("partners"),
           docs:by("docs").map(d=>({...d,file:null})),files:X.files,
           note:"Word файловете не са вътре. Остават в хранилището на базата (списъкът е в „files“)."};
@@ -7525,7 +7635,7 @@ function platformShow(P){
 }
 /* ---------- версия: показва се долу в менюто и при вход; ако сайтът е обновен, излиза лента ---------- */
 const APP_VERSION="1.0",APP_DATE="19/11/2026";
-const APP_BUILD="66"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
+const APP_BUILD="67"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
 /* „Какво ново“ — най-новата версия най-отгоре. При всяко публикуване: нов ред тук + APP_VERSION/APP_DATE.
    Пише се на езика на служителите (какво виждат/правят), не технически. */
 const CHANGELOG=[
@@ -7799,6 +7909,8 @@ const HELP=[
   ["Промених цени, но не се запазиха.","Натиснете <b>Запази каталога</b> най-долу."]]},
  {id:"fin",g:"Отчети",t:"Отчети и печалба",tab:"fin",q:[
   ["Какво има тук?","<b>Финанси</b>: пари, неплатени суми и заявки за периода. <b>Статистика</b>: печалба по месеци. <b>Разходи</b>: разходите на агенцията."],
+  ["Как се прави дневен отчет?","<b>Финанси → Днес</b>. Излизат продажбите, печалбата за деня и колко пари трябва да има в касата. Първия път натиснете <b>Начална сума</b> и напишете колко пари има в касата."],
+  ["Защо парите от разписка не са в касата?","В разписката изберете <b>Плащане: в брой</b>. Може и направо от списъка в „Днес“. Картата и банковият път не влизат в касата."],
   ["Как се въвежда наем или заплати?","В <b>Разходи</b>, като планов разход. Въвежда се веднъж и влиза сам всеки месец. С „Платено“ записвате реалната сума."],
   ["Как да дам данни на счетоводителя?","<b>Финанси → Справка за счетоводителя</b>: „Фактури (Excel)“ и „Плащания (Excel)“ за избрания период."]]},
  {id:"users",g:"Управление",t:"Потребители и права",tab:"users",q:[
