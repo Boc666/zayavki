@@ -69,6 +69,15 @@ function run(){
       const l2=r.lines.find(x=>x.no===2);Object.assign(l2,{used:true,qty:1,price:0.2});return calc(r).total})()`),0.3,0));
   T("редовете на офертата дават сумата преди отстъпка",()=>{const v=E(`(()=>{const r=sampleRequests()[0];return {rows:offerRows(r).reduce((s,x)=>s+x.amt,0),sub:calc(r).sub}})()`);return near(v.rows,v.sub,0.011)});
 
+  G("Работен лист: жито, погача, вино и миро в Кетъринг");
+  const CX=`const r=normalizeRequest(newRequest()),w=r.ws;const ui=q=>{const o=WS;WS=r;try{renderWs();const e=document.getElementById("wsBody");return q(e)}finally{WS=o}};const pt=()=>{const d=document.createElement("div");d.innerHTML=buildWsPrint(r);return d.textContent.replace(/\\s+/g," ")};`;
+  T("четирите пера са на екрана с тикче, бележка и цена",()=>eq(E(`(()=>{${CX}return ui(e=>["zhito","pogacha","vino","miro"].map(k=>["done.catering_"+k,"desc.catering_"+k,"catering.x."+k].filter(p=>e.querySelector('[data-w="'+p+'"]')).length))})()`),[3,3,3,3]));
+  T("цените им влизат в Кетъринг и в общите разходи",()=>eq(E(`(()=>{${CX}w.catering.unitCost=4;w.catering.qty=10;w.catering.x.zhito=15;w.catering.x.miro=2.5;const c=wsCalc(r);return [c.catering,c.expenses]})()`),[57.5,57.5]));
+  T("само жито, без модел кетъринг: пак се брои",()=>eq(E(`(()=>{${CX}w.catering.x.zhito=15;return wsCalc(r).catering})()`),15));
+  T("стар работен лист без тях се смята както досега",()=>eq(E(`(()=>{const r=newRequest();r.ws.catering={model:"m1",modelName:"А",unitCost:3,qty:5};const a=wsCalc(r).catering;normalizeRequest(r);return [a,wsCalc(r).catering,r.ws.catering.x.vino]})()`),[15,15,null]));
+  T("на печат излизат попълнените, и без цена; празните не",()=>eq(E(`(()=>{${CX}w.catering.x.zhito=15;w.done.catering_vino=true;w.desc.catering_pogacha="две";const t=pt();return [/Жито/.test(t),/Вино/.test(t),/Погача \\(две\\)/.test(t),/Миро/.test(t),/модел:/.test(t)]})()`),[true,true,true,false,false]));
+  T("жито, изписано от склада, не се брои два пъти",()=>eq(E(`(()=>{${CX}w.catering.x.zhito=15;Object.assign(lineOf(r,7),{used:true,issued:{itemId:"i",qty:1,unitCost:9,cost:9,itemName:"Жито"}});const c=wsCalc(r);return [c.catering,c.expenses]})()`),[0,9]));
+
   G("Фактура");
   T("ДДС 20 % се отделя от крайната сума",()=>{const c=E(`(()=>{const r=newRequest();r.inv=Object.assign(emptyInv(),{amount:1200,vat:true});return invCalc(r)})()`);return [near(c.base,1000),near(c.vat,200),near(c.total,1200)].find(x=>x!==true)||true});
   T("без ДДС: основата е цялата сума",()=>{const c=E(`(()=>{const r=newRequest();r.inv=Object.assign(emptyInv(),{amount:999.99,vat:false});return invCalc(r)})()`);return [near(c.base,999.99),near(c.vat,0)].find(x=>x!==true)||true});

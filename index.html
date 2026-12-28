@@ -575,18 +575,19 @@ table.svc input.in{height:5.6mm;font-size:9pt;padding:0 1.2mm;text-align:right}
 .we{width:26px;color:var(--muted);font-size:13px;flex:none}
 .wl2{width:150px;flex:none;font-size:14px}
 .wi.sm{width:105px}
-.witem.mfw{flex-wrap:wrap}.mfw .wi.wide{min-width:0}.mfw.two .wl2{flex:1;width:auto}
+:is(.witem,.wci).mfw{flex-wrap:wrap}@media(min-width:561px){.wci .wl2{width:80px}}.mfw .wi.wide{min-width:0}.mfw.two .wl2{flex:1;width:auto}
 .mfw .wpair{order:9;flex:0 0 calc(100% - 59px);margin:0 0 4px 25px;display:flex;gap:8px}.wpair>:first-child{width:128px;flex:none}.wpair>:last-child{flex:1;min-width:0}
 @media(max-width:560px){.mfw .wl2{flex:1;width:auto}.mfw .wi.wide,.mfw .wpair{order:9;flex:0 0 calc(100% - 25px);margin:0 0 4px 25px}.whint.mfh{display:none}}
 .wdone{width:17px;height:17px;flex:none;margin:0;accent-color:var(--ok);cursor:pointer}
-.witem,.wcust{border-radius:var(--r-sm);padding-left:4px;padding-right:4px;transition:background .2s}
-.isdone.witem,.isdone.wcust{background:var(--ok-soft)}
+.witem,.wci,.wcust{border-radius:var(--r-sm);padding-left:4px;padding-right:4px;transition:background .2s}
+.isdone.witem,.isdone.wci,.isdone.wcust{background:var(--ok-soft)}
 .isdone .wl2{color:var(--ok);font-weight:600}
 .wsh.isdone{color:var(--ok)}
 .hdone{display:flex;align-items:center;gap:8px;cursor:pointer}
 .wcount{font:600 12px var(--ui);color:var(--ok);margin-left:8px;flex:1}
 .whint{display:grid;grid-template-columns:24px 150px 1fr 131px;gap:8px;font-size:10.5px;padding:0 4px 4px;text-transform:uppercase;letter-spacing:.6px;color:var(--text3)}
 .whint span:nth-child(4){text-align:left}
+.wcih{margin-top:12px;border-top:1px solid var(--border-soft);padding-top:10px;grid-template-columns:24px 80px 1fr 131px}
 .wcust .nt2{flex:1}
 .wcalc{text-align:right;color:var(--muted);font-size:13px;padding-top:5px}
 .wchoice{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:5px 0;font-size:14px}
@@ -4141,17 +4142,20 @@ function camItems(w){if(!mod("mform"))return CAMERA_ITEMS;
 const camFilled=(w,k)=>{const v=w.camera[k],key="camera_"+k;return v!=null&&v!==""||!!w.desc?.[key]||!!w.desc?.[key+"_ppl"]||!!w.done?.[key]};
 const pplText=n=>n?n+(String(n).trim()==="1"?" човек":" човека"):"";
 
+const CAT_ITEMS=[["zhito","Жито"],["pogacha","Погача"],["vino","Вино"],["miro","Миро"]]; // отделни пера в „Кетъринг“
+const catX=(w,k)=>(w.catering&&w.catering.x||{})[k];
 function emptyWs(){return{camera:Object.fromEntries((mod("mform")?MF_CAMERA.concat(CAMERA_ITEMS):CAMERA_ITEMS).map(([k])=>[k,null])),
-  catering:{model:"",modelName:"",unitCost:null,qty:null},other:{desc:"",cost:null},doctor:null,
+  catering:{model:"",modelName:"",unitCost:null,qty:null,x:{zhito:null,pogacha:null,vino:null,miro:null}},other:{desc:"",cost:null},doctor:null,
   flowers:{desc:"",type:"",ribbon:false,ribbonText:"",cost:null},portrait:{format:"",model:"",cost:null},
   custom:[],given:null,givenIsCost:false,note:"",done:{},desc:{}}}
 /* връзка между разход в работния лист и ред от заявката (за подсказка „от заявката: …“) */
-const REQ_LINK={camera_coffin:[2],camera_cross:[12],camera_drapery:[4,21],camera_transport:[24],camera_hearse:[27],camera_dressing:[22],camera_makeup:[22],catering:[9],flowers:[5,6],portrait:[19],doctor:[]};
+const REQ_LINK={camera_coffin:[2],camera_cross:[12],camera_drapery:[4,21],camera_transport:[24],camera_hearse:[27],camera_dressing:[22],camera_makeup:[22],catering:[9],catering_zhito:[7],catering_pogacha:[8],flowers:[5,6],portrait:[19],doctor:[]};
 function reqHint(r,key){if(key==="camera_hearse"&&mod("mform")){const p=r.kind==="кремация"?r.ritualPlace:r.cemetery;if(p)return p}
   for(const no of reqLink()[key]||[]){const l=lineOf(r,no);if(l&&l.used&&l.note)return l.note}return""}
 function ensureWs(r){const e=emptyWs();r.ws=r.ws||{};
   for(const k in e){if(r.ws[k]===undefined||r.ws[k]===null&&typeof e[k]==="object"&&e[k]!==null)r.ws[k]=e[k];
     else if(e[k]&&typeof e[k]==="object"&&!Array.isArray(e[k]))r.ws[k]=Object.assign({},e[k],r.ws[k])}
+  if(!r.ws.catering.x||typeof r.ws.catering.x!=="object")r.ws.catering.x=e.catering.x;
   if(!Array.isArray(r.ws.custom))r.ws.custom=[];return r}
 function cateringReqQty(r){return [CATALOG.cateringNo,CATALOG.cateringNo2].reduce((s,no)=>{const l=lineOf(r,no);return s+(l&&l.used?qtyOf(l):0)},0)}
 function cateringQty(r){const q=r.ws.catering.qty;return q!=null?q:cateringReqQty(r)}
@@ -4160,7 +4164,7 @@ const stockLinked=(r,key)=>(reqLink()[key]||[]).some(no=>issuedCost(lineOf(r,no)
 function wsCalc(r){
   const w=r.ws,n=v=>+v||0,sl=k=>stockLinked(r,k);
   const camera=r2(camItems(w).reduce((s,[k])=>s+(sl("camera_"+k)?0:n(w.camera[k])),0)+w.custom.reduce((s,x)=>s+(x.cam?n(x.cost):0),0));
-  const catering=sl("catering")?0:r2(cateringQty(r)*n(w.catering.unitCost));
+  const catering=r2((sl("catering")?0:r2(cateringQty(r)*n(w.catering.unitCost)))+CAT_ITEMS.reduce((s,[k])=>s+(sl("catering_"+k)?0:n(catX(w,k))),0)); // модел × брой + жито, погача, вино, миро
   const custom=r2(w.custom.reduce((s,x)=>s+(x.cam?0:n(x.cost)),0)); // cam = добавен от бутона в „Камера“, брои се там
   const stock=r2(r.lines.reduce((s,l)=>s+issuedCost(l),0)); // себестойност на изписаните складови артикули
   const parts={camera,catering,other:n(w.other.cost),doctor:n(w.doctor),flowers:sl("flowers")?0:n(w.flowers.cost),portrait:sl("portrait")?0:n(w.portrait.cost),custom,stock};
@@ -4207,6 +4211,8 @@ function mfCamNote(k,key){const p=WS.ws.desc[key+"_ppl"]||"";
   return ppl?`<span class="wpair">${ppl}${t}</span>`:`<span class="wi wide">${t}</span>`}
 function wItem(k,label){const key="camera_"+k,sl=stockLinked(WS,key);
   return `<div class="wr witem ${mod("mform")?"mfw "+(k==="transport"||k==="hearse"?"two ":""):""}${WS.ws.done[key]?"isdone":""}">${wDone(key)}<span class="wl2">${label}</span>${mod("mform")?mfCamNote(k,key):`<span class="wi wide">${wNote(key,"какъв / модел")}</span>`}<span class="wi sm" style="text-align:right">${sl?fromStock():wM("camera."+k,WS.ws.camera[k])}</span><span class="we">${sl?"":"€"}</span></div>`}
+function wCatItem(k,label){const key="catering_"+k,sl=stockLinked(WS,key);
+  return `<div class="wr wci mfw ${WS.ws.done[key]?"isdone":""}">${wDone(key)}<span class="wl2">${label}</span><span class="wi wide">${wNote(key,"бележка")}</span><span class="wi sm" style="text-align:right">${sl?fromStock():wM("catering.x."+k,catX(WS.ws,k))}</span><span class="we">${sl?"":"€"}</span></div>`}
 function stockCard(r){
   const ls=r.lines.map((l,i)=>({l,i})).filter(x=>x.l.issued&&x.l.issued.qty>0),pend=stockPlan(r).length;
   if(!ls.length&&!pend)return"";
@@ -4250,7 +4256,9 @@ function renderWs(){
       ${wRow(`Брой <small>(в заявката: ${numIn(rq)||0} бр.)</small>`,`<input class="ui-in money" data-w="catering.qty" value="${numIn(w.catering.qty)}" placeholder="${numIn(rq)||"0"}" inputmode="decimal">`,"бр.")}
       ${wRow("Цена за 1 брой",stockLinked(r,"catering")?fromStock():wM("catering.unitCost",w.catering.unitCost))}
       ${wWide("Бележка",wNote("catering","напр. доставка в 12 ч., адрес…"))}
-      <div class="wcalc" data-s="catCalc">${catCalcText(r)}</div></div>
+      <div class="wcalc" data-s="catCalc">${catCalcText(r)}</div>
+      <div class="whint muted mfh wcih"><span title="готово">✓</span><span>още</span><span>бележка</span><span>цена</span></div>
+      ${CAT_ITEMS.map(([k,l])=>wCatItem(k,l)).join("")}</div>
     <div class="card">${wHead("other","Други","other",eur(c.other))}
       ${wWide("Описание",wT("other.desc",w.other.desc,"напр. гробари, такси…"))}
       ${wRow("Цена",wM("other.cost",w.other.cost))}</div>
@@ -4344,10 +4352,12 @@ function buildWsPrint(r){
   const has=x=>x!=null&&x!=="";
   const sl=k=>stockLinked(r,k),stk=r.lines.map((l,n)=>({l,n})).filter(x=>x.l.issued&&x.l.issued.qty>0);
   const cam=camItems(w).filter(([k])=>(has(w.camera[k])||mod("mform")&&camFilled(w,k))&&!sl("camera_"+k)),camX=w.custom.filter(x=>x.cam&&(has(x.cost)||x.name||x.note)),cust=w.custom.filter(x=>!x.cam&&has(x.cost));
+  const catM=has(w.catering.unitCost)&&!sl("catering"),catI=CAT_ITEMS.filter(([k])=>!sl("catering_"+k)&&(has(catX(w,k))||w.done["catering_"+k]||w.desc["catering_"+k])); // отметнатите излизат и без цена
   const custI=x=>i(esc(x.name||"—"),x.cost,x.note||"",!!x.done);
   const rows=(cam.length||camX.length?g("Камера",c.camera)+cam.map(([k,l])=>i(l,w.camera[k],dsc("camera_"+k),"camera_"+k)).join("")+camX.map(custI).join(""):"")+
     (stk.length?g("Складови артикули",c.stock)+stk.map(({l,n})=>i(esc(l.issued.itemName),l.issued.cost,`ред ${n+1} · ${numIn(l.issued.qty)} × ${fmt(l.issued.unitCost)} €`)).join(""):"")+
-    (has(w.catering.unitCost)&&!sl("catering")?g("Кетъринг",c.catering,"catering",dsc("catering"))+i(`${esc(w.catering.modelName||"модел")}: ${numIn(cateringQty(r))} бр. × ${v(w.catering.unitCost)} €`,c.catering):"")+
+    (catM||catI.length?g("Кетъринг",c.catering,"catering",dsc("catering"))+(catM?i(`${esc(w.catering.modelName||"модел")}: ${numIn(cateringQty(r))} бр. × ${v(w.catering.unitCost)} €`,r2(cateringQty(r)*w.catering.unitCost)):"")
+      +catI.map(([k,l])=>i(l,catX(w,k),dsc("catering_"+k),"catering_"+k)).join(""):"")+
     (has(w.other.cost)?g("Други",c.other,"other",w.other.desc):"")+
     (has(w.doctor)?g("Доктор",c.doctor,"doctor",dsc("doctor")):"")+
     (has(w.flowers.cost)&&!sl("flowers")?g("Цветя",c.flowers,"flowers")+(fl||reqHint(r,"flowers")?i("Цветя",null,fl||reqHint(r,"flowers")):"")+(w.flowers.ribbon?i("Лента",null,w.flowers.ribbonText||"(без текст)"):""):"")+
@@ -7348,7 +7358,7 @@ function platformShow(P){
 }
 /* ---------- версия: показва се долу в менюто и при вход; ако сайтът е обновен, излиза лента ---------- */
 const APP_VERSION="1.0",APP_DATE="19/11/2026";
-const APP_BUILD="61"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
+const APP_BUILD="62"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
 /* „Какво ново“ — най-новата версия най-отгоре. При всяко публикуване: нов ред тук + APP_VERSION/APP_DATE.
    Пише се на езика на служителите (какво виждат/правят), не технически. */
 const CHANGELOG=[
