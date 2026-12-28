@@ -294,12 +294,16 @@ table.list tr.wkr td{padding-top:0;white-space:normal}table.list tr:has(+ tr.wkr
 .wkc{border:1px solid var(--border);background:transparent;color:var(--text2);border-radius:99px;padding:6px 13px;font:500 13px var(--ui);cursor:pointer;min-height:34px}
 .wkc.on{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:600}.wkc:disabled{cursor:default;opacity:.75}
 .wkb label{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.wkb .ui-in{width:88px;text-align:right}.wkb b.neg{color:var(--warn)}
-.wkl{flex-basis:100%;height:0}
+.wkl{flex-basis:100%;height:0}.wkb .ui-in.wkp{width:150px;text-align:left}.wkr .lnk{display:inline-block;margin:0;background:none;border:0;padding:6px 0;color:var(--text2);text-decoration:underline;cursor:pointer;font:500 12.5px var(--ui)}
 .wgp{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:16px}.wgp .f{flex:0 1 180px;min-width:130px}
 .wgw{display:grid;grid-template-columns:1fr auto auto;gap:4px 18px;align-items:center}.wgw .wn{font-size:17px;font-weight:600;color:var(--text);min-width:0;overflow-wrap:anywhere}.wgw .due{text-align:right;font-variant-numeric:tabular-nums}.wgw .due b{font-size:20px}
 .wgw .due small{display:block;color:var(--text3);font-size:12px}.wgs{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13.5px;color:var(--text2);margin-top:10px}.wgs b{color:var(--text);font-variant-numeric:tabular-nums}
 .wgd{margin-top:12px}.wgd summary{cursor:pointer;font-size:13.5px;color:var(--text2);padding:7px 0}
-@media(max-width:560px){.wgw{grid-template-columns:1fr auto}.wgw .btn{grid-column:1/-1;min-height:44px;justify-content:center}.wgp .f{flex:1 1 130px}.wkc{min-height:40px}}
+@media(max-width:560px){.wgw{grid-template-columns:1fr auto}.wgw .btn{grid-column:1/-1;min-height:44px;justify-content:center}.wgp .f{flex:1 1 130px}.wkc{min-height:40px}
+  table.list.srp{white-space:normal}table.list.srp thead{display:none}table.list.srp tbody,table.list.srp tfoot{display:block}table.list.srp tr{display:flex;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--border-soft);padding:10px 0}table.list.srp tr:has(+ tr.wkr){border:0;padding-bottom:0}table.list.srp tr.wkr{padding-top:0}
+  table.list.srp tr td{border:0!important;padding:4px 0}table.list.srp tbody tr:not(.wkr) td:nth-child(1){width:26px}table.list.srp tbody tr:not(.wkr) td:nth-child(2){width:calc(100% - 70px)}table.list.srp tbody tr:not(.wkr) td:last-child{width:44px;text-align:right}
+  table.list.srp tbody tr:not(.wkr) td:nth-child(n+3):not(:last-child){order:1;margin-left:26px;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2)}table.list.srp tbody tr:not(.wkr) td:nth-child(n+3):not(:last-child)::before{content:"К-во"}table.list.srp tbody tr:not(.wkr) td:nth-last-child(2)::before{content:"Цена (€)"!important}
+  table.list.srp td .ui-in[data-f="price"]{width:110px}table.list.srp td .ui-in[data-f="qty"]{width:64px}table.list.srp .wkr td:first-child{width:26px}table.list.srp .wkr td:last-child{flex:1;min-width:0}table.list.srp tfoot tr{justify-content:flex-end;gap:12px}table.list.srp td.empty{width:100%!important}}
 .kpi .k{font-size:11px;font-weight:600;letter-spacing:.9px;text-transform:uppercase;color:var(--text3)}
 .kpi .v{font:600 26px/1.15 var(--ui);margin-top:8px;font-variant-numeric:tabular-nums;letter-spacing:-.4px;white-space:nowrap}
 .kpi .s{font-size:12px;color:var(--text2);margin-top:5px}
@@ -4572,7 +4576,7 @@ function srInvFrom(x){const one=l=>{const it=l.item?itemById(l.item):null,q=l.it
   const firm=srFirmOf(x),FS=firmS(firm),ag=x.agId?PARTNERS.find(p=>p.id===x.agId):null;
   const buyer=ag?{buyerType:"company",buyerName:ag.name,buyerAddr:ag.addr||"",buyerId:ag.eik||"",buyerVat:ag.vat||"",buyerMol:ag.mol||""}:{};
   return Object.assign(emptyInv(),{firm,date:todayISO(),taxDate:x.date||todayISO(),place:FS.city||"",buyerType:"person",buyerName:x.buyerName||"",
-    vat:!!FS.invVatOn,author:FS.invMol||x.author||"",lines:(x.lines||[]).filter(l=>String(l.name||"").trim()||num(l.price)).map(one)},buyer)}
+    vat:!!FS.invVatOn,author:FS.invMol||x.author||"",lines:(x.lines||[]).filter(srLive).map(one)},buyer)}
 /* един номер на фактура — само веднъж, независимо дали е към заявка или към разписка; връща къде е зает */
 // всяка фирма има своя поредица: номерът се сравнява само с фактурите на същата фирма
 function invNoUsed(no,reqs,receipts,exceptId,firm=""){no=String(no||"").trim();if(!no)return null;const fm=x=>(x.inv.firm||"")===firm;
@@ -4741,6 +4745,16 @@ function buildInvPrint(r){
 let SR={items:{}},SRID=null,srTimer=null,srPending=false;
 // разписка може да вади от склада само ако складът е достъпен за писане (при две фирми — само камерата)
 const srStockOk=()=>!mod("firm2")||curFirm()==="b";
+/* Милениум, фирма „Камера“: разписката започва с готовите пера от работния лист (l.pk — ключ на перото).
+   Непопълнено готово перо стои само на екрана: не се печата, не влиза във фактурата и отчета. */
+const srPreOn=()=>mod("mform")&&mod("firm2")&&curFirm()==="b";
+const srPreName=k=>(MF_CAMERA.find(p=>p[0]===k)||[])[1]||"";
+const srBlank=()=>({name:"",price:null,item:"",qty:1});
+const srNewLines=()=>srPreOn()?MF_CAMERA.map(([k,n])=>({...srBlank(),name:n,pk:k})):[srBlank()];
+const srLive=l=>(!!String(l.name||"").trim()||!!num(l.price))&&!(l.pk&&num(l.price)==null&&!l.item&&!num(l.wkS)&&String(l.name||"").trim()===srPreName(l.pk));
+const srPreMissing=x=>srPreOn()&&MF_CAMERA.some(([k])=>!x.lines.some(l=>l.pk===k));
+function srPreAdd(x){const rest=x.lines.filter(l=>String(l.name||"").trim()||num(l.price)||l.item||(l.wk||[]).length||l.issued),take=f=>{const i=rest.findIndex(f);return i<0?null:rest.splice(i,1)[0]};
+  const pre=MF_CAMERA.map(([k,n])=>{const l=take(z=>z.pk===k)||take(z=>!z.pk&&String(z.name||"").trim().toLowerCase()===n.toLowerCase())||{...srBlank(),name:n};l.pk=k;return l});x.lines=[...pre,...rest]}
 const srTotal=x=>r2((x.lines||[]).reduce((a,l)=>a+(num(l.price)||0),0));
 const srList=()=>Object.values(SR.items||{}).filter(srMine).sort((a,b)=>(parseInt(b.number,10)||0)-(parseInt(a.number,10)||0)||String(b.created||"").localeCompare(String(a.created||"")));
 const srNextNo=()=>String(Object.values(SR.items||{}).filter(srMine).reduce((m,x)=>Math.max(m,parseInt(x.number,10)||0),0)+1);
@@ -4818,14 +4832,14 @@ async function renderSr(){await srFlush();await srLoad();
   const L=srList();
   $("#srBody").innerHTML=`<div class="card"><table class="list"><thead><tr><th style="width:70px">№</th><th style="width:110px">Дата</th><th>Получател</th><th>Пера</th><th style="text-align:right;width:120px">Сума</th></tr></thead>
     <tbody>${L.map(x=>`<tr class="click" data-open="${esc(x.id)}" style="cursor:pointer"><td><b>${esc(x.number||"—")}</b></td><td>${bgDate(x.date)}</td><td>${esc(x.buyerName||"")}${x.brand?"":` <span class="tag">без лого</span>`}</td>
-      <td class="muted">${esc((x.lines||[]).map(l=>l.name).filter(Boolean).join(", ").slice(0,80))}${srIssuedAny(x)?` <span class="tag ok">от склада</span>`:""}${x.stats?` <span class="tag">в статистиката</span>`:""}${fiscOn()&&srFirmOf(x)==="b"?x.inv&&x.inv.number?` <span class="tag ok">фактурирана</span>`:` <span class="tag">без фактура</span>`:""}</td><td style="text-align:right"><b>${eur(srTotal(x))}</b></td></tr>`).join("")
+      <td class="muted">${esc((x.lines||[]).filter(srLive).map(l=>l.name).filter(Boolean).join(", ").slice(0,80))}${srIssuedAny(x)?` <span class="tag ok">от склада</span>`:""}${x.stats?` <span class="tag">в статистиката</span>`:""}${fiscOn()&&srFirmOf(x)==="b"?x.inv&&x.inv.number?` <span class="tag ok">фактурирана</span>`:` <span class="tag">без фактура</span>`:""}</td><td style="text-align:right"><b>${eur(srTotal(x))}</b></td></tr>`).join("")
       ||`<tr><td colspan="5" class="empty">Още няма стокови разписки.${ed?" Натиснете „+ Нова разписка“.":""}</td></tr>`}</tbody></table></div>`;
 }
 $("#srNew").onclick=async()=>{if(!needEdit("docs","издаване на стокови разписки"))return;await srLoad();
   const last=srList()[0]; // новата разписка взима настройките на последната
-  const id=uid(),x=srNorm({id,number:srNextNo(),date:todayISO(),buyerName:"",author:ME&&ME.name||"",brand:last?last.brand!==false:true,stock:last&&srStockOk()?!!last.stock:false,stats:last?!!last.stats:false,lines:[{name:"",price:null,item:"",qty:1}],created:new Date().toISOString()});
+  const id=uid(),x=srNorm({id,number:srNextNo(),date:todayISO(),buyerName:"",author:ME&&ME.name||"",brand:last?last.brand!==false:true,stock:last&&srStockOk()?!!last.stock:false,stats:last?!!last.stats:false,lines:srNewLines(),created:new Date().toISOString()});
   if(mod("firm2"))x.firm=curFirm();
-  SR.items[id]=x;SRID=id;srPending=true;await srFlush();renderSr();setTimeout(()=>{const i=$('#srBody [data-f="name"]');if(i)i.focus()},50)};
+  SR.items[id]=x;SRID=id;srPending=true;await srFlush();renderSr();setTimeout(()=>{const i=srPreOn()?$("#srBody [data-ag]")||$('#srBody [data-s="buyerName"]'):$('#srBody [data-f="name"]');if(i)i.focus()},50)};
 $("#srBack").onclick=async()=>{await srFlush();SRID=null;renderSr()};
 $("#srBody").addEventListener("click",e=>{const tr=e.target.closest("[data-open]");if(tr){SRID=tr.dataset.open;renderSr();return}
   const u=e.target.closest("[data-unlink]");if(u&&SRID){const tr2=u.closest("tr"),inp=tr2&&tr2.querySelector('[data-f="name"]');const l=inp&&SR.items[SRID].lines[+inp.dataset.l];if(l){l.item="";srEditor();srSaveSoon()}return}
@@ -4844,7 +4858,7 @@ $("#srInv").onclick=openSrInvoice;
 $("#srPrint").onclick=async()=>{if(!SRID||!needEdit("docs","издаване на стокови разписки"))return;const x=SR.items[SRID];
   x.lines.forEach(l=>{if(!(String(l.name||"").trim()||num(l.price)||l.item)&&l.issued&&l.issued.qty>0)x.orphans.push(l.issued)});
   x.lines=x.lines.filter(l=>String(l.name||"").trim()||num(l.price)||l.item||(l.wk||[]).length);
-  if(!x.lines.length){toast("Добавете поне едно перо с цена.",true);x.lines=[{name:"",price:null,item:"",qty:1}];srEditor();return}
+  if(!x.lines.some(l=>srLive(l)||l.item)){toast("Добавете поне едно перо с цена.",true);if(!x.lines.length)x.lines=srNewLines();srEditor();return}
   if(x.stock){const bad=x.lines.findIndex(l=>l.item&&!(num(l.qty)>0));if(bad>=0){alert("Невалидно количество на ред "+(bad+1)+".");return}}
   x.number=String(x.number||"").trim()||srNextNo();
   const dup=Object.values(SR.items).find(o=>o.id!==x.id&&srFirmOf(o)===srFirmOf(x)&&String(o.number).trim()===x.number);
@@ -4873,7 +4887,7 @@ function srEditor(){
     ${iT("buyerName","Получател","име или фирма","full")}${iT("author","Предал")}
   </div>
   <h3>Пера</h3>
-  <table class="list"><thead><tr><th style="width:36px">№</th><th>Наименование${x.stock?` <span class="muted" style="font-weight:400;text-transform:none;letter-spacing:0">(пишете или изберете от склада)</span>`:""}</th>${x.stock?`<th style="width:80px;text-align:right">К-во</th>`:""}<th style="width:140px;text-align:right">Цена (€)</th><th style="width:44px"></th></tr></thead>
+  <table class="list ${srPreOn()?"srp":""}"><thead><tr><th style="width:36px">№</th><th>Наименование${x.stock?` <span class="muted" style="font-weight:400;text-transform:none;letter-spacing:0">(пишете или изберете от склада)</span>`:""}</th>${x.stock?`<th style="width:80px;text-align:right">К-во</th>`:""}<th style="width:140px;text-align:right">Цена (€)</th><th style="width:44px"></th></tr></thead>
   <tbody>${x.lines.map((l,i)=>`<tr><td class="muted">${i+1}</td>
     <td><input class="ui-in" data-l="${i}" data-f="name" value="${esc(l.name||"")}" placeholder="${x.stock?"напр. Ковчег или Маса":"напр. Маса"}" autocomplete="off" ${dis}>${x.stock&&l.item?srLinkTag(l,ed):""}${st(l)}</td>
     ${x.stock?`<td><input class="ui-in" data-l="${i}" data-f="qty" value="${l.item?numIn(l.qty??1):""}" ${l.item?"":"disabled"} inputmode="decimal" style="text-align:right" ${dis}></td>`:""}
@@ -4881,10 +4895,11 @@ function srEditor(){
     <td>${ed?`<button type="button" class="btn small ghost" data-del="${i}" title="Махни перото">✕</button>`:""}</td></tr>${payOn()?wkRowHtml(x,l,i):""}`).join("")||`<tr><td colspan="${x.stock?5:4}" class="empty">Още няма пера.</td></tr>`}</tbody>
   <tfoot><tr><td></td><td ${x.stock?'colspan="2"':""} style="text-align:right"><b>Общо:</b></td><td style="text-align:right"><b id="srSum">${eur(srTotal(x))}</b></td><td></td></tr>
   ${x.stats?`<tr><td></td><td ${x.stock?'colspan="2"':""} style="text-align:right" class="muted">Покупна цена / печалба:</td><td style="text-align:right" class="muted" id="srProfit">${srProfitTxt(x)}</td><td></td></tr>`:""}</tfoot></table>
-  ${ed?`<div class="row" style="margin-top:10px;gap:10px;flex-wrap:wrap"><button type="button" class="btn primary small" id="srAdd">+ Добави перо</button><span class="muted" style="font-size:12px">Enter в полето за цена добавя нов ред</span></div>`:""}
+  ${ed?`<div class="row" style="margin-top:10px;gap:10px;flex-wrap:wrap"><button type="button" class="btn primary small" id="srAdd">${srPreOn()?"+ Добави друг разход":"+ Добави перо"}</button>${srPreMissing(x)?`<button type="button" class="btn small" id="srPre">Сложи готовите пера</button>`:""}<span class="muted" style="font-size:12px">${srPreOn()?"Празните пера не се печатат":"Enter в полето за цена добавя нов ред"}</span></div>`:""}
   ${pend?`<div class="notice" style="margin-top:12px">Има складови промени, които ще се запишат при „Печат разписка“.</div>`:""}
   </div>`;
-  const a=$("#srAdd");if(a)a.onclick=()=>{x.lines.push({name:"",price:null,item:"",qty:1});srEditor();const ins=$$('#srBody [data-f="name"]');if(ins.length)ins[ins.length-1].focus();srSaveSoon()};
+  const a=$("#srAdd");if(a)a.onclick=()=>{x.lines.push(srBlank());srEditor();const ins=$$('#srBody [data-f="name"]');if(ins.length)ins[ins.length-1].focus();srSaveSoon()};
+  const pr=$("#srPre");if(pr)pr.onclick=()=>{srPreAdd(x);srEditor();srSaveSoon()};
   srPreview();
 }
 const srProfitTxt=x=>{const c=srCalc(x);return `${eur(c.expenses)} / <b class="${c.profit<0?"neg":"pos"}">${eur(c.profit)}</b>`};
@@ -4905,7 +4920,7 @@ $("#srBody").addEventListener("keydown",e=>{const el=e.target;
     if(e.key==="Escape"&&open){srAcHide();return}
     if(e.key==="Enter"){e.preventDefault();const on=open&&box.querySelector("[data-pick].on");if(on){srPick(+el.dataset.l,on.dataset.pick);return}
       srAcHide();const pr=$(`#srBody [data-f="price"][data-l="${el.dataset.l}"]`);if(pr)pr.focus();return}}
-  if(e.key==="Enter"&&el.dataset.f==="price"){e.preventDefault();const a=$("#srAdd");if(a)a.click()}});
+  if(e.key==="Enter"&&el.dataset.f==="price"){e.preventDefault();const nx=srPreOn()&&$(`#srBody [data-f="price"][data-l="${+el.dataset.l+1}"]`);if(nx){nx.focus();return}const a=$("#srAdd");if(a)a.click()}});
 $("#srBody").addEventListener("focusin",e=>{const el=e.target;if(el.dataset&&el.dataset.f==="name")srAcShow(el);else srAcHide()});
 $("#srBody").addEventListener("focusout",e=>{if(e.target.dataset&&e.target.dataset.f==="name")setTimeout(()=>{const a=document.activeElement;if(!a||a.dataset.f!=="name")srAcHide()},120)});
 window.addEventListener("scroll",()=>srAcHide(),true);
@@ -4935,7 +4950,7 @@ function srAgReport(list,from,to){const ag={};
   list.filter(x=>x&&(!from||(x.date||"")>=from)&&(!to||(x.date||"")<=to)).forEach(x=>{
     const key=x.agId||"name:"+String(x.buyerName||"").trim().toLowerCase(),A=ag[key]||(ag[key]={name:String(x.buyerName||"").trim()||"(без получател)",docs:0,sum:0,inv:0,items:{}});
     const invd=!!(x.inv&&String(x.inv.number||"").trim());A.docs++;
-    (x.lines||[]).filter(l=>String(l.name||"").trim()||num(l.price)).forEach(l=>{const q=l.item&&num(l.qty)>0?num(l.qty):1,p=num(l.price)||0,nm=String(l.name||"").trim()||"—",
+    (x.lines||[]).filter(srLive).forEach(l=>{const q=l.item&&num(l.qty)>0?num(l.qty):1,p=num(l.price)||0,nm=String(l.name||"").trim()||"—",
       k=l.item||"n:"+nm.toLowerCase(),I=A.items[k]||(A.items[k]={name:nm,qty:0,sum:0,qtyInv:0});
       I.qty=qn(I.qty+q);I.sum=r2(I.sum+p);if(invd){I.qtyInv=qn(I.qtyInv+q);A.inv=r2(A.inv+p)}A.sum=r2(A.sum+p)})});
   return Object.values(ag).map(A=>Object.assign(A,{items:Object.values(A.items).sort((a,b)=>b.qty-a.qty||a.name.localeCompare(b.name,"bg"))})).sort((a,b)=>b.sum-a.sum)}
@@ -4978,7 +4993,7 @@ async function srFlush(){clearTimeout(srTimer);if(!srPending)return;srPending=fa
   auditThrottled("sr","Промени в стокови разписки",SRID&&SR.items[SRID]?"№ "+SR.items[SRID].number:"");
   const s=$("#srState");s.textContent="Запазено ✓";s.classList.remove("dirty")}
 function buildSrPrint(x){
-  const A=firmS(srFirmOf(x)),L=(x.lines||[]).filter(l=>String(l.name||"").trim()||num(l.price)),tot=srTotal({lines:L}),br=x.brand!==false&&!!String(A.invName||A.agency||A.addr||"").trim();
+  const A=firmS(srFirmOf(x)),L=(x.lines||[]).filter(srLive),tot=srTotal({lines:L}),br=x.brand!==false&&!!String(A.invName||A.agency||A.addr||"").trim();
   return `<div class="sheet invp">${br?headHTML(A):""}
     <div class="inv-title">СТОКОВА РАЗПИСКА</div>
     <div class="inv-sub">№ <b>${esc(x.number||"")}</b> от ${bgDate(x.date)}</div>
@@ -5021,9 +5036,13 @@ function wkSet(l,ids,sum){ // дели поравно; остатъкът от �
 const payOf=k=>Object.values(PAY.ops).find(o=>o.t==="pay"&&o.keys&&o.keys[k]!=null);
 const wkPaid=l=>!!l&&(l.wk||[]).some(x=>payOf(x.k));
 /* --- редът под перото в разписката --- */
-function wkRowHtml(x,l,i){const paid=wkPaid(l),dis=paid?"disabled":"",on=new Set((l.wk||[]).map(w=>w.id)),L=wList(),
+const WK_PPL={transport:1,toilet:1,hearse:1},WK_FULL={...WK_PPL,follow:1},WKO=new WeakSet(); // пера с брой хора; пера, при които полето стои отворено
+function wkRowHtml(x,l,i){if(l.pk&&!WK_FULL[l.pk]&&!num(l.wkS)&&!(l.wk||[]).length&&!l.night&&!WKO.has(l))
+    return `<tr class="wkr" data-wkr="${i}"><td></td><td colspan="${x.stock?4:3}"><button type="button" class="lnk" data-wkopen>+ сума за работниците</button></td></tr>`;
+  const paid=wkPaid(l),dis=paid?"disabled":"",on=new Set((l.wk||[]).map(w=>w.id)),L=wList(),
     ws=[...L,...(l.wk||[]).filter(w=>!L.some(z=>z.id===w.id)).map(w=>({id:w.id,name:wName(w.id)}))];
-  return `<tr class="wkr" data-wkr="${i}"><td></td><td colspan="${x.stock?4:3}"><div class="wkb">${!ws.length?`<button type="button" class="btn small" data-wknew>+ Добави работници</button>`:`
+  return `<tr class="wkr" data-wkr="${i}"><td></td><td colspan="${x.stock?4:3}"><div class="wkb">${WK_PPL[l.pk]?`<select class="ui-in wkp" data-wkp aria-label="Колко човека" ${dis}><option value="">колко човека</option>${["1","2"].map(n=>`<option value="${n}" ${String(l.ppl||"")===n?"selected":""}>${pplText(n)}</option>`).join("")}</select>`:""}
+    ${!ws.length?`<button type="button" class="btn small" data-wknew>+ Добави работници</button>`:`
     <label>За работниците <input class="ui-in" data-wks value="${num(l.wkS)?numIn(l.wkS):""}" placeholder="0,00" inputmode="decimal" ${dis}> €</label><span data-wkc>За камерата <b data-wkcam></b></span>
     <label class="ck"><input type="checkbox" data-wkn ${l.night?"checked":""} ${dis}> Нощен труд</label>
     ${l.night?`<span class="wkl"></span><span>Кой беше:</span>${ws.map(w=>`<button type="button" class="wkc${on.has(w.id)?" on":""}" data-wkw="${esc(w.id)}" aria-pressed="${on.has(w.id)}" ${dis}>${esc(w.name)}</button>`).join("")}`:""}
@@ -5031,18 +5050,21 @@ function wkRowHtml(x,l,i){const paid=wkPaid(l),dis=paid?"disabled":"",on=new Set
     ${paid?`<span class="tag ok">заплатата по това перо е платена</span>`:""}</div></td></tr>`}
 // под сумите: на колко души се дели (и предупреждение, когато при нощен труд още не е избран никой)
 function wkInfo(l){const n=(l.wk||[]).length,L=wList(),each=n?`, по ${eur(l.wk[n-1].amt)}`:"";
+  if(l.night&&num(l.ppl)&&n&&n!==num(l.ppl))return `<b class="neg">Избрани са ${n} от ${num(l.ppl)}.</b> Дели се${each}`;
   if(l.night)return n?`Дели се само между ${n===1?"избрания":"тези "+n}${each}`:`<b class="neg">Изберете кой е бил, за да се раздели сумата.</b>`;
   if(!n)return"";const same=n===L.length&&l.wk.every(w=>L.some(z=>z.id===w.id));
   return same?`Дели се на ${n===1?"1 работник":"всички "+n+" работници"}${each}`:`Дели се на: ${l.wk.map(w=>esc(wName(w.id))).join(", ")}${each}`+(wkPaid(l)||!L.length?"":` <button type="button" class="btn small" data-wkall>Раздели на всички ${L.length}</button>`)}
 function wkPaint(x){$$("#srBody [data-wkr]").forEach(tr=>{const l=x.lines[+tr.dataset.wkr],b=tr.querySelector("[data-wkcam]");if(!l||!b)return;const c=wkCam(l);
   b.textContent=eur(c)+(c<0?" (повече от цената)":"");b.classList.toggle("neg",c<0);tr.querySelector("[data-wkc]").classList.toggle("hidden",!(l.wk||[]).length);tr.querySelector("[data-wki]").innerHTML=wkInfo(l)})}
 const wkAll=l=>wkSet(l,num(l.wkS)?wList().map(w=>w.id):[]); // обикновена услуга: поравно на всички работници
-$("#srBody").addEventListener("click",e=>{const x=SR.items[SRID],b=e.target.closest("[data-wkw],[data-wknew],[data-wkall]");if(!b||!x||!payOn())return;
+$("#srBody").addEventListener("click",e=>{const x=SR.items[SRID],b=e.target.closest("[data-wkw],[data-wknew],[data-wkall],[data-wkopen]");if(!b||!x||!payOn())return;
+  if(b.hasAttribute("data-wkopen")){const k=+b.closest("[data-wkr]").dataset.wkr;WKO.add(x.lines[k]);srEditor();const n=$(`#srBody [data-wkr="${k}"] [data-wks]`);if(n)n.focus({preventScroll:true});return}
   if(b.hasAttribute("data-wknew")){wgWorkersModal(()=>srEditor());return}
   const i=+b.closest("[data-wkr]").dataset.wkr,l=x.lines[i],id=b.dataset.wkw;if(!l||wkPaid(l))return;
   if(!id)wkAll(l);else{const ids=(l.wk||[]).map(w=>w.id);wkSet(l,ids.includes(id)?ids.filter(z=>z!==id):[...ids,id])}
   srEditor();srSaveSoon();const n=$(`#srBody [data-wkr="${i}"] ${id?`[data-wkw="${id}"]`:"[data-wks]"}`);if(n)n.focus({preventScroll:true})});
-$("#srBody").addEventListener("change",e=>{const el=e.target,tr=el.closest("[data-wkr]"),x=SR.items[SRID];if(!tr||!x||!payOn()||!el.hasAttribute("data-wkn"))return;const i=+tr.dataset.wkr,l=x.lines[i];if(!l||wkPaid(l))return;
+$("#srBody").addEventListener("change",e=>{const el=e.target,tr=el.closest("[data-wkr]"),x=SR.items[SRID];if(!tr||!x||!payOn()||!(el.hasAttribute("data-wkn")||el.hasAttribute("data-wkp")))return;const i=+tr.dataset.wkr,l=x.lines[i];if(!l||wkPaid(l))return;
+  if(el.hasAttribute("data-wkp")){l.ppl=el.value;wkPaint(x);srSaveSoon();return}
   l.night=el.checked;if(l.night)wkSet(l,[]);else wkAll(l);srEditor();srSaveSoon();const n=$(`#srBody [data-wkr="${i}"] [data-wkn]`);if(n)n.focus({preventScroll:true})});
 $("#srBody").addEventListener("input",e=>{const el=e.target,tr=el.closest("[data-wkr]"),x=SR.items[SRID];if(!tr||!x||!payOn()||!el.hasAttribute("data-wks"))return;const l=x.lines[+tr.dataset.wkr];if(!l||wkPaid(l))return;
   l.wkS=Math.max(0,r2(num(el.value)||0));
@@ -7503,7 +7525,7 @@ function platformShow(P){
 }
 /* ---------- версия: показва се долу в менюто и при вход; ако сайтът е обновен, излиза лента ---------- */
 const APP_VERSION="1.0",APP_DATE="19/11/2026";
-const APP_BUILD="65"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
+const APP_BUILD="66"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
 /* „Какво ново“ — най-новата версия най-отгоре. При всяко публикуване: нов ред тук + APP_VERSION/APP_DATE.
    Пише се на езика на служителите (какво виждат/правят), не технически. */
 const CHANGELOG=[
@@ -7754,7 +7776,7 @@ const HELP=[
   ["Как се добавя ДДС?","С отметката „С ДДС“ във фактурата. Сумата остава същата и се разделя на основа и ДДС."],
   ["Как се печата оферта?","В заявката натиснете <b>Оферта</b> и изберете „Без капаро“ или „С капаро“. При капаро въвеждате сумата, а остатъкът се смята сам. Офертата не замества касова бележка или фактура. Срокът ѝ се задава в Настройки."]]},
  {id:"sr",g:"Работа",t:"Стокови разписки",tab:"sr",q:[
-  ["Как се издава?","<b>+ Нова разписка</b>, попълнете получателя, добавете перата и натиснете <b>Печат разписка</b>."],
+  ["Как се издава?","<b>+ Нова разписка</b>, попълнете получателя, добавете перата и натиснете <b>Печат разписка</b>. Ако има готови пера, пишете цена само на нужните: празните не се печатат."],
   ["Какво правят трите отметки?","<b>С данните на агенцията</b>: лого и „Доставчик“. <b>Изписва от склада</b>: намалява наличността. <b>Влиза в статистиката</b>: сумата се брои в отчетите."]]},
  {id:"wages",g:"Работа",t:"Заплати",tab:"wages",q:[
   ["Как се делят парите?","В стоковата разписка, под всяко перо, пишете колко е <b>за работниците</b>. Сумата се дели поравно на всички работници, а останалото е за камерата. На отпечатаната разписка не излиза."],
