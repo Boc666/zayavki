@@ -4996,8 +4996,9 @@ function buildSrPrint(x){
 
 /* =====================================================================
    ЗАПЛАТИ (модул pay, само „Камера“, само администратор)
-   Кой какво е свършил се пише в стоковата разписка: l.wk=[{k,id,amt}] (k — ключ на
-   тази работа), l.wkS — общо за работниците. Останалото от цената е за камерата.
+   В стоковата разписка се пише колко от перото е за работниците (l.wkS); дели се поравно на всички,
+   а при нощен труд (l.night) само на избраните. l.wk=[{k,id,amt}] е кой колко взима (k — ключ на
+   тази работа). Останалото от цената е за камерата.
    meta "payroll" → {workers:{id:{id,name,off}}, ops:{id:{…}}}, ops.t:
      adv аванс, ded удръжка → {w,date,amount,note};
      pay плащане → {w,date,from,to,gross,cash,keys:{k:сума},debts:{opId:приспаднато}}.
@@ -5017,32 +5018,39 @@ const wkCam=l=>r2((num(l.price)||0)-wkSum(l));
 function wkSet(l,ids,sum){ // дели поравно; остатъкът от стотинки отива при първите
   if(sum!==undefined)l.wkS=sum;const c=Math.round((num(l.wkS)||0)*100),n=ids.length,old=Object.fromEntries((l.wk||[]).map(x=>[x.id,x.k]));
   l.wk=ids.map((id,i)=>({k:old[id]||uid(),id,amt:(Math.floor(c/n)+(i<c%n?1:0))/100}))}
-function wkAmt(l,id,amt){const x=(l.wk||[]).find(y=>y.id===id);if(x){x.amt=amt;l.wkS=wkSum(l)}}
 const payOf=k=>Object.values(PAY.ops).find(o=>o.t==="pay"&&o.keys&&o.keys[k]!=null);
 const wkPaid=l=>!!l&&(l.wk||[]).some(x=>payOf(x.k));
 /* --- редът под перото в разписката --- */
-function wkRowHtml(x,l,i){const paid=wkPaid(l),dis=paid?"disabled":"",on=new Set((l.wk||[]).map(w=>w.id)),
-    ws=[...wList(),...(l.wk||[]).filter(w=>!wList().some(z=>z.id===w.id)).map(w=>({id:w.id,name:wName(w.id)}))];
-  return `<tr class="wkr" data-wkr="${i}"><td></td><td colspan="${x.stock?4:3}"><div class="wkb"><span>Кой го направи:</span>
-    ${ws.map(w=>`<button type="button" class="wkc${on.has(w.id)?" on":""}" data-wkw="${esc(w.id)}" aria-pressed="${on.has(w.id)}" ${dis}>${esc(w.name)}</button>`).join("")||`<button type="button" class="btn small" data-wknew>+ Добави работници</button>`}
-    ${on.size?`<span class="wkl"></span><label>За работниците <input class="ui-in" data-wks value="${numIn(l.wkS)}" placeholder="0,00" inputmode="decimal" ${dis}> €</label><span>За камерата <b data-wkcam></b></span>
-      ${on.size>1?`<span class="wkl"></span>${l.wk.map(w=>`<label>${esc(wName(w.id))} <input class="ui-in" data-wka="${esc(w.id)}" value="${numIn(w.amt)}" inputmode="decimal" ${dis}> €</label>`).join("")}`:""}`:""}
-    ${paid?`<span class="wkl"></span><span class="tag ok">заплатата по това перо е платена</span>`:""}</div></td></tr>`}
+function wkRowHtml(x,l,i){const paid=wkPaid(l),dis=paid?"disabled":"",on=new Set((l.wk||[]).map(w=>w.id)),L=wList(),
+    ws=[...L,...(l.wk||[]).filter(w=>!L.some(z=>z.id===w.id)).map(w=>({id:w.id,name:wName(w.id)}))];
+  return `<tr class="wkr" data-wkr="${i}"><td></td><td colspan="${x.stock?4:3}"><div class="wkb">${!ws.length?`<button type="button" class="btn small" data-wknew>+ Добави работници</button>`:`
+    <label>За работниците <input class="ui-in" data-wks value="${num(l.wkS)?numIn(l.wkS):""}" placeholder="0,00" inputmode="decimal" ${dis}> €</label><span data-wkc>За камерата <b data-wkcam></b></span>
+    <label class="ck"><input type="checkbox" data-wkn ${l.night?"checked":""} ${dis}> Нощен труд</label>
+    ${l.night?`<span class="wkl"></span><span>Кой беше:</span>${ws.map(w=>`<button type="button" class="wkc${on.has(w.id)?" on":""}" data-wkw="${esc(w.id)}" aria-pressed="${on.has(w.id)}" ${dis}>${esc(w.name)}</button>`).join("")}`:""}
+    <span class="wkl"></span><span data-wki></span>`}
+    ${paid?`<span class="tag ok">заплатата по това перо е платена</span>`:""}</div></td></tr>`}
+// под сумите: на колко души се дели (и предупреждение, когато при нощен труд още не е избран никой)
+function wkInfo(l){const n=(l.wk||[]).length,L=wList(),each=n?`, по ${eur(l.wk[n-1].amt)}`:"";
+  if(l.night)return n?`Дели се само между ${n===1?"избрания":"тези "+n}${each}`:`<b class="neg">Изберете кой е бил, за да се раздели сумата.</b>`;
+  if(!n)return"";const same=n===L.length&&l.wk.every(w=>L.some(z=>z.id===w.id));
+  return same?`Дели се на ${n===1?"1 работник":"всички "+n+" работници"}${each}`:`Дели се на: ${l.wk.map(w=>esc(wName(w.id))).join(", ")}${each}`+(wkPaid(l)||!L.length?"":` <button type="button" class="btn small" data-wkall>Раздели на всички ${L.length}</button>`)}
 function wkPaint(x){$$("#srBody [data-wkr]").forEach(tr=>{const l=x.lines[+tr.dataset.wkr],b=tr.querySelector("[data-wkcam]");if(!l||!b)return;const c=wkCam(l);
-  b.textContent=eur(c)+(c<0?" (повече от цената)":"");b.classList.toggle("neg",c<0)})}
-$("#srBody").addEventListener("click",e=>{const x=SR.items[SRID],b=e.target.closest("[data-wkw],[data-wknew]");if(!b||!x||!payOn())return;
+  b.textContent=eur(c)+(c<0?" (повече от цената)":"");b.classList.toggle("neg",c<0);tr.querySelector("[data-wkc]").classList.toggle("hidden",!(l.wk||[]).length);tr.querySelector("[data-wki]").innerHTML=wkInfo(l)})}
+const wkAll=l=>wkSet(l,num(l.wkS)?wList().map(w=>w.id):[]); // обикновена услуга: поравно на всички работници
+$("#srBody").addEventListener("click",e=>{const x=SR.items[SRID],b=e.target.closest("[data-wkw],[data-wknew],[data-wkall]");if(!b||!x||!payOn())return;
   if(b.hasAttribute("data-wknew")){wgWorkersModal(()=>srEditor());return}
-  const i=+b.closest("[data-wkr]").dataset.wkr,l=x.lines[i],id=b.dataset.wkw;if(!l||wkPaid(l))return;const ids=(l.wk||[]).map(w=>w.id),had=ids.length;
-  wkSet(l,ids.includes(id)?ids.filter(z=>z!==id):[...ids,id]);srEditor();srSaveSoon();
-  const n=$(`#srBody [data-wkr="${i}"] ${had?`[data-wkw="${id}"]`:"[data-wks]"}`);if(n)n.focus({preventScroll:true})});
-$("#srBody").addEventListener("input",e=>{const el=e.target,tr=el.closest("[data-wkr]"),x=SR.items[SRID];if(!tr||!x||!payOn())return;const l=x.lines[+tr.dataset.wkr];if(!l||wkPaid(l))return;
-  const v=Math.max(0,r2(num(el.value)||0));
-  if(el.hasAttribute("data-wks")){wkSet(l,l.wk.map(w=>w.id),v);tr.querySelectorAll("[data-wka]").forEach(n=>{n.value=numIn(l.wk.find(w=>w.id===n.dataset.wka).amt)})}
-  else if(el.dataset.wka){wkAmt(l,el.dataset.wka,v);tr.querySelector("[data-wks]").value=numIn(l.wkS)}else return;
+  const i=+b.closest("[data-wkr]").dataset.wkr,l=x.lines[i],id=b.dataset.wkw;if(!l||wkPaid(l))return;
+  if(!id)wkAll(l);else{const ids=(l.wk||[]).map(w=>w.id);wkSet(l,ids.includes(id)?ids.filter(z=>z!==id):[...ids,id])}
+  srEditor();srSaveSoon();const n=$(`#srBody [data-wkr="${i}"] ${id?`[data-wkw="${id}"]`:"[data-wks]"}`);if(n)n.focus({preventScroll:true})});
+$("#srBody").addEventListener("change",e=>{const el=e.target,tr=el.closest("[data-wkr]"),x=SR.items[SRID];if(!tr||!x||!payOn()||!el.hasAttribute("data-wkn"))return;const i=+tr.dataset.wkr,l=x.lines[i];if(!l||wkPaid(l))return;
+  l.night=el.checked;if(l.night)wkSet(l,[]);else wkAll(l);srEditor();srSaveSoon();const n=$(`#srBody [data-wkr="${i}"] [data-wkn]`);if(n)n.focus({preventScroll:true})});
+$("#srBody").addEventListener("input",e=>{const el=e.target,tr=el.closest("[data-wkr]"),x=SR.items[SRID];if(!tr||!x||!payOn()||!el.hasAttribute("data-wks"))return;const l=x.lines[+tr.dataset.wkr];if(!l||wkPaid(l))return;
+  l.wkS=Math.max(0,r2(num(el.value)||0));
+  if(l.night||(l.wkS&&(l.wk||[]).length))wkSet(l,(l.wk||[]).map(w=>w.id));else wkAll(l); // вече разделеното остава на същите хора
   wkPaint(x);srSaveSoon()});
 /* --- сметката за период --- */
 function payItems(S){const out=[];Object.values((S&&S.items)||{}).filter(x=>x&&srFirmOf(x)==="b").forEach(x=>(x.lines||[]).forEach(l=>(l.wk||[]).forEach(w=>
-  out.push({k:w.k,w:w.id,amt:num(w.amt)||0,date:x.date||"",sr:x.id,no:x.number,name:String(l.name||"").trim()||"—",buyer:x.buyerName||""}))));
+  out.push({k:w.k,w:w.id,amt:num(w.amt)||0,date:x.date||"",sr:x.id,no:x.number,name:(String(l.name||"").trim()||"—")+(l.night?" (нощен труд)":""),buyer:x.buyerName||""}))));
   return out.sort((a,b)=>a.date.localeCompare(b.date)||(parseInt(a.no,10)||0)-(parseInt(b.no,10)||0))}
 function payDebts(P,w,to){const done={};Object.values(P.ops).filter(o=>o.t==="pay").forEach(o=>Object.entries(o.debts||{}).forEach(([k,v])=>done[k]=r2((done[k]||0)+v)));
   return Object.values(P.ops).filter(o=>(o.t==="adv"||o.t==="ded")&&o.w===w&&o.date<=to).map(o=>({id:o.id,t:o.t,date:o.date,left:r2(o.amount-(done[o.id]||0))})).filter(o=>o.left>0).sort((a,b)=>a.date.localeCompare(b.date))}
@@ -5077,7 +5085,7 @@ function wagesPaint(){const{from,to}=WGP,c=payCalc(SR,PAY,from,to),st=(t,v)=>`<s
     ${r.before?`<div class="notice" style="margin:12px 0 0">Има неплатени ${eur(r.before)} отпреди ${bgDate(from)}. Не влизат в тази сума.</div>`:""}
     ${r.items.length?`<details class="wgd"><summary>От кои разписки</summary><table class="list"><thead><tr><th>Дата</th><th>Разписка</th><th>Услуга</th><th>Агенция</th><th class="money">Сума</th><th></th></tr></thead><tbody>
       ${r.items.map(x=>`<tr class="click" data-wgsr="${esc(x.sr)}" style="cursor:pointer"><td class="num">${bgDate(x.date)}</td><td>№ ${esc(x.no)}</td><td>${esc(x.name)}</td><td>${esc(x.buyer)}</td><td class="money">${eur(x.amt)}</td><td>${x.paid?`<span class="tag ok">платено</span>`:x.amt?"":`<span class="tag">без сума</span>`}</td></tr>`).join("")}</tbody></table></details>`:""}</div>`).join("")
-    ||`<div class="card"><div class="empty">Още няма работници. Натиснете „Работници“ и ги добавете. След това в стоковата разписка отбелязвате кой какво е направил.</div></div>`}
+    ||`<div class="card"><div class="empty">Още няма работници. Натиснете „Работници“ и ги добавете. След това в стоковата разписка пишете колко е за работниците и сумата се дели на всички.</div></div>`}
   <div class="card"><h2>Плащания, аванси и удръжки</h2><div class="wgs" style="margin:0 0 10px">${st("Платено на ръка",eur(c.cash))}${st("Дадени аванси",eur(c.advGiven))}${st("Удръжки",eur(c.dedMade))}</div>
     ${c.ops.length?`<table class="list"><thead><tr><th>Дата</th><th>Работник</th><th>Вид</th><th class="money">Сума</th><th>Бележка</th><th></th></tr></thead><tbody>
       ${c.ops.map(o=>`<tr><td class="num">${bgDate(o.date)}</td><td>${esc(wName(o.w))}</td><td>${PAY_T[o.t]||""}</td><td class="money">${eur(o.t==="pay"?o.cash:o.amount)}</td><td class="muted">${o.t==="pay"?`за ${bgDate(o.from)} – ${bgDate(o.to)}${o.gross>o.cash?`, приспаднати ${eur(r2(o.gross-o.cash))}`:""}`:esc(o.note||"")}</td><td style="text-align:right"><button type="button" class="btn small ghost" data-wgdel="${esc(o.id)}">Отмени</button></td></tr>`).join("")}</tbody></table>`:`<div class="empty">Няма записани в този период.</div>`}</div>`;
@@ -5108,7 +5116,7 @@ $("#wgOp").onclick=()=>{const L=wList();if(!L.length){toast("Първо доба
       await payWrite(P=>{P.ops[o.id]=o},PAY_T[o.t],wName(o.w)+" · "+eur(o.amount));wagesPaint();toast("Записано ✔")}}]})};
 function wgWorkersModal(after){
   const row=w=>`<div class="row" style="gap:8px;margin-bottom:8px" data-wid="${esc(w.id)}"><input class="ui-in" style="flex:1" value="${esc(w.name)}" placeholder="Име" aria-label="Име на работника"><button type="button" class="btn small ghost" data-wx>Махни</button></div>`;
-  const m=openModal({title:"Работници",body:`<div id="wgwL">${wList().map(row).join("")||row({id:uid(),name:""})}</div><button type="button" class="btn small" id="wgwA">+ Добави работник</button><p class="muted" style="margin:14px 0 0">Който махнете, няма да се предлага в новите разписки. Старите му услуги и плащания остават.</p>`,
+  const m=openModal({title:"Работници",body:`<div id="wgwL">${wList().map(row).join("")||row({id:uid(),name:""})}</div><button type="button" class="btn small" id="wgwA">+ Добави работник</button><p class="muted" style="margin:14px 0 0">Парите от обикновените услуги се делят поравно на всички тук. Който махнете, не участва в новите разписки. Старите му услуги и плащания остават.</p>`,
     actions:[{label:"Отказ"},{label:"Запази",cls:"primary",act:async()=>{const R=[...m.q("#wgwL").children].map(d=>({id:d.dataset.wid,name:d.querySelector("input").value.trim()})).filter(x=>x.name);
       const low=R.map(x=>x.name.toLowerCase());if(new Set(low).size<low.length)throw new Error("Има двама с едно и също име. Добавете фамилия.");
       const was=new Set(wList().map(w=>w.id));
@@ -7495,7 +7503,7 @@ function platformShow(P){
 }
 /* ---------- версия: показва се долу в менюто и при вход; ако сайтът е обновен, излиза лента ---------- */
 const APP_VERSION="1.0",APP_DATE="19/11/2026";
-const APP_BUILD="64"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
+const APP_BUILD="65"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
 /* „Какво ново“ — най-новата версия най-отгоре. При всяко публикуване: нов ред тук + APP_VERSION/APP_DATE.
    Пише се на езика на служителите (какво виждат/правят), не технически. */
 const CHANGELOG=[
@@ -7749,7 +7757,8 @@ const HELP=[
   ["Как се издава?","<b>+ Нова разписка</b>, попълнете получателя, добавете перата и натиснете <b>Печат разписка</b>."],
   ["Какво правят трите отметки?","<b>С данните на агенцията</b>: лого и „Доставчик“. <b>Изписва от склада</b>: намалява наличността. <b>Влиза в статистиката</b>: сумата се брои в отчетите."]]},
  {id:"wages",g:"Работа",t:"Заплати",tab:"wages",q:[
-  ["Къде се пише кой е работил?","В стоковата разписка, под всяко перо: отмятате хората и пишете колко общо е за работниците. Дели се поравно, а сумата на всеки може да се смени. На отпечатаната разписка не излиза."],
+  ["Как се делят парите?","В стоковата разписка, под всяко перо, пишете колко е <b>за работниците</b>. Сумата се дели поравно на всички работници, а останалото е за камерата. На отпечатаната разписка не излиза."],
+  ["А при нощен труд?","Слагате отметка <b>Нощен труд</b> и избирате кой е бил. Сумата се дели само между тях."],
   ["Как се плаща?","В <b>Заплати</b> изберете от коя до коя дата и натиснете <b>Плати</b> до човека. Авансите и удръжките се приспадат сами. Платеното не може да се плати втори път."],
   ["Сгреших плащане. Какво да направя?","Долу в <b>Плащания, аванси и удръжки</b> натиснете <b>Отмени</b>. Услугите пак стават неплатени."]]},
  {id:"stock",g:"Документи и склад",t:"Инвентар и склад",tab:"stock",q:[
