@@ -392,9 +392,24 @@ function run(){
   T("цветето в шапката: Милениум има свое, другите агенции остават със старото",()=>eq(E(`(()=>{const o=AG,f=S=>{const d=document.createElement("div");d.innerHTML=headHTML(S);const e=d.querySelector(".s-lily");return e?[e.classList.contains("ml2"),e.style.backgroundImage.includes(LILY.slice(0,200))]:null};try{AG={code:"tangra"};const t=f({...SETTINGS,showLily:true});AG={code:"milenium"};return [t,f({...SETTINGS,showLily:true}),f({...SETTINGS,showLily:false})]}finally{AG=o}})()`),[[false,true],[true,false],null]));
   T("прекалено дълга бележка: печатът предупреждава (не отрязва безшумно)",()=>{const v=measure(`page1(Object.assign(sampleRequests()[0],{notes:"Много дълга бележка. ".repeat(60)}),"print")`);return v.clipped.length>0?true:{info:"не е отчетено отрязване"}});
 
+  toolbarTests();
   ownerTabs().then(helpSendTests).then(archiveTests).then(show);
 }
 // асинхронни тестове: мрежата е подменена (нищо не излиза навън)
+function toolbarTests(){
+  const f=document.getElementById("app"),W=f.contentWindow,D=W.document,sec=D.getElementById("tab-ws"),hid=sec.classList.contains("hidden"),cs=(e,p)=>W.getComputedStyle(e,p);
+  G("Горната лента (Назад, Печат) на широк екран");
+  try{
+    sec.classList.remove("hidden");const tb=sec.querySelector(".toolbar");
+    f.style.width="1920px";
+    T("на 1920 px фонът и чертата стигат до двата края",()=>{const b=cs(tb,"::before"),r=tb.getBoundingClientRect(),need=Math.max(r.left-232,W.innerWidth-r.right);
+      const spread=Math.max(0,...(b.boxShadow.match(/-?[\d.]+px/g)||["0"]).map(parseFloat)),line=Math.max(0,...(b.borderImageOutset.match(/[\d.]+/g)||["0"]).map(parseFloat));
+      return need>100&&spread>=need&&line>=need?true:{info:{need,spread,line}}});
+    T("няма хоризонтално плъзгане заради лентата",()=>eq(D.documentElement.scrollWidth,D.documentElement.clientWidth));
+    f.style.width="375px";
+    T("на телефон лентата си остава същата",()=>eq(cs(tb,"::before").content,"none"));
+  }finally{f.style.width="";if(hid)sec.classList.add("hidden")}
+}
 async function TA(name,fn){let ok=false,info="";try{const r=await fn();ok=r===true;if(!ok)info=r&&r.info!==undefined?r.info:JSON.stringify(r)}catch(e){info="грешка: "+e.message}
   results.push({group,name,ok,info});
   out.insertAdjacentHTML("beforeend",`<div class="t ${ok?"ok":"bad"}"><b>${ok?"✔":"✗"}</b><div>${name.replace(/</g,"&lt;")}${ok?"":`<small>${String(info).replace(/</g,"&lt;")}</small>`}</div></div>`)}

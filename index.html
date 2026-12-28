@@ -1191,6 +1191,13 @@ html[data-theme="light"]{color-scheme:light}
 [data-theme="light"] .cal-d.we{background:var(--panel2)}
 [data-theme="light"] .cal-d.today .cal-n span{color:#fff}
 [data-theme="light"] .toolbar{background:rgba(246,244,240,.88)}
+/* широк екран: съдържанието е до 1280 px, но фонът и чертата на лентата стигат до краищата */
+@media screen and (min-width:901px){
+  .toolbar{border-bottom-color:transparent}
+  .toolbar::before{content:"";position:absolute;inset:0 0 -1px;z-index:-1;pointer-events:none;box-shadow:0 0 0 100vmax rgba(18,17,16,.86);clip-path:inset(0 -100vmax);
+    border:0 solid transparent;border-bottom-width:1px;border-image:linear-gradient(var(--border-soft),var(--border-soft)) 0 0 1/0 0 1px/0 100vmax}
+  [data-theme="light"] .toolbar::before{box-shadow:0 0 0 100vmax rgba(246,244,240,.88)}
+}
 [data-theme="light"] .brand .plate{box-shadow:0 0 0 1px rgba(31,28,24,.1),0 4px 12px rgba(31,28,24,.1)}
 [data-theme="light"] .card{box-shadow:0 1px 2px rgba(31,28,24,.04)}
 [data-theme="light"] #toast{background:#26221D;color:#F6F4F0;border-color:#26221D}
@@ -7302,7 +7309,7 @@ function platformShow(P){
 }
 /* ---------- версия: показва се долу в менюто и при вход; ако сайтът е обновен, излиза лента ---------- */
 const APP_VERSION="1.0",APP_DATE="19/11/2026";
-const APP_BUILD="59"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
+const APP_BUILD="60"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
 /* „Какво ново“ — най-новата версия най-отгоре. При всяко публикуване: нов ред тук + APP_VERSION/APP_DATE.
    Пише се на езика на служителите (какво виждат/правят), не технически. */
 const CHANGELOG=[
