@@ -130,6 +130,7 @@ table.cat{width:100%;border-collapse:collapse}
 table.cat td,table.cat th{padding:6px 6px;border-bottom:1px solid var(--border-soft);font-size:13px;text-align:left;vertical-align:middle}
 table.cat th{color:var(--text3);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;border-bottom-color:var(--border)}
 table.cat .ui-in{padding:5px 8px}
+#catBody .cn{min-width:190px}.cndc{text-align:center!important}.cndc label{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:36px;cursor:pointer}.cndl{display:flex;align-items:center;gap:8px;min-height:44px;align-self:end;cursor:pointer;font-size:14px}
 .list .btn.small+.btn.small{margin-left:3px}
 td.acts{text-align:right;white-space:nowrap;width:1%}
 /* ---------- документи ---------- */
@@ -530,15 +531,9 @@ table.svc .cb input.in{padding-right:6mm;text-align:left}
 table.svc input.in{height:5.6mm;font-size:9pt;padding:0 1.2mm;text-align:right}
 .act{display:flex;gap:1mm;justify-content:center}
 .ib{border:1px solid #cfc7bb;background:#fff;border-radius:1mm;height:5.4mm;min-width:6mm;padding:0 1.2mm;cursor:pointer;font-size:9pt;color:#4a4036;line-height:1}@media(hover:hover) and (pointer:fine){.ib:hover{background:var(--beige2)}}
-.ndb{border:0;border-bottom:1px dashed currentColor;background:none;color:#2f4377;font:600 8.4pt var(--ui);padding:0;margin-left:3mm;cursor:pointer;white-space:nowrap}
-.ndb.on{border-bottom-style:solid}.mfp .ndb{margin-left:0}
 .ndt{display:inline-block;font:600 7.6pt/1.3 var(--ui);border-radius:1mm;padding:.2mm 1.4mm;margin-left:1.5mm;white-space:nowrap;background:#f1ebdf;color:#6b4f16}
 .nds{font-weight:700}.mfp .mf-r:has(>.ndn){position:relative}.mfp .ndn{position:absolute;right:0;top:100%;font-size:7.5pt;line-height:1.1;white-space:nowrap}
 .mf .ndt{font-size:12px;padding:1px 7px;border-radius:6px;margin-left:8px}
-.mf-tot .ndb{align-self:flex-start;min-height:44px;margin:0;padding:6px 14px;font:600 14px var(--ui);border:1px solid var(--border);border-radius:var(--r-sm);background:var(--panel2);color:var(--text)}
-.ndl{display:flex;flex-direction:column;max-height:46vh;overflow:auto;border:1px solid var(--border-soft);border-radius:var(--r-sm)}
-.ndl label{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;cursor:pointer;border-bottom:1px solid var(--border-soft)}.ndl label:last-child{border-bottom:0}
-.ndl span{flex:1;min-width:0}.ndl b{white-space:nowrap;font-variant-numeric:tabular-nums}.ndl input{flex:none}
 .ib.has{background:#e7ecf7;border-color:#9fb0d6;color:#2f4377}
 .pay{display:flex;gap:6mm;margin-top:4mm;align-items:flex-start}
 .pay .pb{flex:0 0 78mm;background:var(--beige2);border:.6pt solid #d9d0c3;border-radius:1mm;padding:2mm 3mm;display:grid;grid-template-columns:auto 1fr;gap:2mm 3mm;align-items:center}
@@ -1774,17 +1769,19 @@ main>section.mx-enter .mx-axis .ev{animation:mxGrow .55s cubic-bezier(.2,.8,.2,1
   <div class="card">
     <h2>Цени по услуги</h2>
     <p class="muted"><b>Препоръчителна цена</b> се попълва при ＋ и с бутона ★ на страница 2. <b>Макс. допустима цена:</b> ако в заявка въведете по-висока единична цена, полето светва в червено и програмата предупреждава. Оставете празно, ако няма лимит.<br>Въведете вашите реални цени в евро. Те се попълват автоматично в <b>новите</b> заявки. Вече запазените заявки пазят своите цени.<br>
-    „Готови бележки“ са изборите в падащото меню <b>ℹ ▾</b> до всяка услуга. Разделяйте ги с точка и запетая „;“. Нови бележки, които напишете в заявка, се добавят тук автоматично.</p>
+    „Готови бележки“ са изборите в падащото меню <b>ℹ ▾</b> до всяка услуга. Разделяйте ги с точка и запетая „;“. Нови бележки, които напишете в заявка, се добавят тук автоматично.<br><b>Без отстъпка:</b> отметнете перата, за които процентът отстъпка в заявката да не важи. Изборът важи за новите заявки, а вече записаните не се променят.</p>
     <div class="grid" style="margin-bottom:12px">
       <label class="f">Организация на погребение или кремация, препоръчителна ЦЕНА (€)<input id="catOrg" class="ui-in money" inputmode="decimal"></label>
       <label class="f">Организация, макс. допустима цена (€)<input id="catOrgMax" class="ui-in money" inputmode="decimal" placeholder="без лимит"></label>
+      <label class="cndl"><input type="checkbox" id="catOrgNd"> Организация: без отстъпка</label>
       <label class="f">Лекарско присъствие, препоръчителна цена (€)<input id="catDoc" class="ui-in money" inputmode="decimal"></label>
       <label class="f">Лекарско присъствие, макс. допустима цена (€)<input id="catDocMax" class="ui-in money" inputmode="decimal" placeholder="без лимит"></label>
+      <label class="cndl"><input type="checkbox" id="catDocNd"> Лекар: без отстъпка</label>
       <label class="f">Некролози: ламиниране, цена за 1 брой (€)<input id="catLam" class="ui-in money" inputmode="decimal"></label>
       <label class="f">Извозване (ред 24): такса за извозването (€)<span class="muted" style="font-size:11.5px">цената на км се въвежда в ред 24 по-долу</span><input id="catTr" class="ui-in money" inputmode="decimal"></label>
     </div>
     <table class="cat">
-      <thead><tr><th>№</th><th>Наименование</th><th>Мерна ед.</th><th>Препоръчителна цена € (за ед.)</th><th>Макс. допустима цена € (за ед.)</th><th>Готови бележки (падащо меню)</th><th id="catSecTh" class="hidden">Раздел във формуляра</th></tr></thead>
+      <thead><tr><th>№</th><th>Наименование</th><th>Без отстъпка</th><th>Мерна ед.</th><th>Препоръчителна цена € (за ед.)</th><th>Макс. допустима цена € (за ед.)</th><th>Готови бележки (падащо меню)</th><th id="catSecTh" class="hidden">Раздел във формуляра</th></tr></thead>
       <tbody id="catBody"></tbody>
     </table>
     <div class="row" style="margin-top:12px"><span class="spacer"></span><button class="btn danger" id="btnResetCat">Върни оригиналните наименования</button><button class="btn primary" data-savecat>Запази каталога</button></div>
@@ -2499,7 +2496,7 @@ function newRequest(){const id=uid();PROV_NO.set(id,padNo(SETTINGS.nextNo));
     kind:"",cemetery:"",cemParcel:"",cemRow:"",cemGrave:"",ritual:"",grave:"",doubleGrave:false,digSide:"",
     ritualPlace:"",atHome:false,ritDate:"",ritDay:"",ritTime:"",notes:"",notes2:"",
     orgFee:CATALOG.orgFee,doctorOn:false,doctorFee:null,discountPct:null,advance:null,advanceDate:"",paid:false,paidDate:"",internalNotes:"",
-    lines:CATALOG.items.map(it=>emptyLine(it.no)),ws:emptyWs(),inv:emptyInv()};
+    lines:CATALOG.items.map(it=>emptyLine(it.no)),noDisc:catNoDisc(),ws:emptyWs(),inv:emptyInv()};
 }
 function normalizeRequest(r){ // за заявки, записани с по-стара версия
   // стари полета „р.“ и „гр.“ -> „Ред“ и „Гроб“
@@ -2509,7 +2506,7 @@ function normalizeRequest(r){ // за заявки, записани с по-с�
   if(CATALOG.mf&&!r.doctorOn)r.doctorFee=null; // Милениум: няма тикче — броената цена е тази, която се вижда
   if(r.ritTime)r.ritTime=String(r.ritTime).replace(":",".");
   const base=newRequest();
-  for(const k of Object.keys(base)) if(r[k]===undefined) r[k]=(k==="decCitizen"||k==="lines")?(k==="lines"?[]:""):base[k];
+  for(const k of Object.keys(base)) if(r[k]===undefined&&k!=="noDisc") r[k]=(k==="decCitizen"||k==="lines")?(k==="lines"?[]:""):base[k];
   const by=Object.fromEntries(mfLines(r).map(l=>[l.no,l]));
   r.lines=CATALOG.items.map(it=>Object.assign(emptyLine(it.no),by[it.no]||{}));
   ensureWs(r);
@@ -2532,16 +2529,9 @@ function activateLine(l,it){ // попълва цените от каталог�
   if(l.price==null&&it.price!=null)l.price=it.price;
   if(it.no===CATALOG.trNo&&l.base==null&&CATALOG.transportFee!=null)l.base=CATALOG.transportFee;
 }
-/* Пера без отстъпка: r.noDisc = [номера на пера, "org" (организация), "doc" (лекар)]. Липсва → отстъпката е върху всичко, както досега. */
+/* Пера без отстъпка: r.noDisc = [номера на пера, "org" (организация), "doc" (лекар)]. Новата заявка го взима от „Услуги и цени“; липсва → отстъпката е върху всичко. */
+const catNoDisc=()=>[...(CATALOG.orgNd?["org"]:[]),...(CATALOG.docNd?["doc"]:[]),...CATALOG.items.filter(it=>it.nd).map(it=>it.no)];
 const ndHas=(r,k)=>Array.isArray(r.noDisc)&&r.noDisc.includes(k);
-function ndList(r){const out=[]; // включените пера, от които се избира
-  if(r.orgFee)out.push({k:"org",name:CATALOG.mf?"Услуга на фирмата":"Организация",note:"",amt:r2(r.orgFee)});
-  if(r.doctorOn&&r.doctorFee)out.push({k:"doc",name:CATALOG.mf?"Лекар":"Лекарско присъствие",note:"",amt:r2(r.doctorFee)});
-  CATALOG.items.forEach((it,i)=>{const l=r.lines[i];if(l&&l.used)out.push({k:l.no,name:it.name,note:l.note||"",amt:lineAmount(l)})});
-  return out}
-const ndCount=r=>ndList(r).filter(x=>ndHas(r,x.k)).length;
-const ndBtnText=r=>{const n=ndCount(r);return n?`Без отстъпка: ${n} ${n===1?"перо":"пера"}`:"Пера без отстъпка"};
-const ndBtn=r=>`<button type="button" class="ndb${ndCount(r)?" on":""}" data-act="nodisc" title="Избери пера, за които отстъпката не важи">${ndBtnText(r)}</button>`;
 const ndTag=(r,k)=>ndHas(r,k)?`<span class="ndt">без отстъпка</span>`:""; // на екрана
 const ndStar=(r,k,c)=>c.pct>0&&c.exc>0&&ndHas(r,k)?`<span class="nds"> *</span>`:""; // на печат
 function calc(r){
@@ -2820,7 +2810,7 @@ function totalRows(r,mode,c,anyUsed){
     return row("tot","ОБЩО СУМА (€)",c.total||anyUsed?fmt(c.total):"");
   }
   return row("sub","Сума преди отстъпка (€)",fmt(c.sub),'data-t="sub"')
-    +`<tr class="sub"><td></td><td colspan="3" style="padding-left:6mm"><span class="disc">Отстъпка ${fld(r,mode,"discountPct",{list:"discount",w:"w26"})} %${ndBtn(r)}</span></td><td class="m" data-t="disc">${c.discount?"− "+fmt(c.discount):"–"}</td>${e}</tr>`
+    +`<tr class="sub"><td></td><td colspan="3" style="padding-left:6mm"><span class="disc">Отстъпка ${fld(r,mode,"discountPct",{list:"discount",w:"w26"})} %</span></td><td class="m" data-t="disc">${c.discount?"− "+fmt(c.discount):"–"}</td>${e}</tr>`
     +row("tot","ОБЩО СУМА (€)",fmt(c.total),'data-t="total"');
 }
 const sheetsHTML=r=>page1(r,"edit")+(mod("mform")?mfPage2(r,false,"edit"):page2(r,"edit"));
@@ -2898,7 +2888,6 @@ function mfPage2(r,brand,mode="print"){const E=mode!=="print",G=mfGroups(r),c=ca
   const tot=E
     ?`<div class="tot"><label class="nl">Забележка:<textarea class="in" data-k="notes2" rows="3">${esc(r.notes2||"")}</textarea></label><div class="sum"><div class="mf-r">${L2("Обща сума")}<span class="v" data-t="sub">${fmt(c.sub)}</span>${L2("€")}</div>
         <div class="mf-r">${L2("Отстъпка")}${P("discountPct",{list:"discount",w:"w22"})}${L2("%")}${L2("общо")}<span class="v" data-t="disc">${c.discount?"− "+fmt(c.discount):"–"}</span>${L2("€")}</div>
-        <div class="mf-r">${ndBtn(r)}</div>
         <div class="mf-r">${L2("Авансово изплатени")}${P("advance",{ro:Array.isArray(r.payments)})}${L2("€")}</div>
         <div class="mf-r">${L2("Доплащане в деня на ритуала")}<span class="v" data-t="rest">${fmt(c.rest)}</span>${L2("€")}</div></div>
       <div class="church">Църковните такси <b>НЕ СА ВКЛ. В ЦЕНАТА НА ДОГОВОРА</b></div></div>`
@@ -2972,7 +2961,6 @@ function mobileForm(r){
     <div class="mf-tot">
       <div><span>Сума преди отстъпка</span><b data-t="sub">${fmt(c.sub)}</b></div>
       ${L("Отстъпка %",P("discountPct",{list:"discount"}))}
-      ${ndBtn(r)}
       <div><span>Отстъпка</span><b data-t="disc">${c.discount?"− "+fmt(c.discount):"–"}</b></div>
       <div class="big"><span>Общо €</span><b data-t="total">${fmt(c.total)}</b></div>
       <div><span>Остатък €</span><b data-t="rest">${fmt(c.rest)}</b></div>
@@ -2995,7 +2983,6 @@ function refresh(){ // преизчислява сумите без да пре�
   const t=$('#sheets [data-t=total]');if(t)t.textContent=fmt(c.total);
   const ts=$('#sheets [data-t=sub]');if(ts)ts.textContent=fmt(c.sub);
   const td=$('#sheets [data-t=disc]');if(td)td.textContent=c.discount?"− "+fmt(c.discount):"–";
-  const nb=$('#sheets [data-act=nodisc]');if(nb){nb.textContent=ndBtnText(CURRENT);nb.classList.toggle("on",ndCount(CURRENT)>0)}
   const rs=$('#sheets [data-t=rest]');if(rs)rs.textContent=fmt(c.rest);
   const mn=$('#sheets [data-mirror=appName]');if(mn)mn.textContent=CURRENT.appName;
   const m40=$('#sheets [data-mirror=d40]');if(m40)m40.textContent=day40(CURRENT);
@@ -3087,7 +3074,6 @@ sheets.addEventListener("click",e=>{
   if(cb){e.preventDefault();const k=cb.dataset.for,inp=$(`#sheets [data-k="${k}"]`);
     openMenu(cb.parentElement,{items:LISTS[cb.dataset.combo],current:CURRENT[k],onPick:v=>{inp.value=v;setField(k,v);if(k==="discountPct")inp.value=numIn(CURRENT.discountPct);refresh();setDirty(true)},custom:false});return}
   const b=e.target.closest("[data-act]");if(!b)return;
-  if(b.dataset.act==="nodisc"){openNoDisc();return}
   if(b.dataset.act==="recall"){applyRecommendedAll();return}
   if(b.dataset.act==="docadd"||b.dataset.act==="docclear"){setField("doctorFee",b.dataset.act==="docadd"?CATALOG.doctorFee??0:null);renderSheets();setDirty(true);return}
   const i=+b.dataset.i,l=CURRENT.lines[i],it=CATALOG.items[i];
@@ -3103,25 +3089,13 @@ sheets.addEventListener("click",e=>{
       renderSheets();setDirty(true)}});
     if(!opts.length&&!l.item)toast("Няма активни складови артикули за това перо.",true);
     return}
-  if(b.dataset.act==="clear"){if(ndHas(CURRENT,l.no))CURRENT.noDisc=CURRENT.noDisc.filter(k=>k!==l.no);Object.assign(l,{used:false,qty:null,price:null,lam:null,lamPrice:null,base:null,necType:null,item:null},CATALOG.mf?{note:""}:null);renderSheets();setDirty(true)}
+  if(b.dataset.act==="clear"){Object.assign(l,{used:false,qty:null,price:null,lam:null,lamPrice:null,base:null,necType:null,item:null},CATALOG.mf?{note:""}:null);renderSheets();setDirty(true)}
   if(b.dataset.act==="note"){
     const items=[...new Set([...(it.presets||[]),...GENERAL_PRESETS])];
     openMenu(b,{title:"Информация към: "+it.name,items,current:l.note,custom:true,clear:!!l.note,
       onPick:v=>{l.note=v;renderSheets();setDirty(true)}});
   }
 });
-
-/* ---------------- пера без отстъпка ---------------- */
-function openNoDisc(){const r=CURRENT;if(!r)return;const L=ndList(r);
-  if(!L.length){toast("Първо добавете услуги в заявката.",true);return}
-  const m=openModal({title:"Пера без отстъпка",body:`<p style="margin:0 0 10px">Отметнете перата, за които отстъпката <b>не важи</b>.</p>
-    <div class="ndl">${L.map((x,i)=>`<label><input type="checkbox" data-nd="${i}" ${ndHas(r,x.k)?"checked":""}><span>${esc(x.name)}${x.note?` <small class="muted">${esc(x.note)}</small>`:""}</span><b>${eur(x.amt)}</b></label>`).join("")}</div>
-    <p id="ndSum" style="margin:12px 0 0"></p>`,
-    actions:[{label:"Отказ"},{label:"Готово",cls:"primary",act:()=>{if(CURRENT!==r)return;const k=pick();if(k.length)r.noDisc=k;else delete r.noDisc;renderSheets();setDirty(true)}}]});
-  const pick=()=>L.filter((x,i)=>m.q(`[data-nd="${i}"]`).checked).map(x=>x.k);
-  const sum=()=>{const c=calc({...r,noDisc:pick()}),b=r2(c.sub-c.exc);
-    m.q("#ndSum").innerHTML=c.pct?`Отстъпка ${esc(numIn(c.pct))} % върху <b>${eur(b)}</b> = <b>${eur(c.discount)}</b>. Общо: <b>${eur(c.total)}</b>`:`Отстъпката ще се смята върху <b>${eur(b)}</b>. Процентът още не е въведен.`};
-  m.el.addEventListener("change",sum);sum()}
 
 /* ---------------- препоръчителни цени ---------------- */
 function applyRecommended(i,single){
@@ -6150,9 +6124,10 @@ const catName=i=>CATALOG.mf?MF_ITEMS[i][2]:ORIGINAL_NAMES[i];
 function renderCatalog(){
   ["catLam","catTr"].forEach(x=>$("#"+x).closest("label").classList.toggle("hidden",!!CATALOG.mf)); // ламинатът и транспортът са обикновени редове
   renderCm(CATALOG.cateringModels||[]);
-  $("#catOrg").value=numIn(CATALOG.orgFee);$("#catDoc").value=numIn(CATALOG.doctorFee);$("#catLam").value=numIn(CATALOG.lamPrice);$("#catTr").value=numIn(CATALOG.transportFee);$("#catOrgMax").value=numIn(CATALOG.orgMax);$("#catDocMax").value=numIn(CATALOG.doctorMax);
+  $("#catOrg").value=numIn(CATALOG.orgFee);$("#catDoc").value=numIn(CATALOG.doctorFee);$("#catLam").value=numIn(CATALOG.lamPrice);$("#catTr").value=numIn(CATALOG.transportFee);$("#catOrgMax").value=numIn(CATALOG.orgMax);$("#catDocMax").value=numIn(CATALOG.doctorMax);$("#catOrgNd").checked=!!CATALOG.orgNd;$("#catDocNd").checked=!!CATALOG.docNd;
   $("#catBody").innerHTML=CATALOG.items.map((it,i)=>`<tr><td>${CATALOG.mf?i+1:it.no}</td>
-    <td><input class="ui-in cn" value="${esc(it.name)}"></td>
+    <td><input class="ui-in cn" value="${esc(it.name)}" title="${esc(it.name)}"></td>
+    <td class="cndc"><label><input type="checkbox" class="cnd" ${it.nd?"checked":""} aria-label="Без отстъпка: ${esc(it.name)}"></label></td>
     <td><input class="ui-in cu" value="${esc(it.unit)}" style="width:70px"></td>
     <td><input class="ui-in cp money" inputmode="decimal" value="${numIn(it.price)}" placeholder="—" style="width:100px"></td>
     <td><input class="ui-in cm money" inputmode="decimal" value="${numIn(it.max)}" placeholder="без лимит" style="width:100px"></td>
@@ -6167,7 +6142,9 @@ function renderCm(list){
 }
 function readCm(){return $$("#cmBody tr").map(tr=>({id:tr.dataset.id,name:tr.querySelector(".cmn").value.trim()||"Без име",cost:num(tr.querySelector(".cmc").value)}))}
 $("#btnAddCm").onclick=()=>{const l=readCm();l.push({id:uid(),name:"",cost:null});renderCm(l);const x=$$("#cmBody .cmn");x[x.length-1].focus()};
+function readCatNd(){$$("#catBody tr").forEach((tr,i)=>{CATALOG.items[i].nd=tr.querySelector(".cnd").checked});CATALOG.orgNd=$("#catOrgNd").checked;CATALOG.docNd=$("#catDocNd").checked}
 async function saveCatalog(){
+  readCatNd();
   CATALOG.cateringModels=readCm();
   $$("#catBody tr").forEach((tr,i)=>{const it=CATALOG.items[i];
     it.name=tr.querySelector(".cn").value.trim()||catName(i);it.unit=tr.querySelector(".cu").value.trim();
@@ -6175,7 +6152,9 @@ async function saveCatalog(){
   CATALOG.orgFee=num($("#catOrg").value);CATALOG.doctorFee=num($("#catDoc").value);CATALOG.lamPrice=num($("#catLam").value)??0;CATALOG.transportFee=num($("#catTr").value);CATALOG.orgMax=num($("#catOrgMax").value);CATALOG.doctorMax=num($("#catDocMax").value);
   const bad=CATALOG.items.filter(it=>it.max!=null&&it.price!=null&&it.price>it.max).map(it=>it.no);
   if(bad.length)alert("Внимание: препоръчителната цена е по-висока от максималната на ред(ове): "+bad.join(", ")+".");
-  await setMeta("catalog",CATALOG);audit("Запазен каталог (услуги и цени)");toast("Каталогът е запазен ✔");
+  await setMeta("catalog",CATALOG);audit("Запазен каталог (услуги и цени)");
+  if(CURRENT&&!CURRENT.updated&&!CURRENT.sample){CURRENT.noDisc=catNoDisc();renderSheets()} // отворена, още незаписана заявка
+  toast("Каталогът е запазен ✔");
 }
 $$("[data-savecat]").forEach(b=>b.onclick=saveCatalog);
 $("#btnResetCat").onclick=()=>{if(!confirm("Да върна ли оригиналните наименования? Цените и бележките се запазват."))return;
@@ -7358,7 +7337,7 @@ function platformShow(P){
 }
 /* ---------- версия: показва се долу в менюто и при вход; ако сайтът е обновен, излиза лента ---------- */
 const APP_VERSION="1.0",APP_DATE="19/11/2026";
-const APP_BUILD="62"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
+const APP_BUILD="63"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
 /* „Какво ново“ — най-новата версия най-отгоре. При всяко публикуване: нов ред тук + APP_VERSION/APP_DATE.
    Пише се на езика на служителите (какво виждат/правят), не технически. */
 const CHANGELOG=[
