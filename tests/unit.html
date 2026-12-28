@@ -53,6 +53,18 @@ function run(){
   T("стар запис: аванс без история",()=>near(E(`(()=>{const r=newRequest();r.orgFee=300;r.advance=120;return calc(r).rest})()`),180));
   T("стар запис: „платена изцяло“ → остатък 0",()=>near(E(`(()=>{const r=newRequest();r.orgFee=300;r.paid=true;return calc(r).rest})()`),0));
   T("отстъпка над 100 % се ограничава до 100",()=>near(E(`(()=>{const r=newRequest();r.orgFee=300;r.discountPct=150;return calc(r).total})()`),0));
+  const ND=`const r=newRequest(),u=(no,q,p)=>Object.assign(r.lines.find(x=>x.no===no),{used:true,qty:q,price:p});r.orgFee=200;r.doctorOn=true;r.doctorFee=50;u(1,1,300);u(2,1,450);r.discountPct=10;`;
+  T("перо без отстъпка: отстъпката е само върху останалите",()=>eq(E(`(()=>{${ND}r.noDisc=[2];const c=calc(r);return [c.sub,c.exc,c.discount,c.total]})()`),[1000,450,55,945]));
+  T("и организацията, и лекарят могат да са без отстъпка",()=>eq(E(`(()=>{${ND}r.noDisc=["org","doc"];const c=calc(r);return [c.exc,c.discount,c.total]})()`),[250,75,925]));
+  T("всички пера без отстъпка → няма отстъпка",()=>eq(E(`(()=>{${ND}r.noDisc=["org","doc",1,2];const c=calc(r);return [c.discount,c.total]})()`),[0,1000]));
+  T("неизбрано перо и изключен лекар не влияят на сметката",()=>eq(E(`(()=>{${ND}r.doctorOn=false;r.noDisc=["doc",5];const c=calc(r);return [c.exc,c.discount]})()`),[0,95]));
+  T("старите заявки (без избор) се смятат както досега",()=>eq(E(`(()=>{${ND}const c=calc(r);return [c.exc,c.discount,c.total]})()`),[0,100,900]));
+  T("на печат: звезда до перото и върху каква сума е отстъпката",()=>eq(E(`(()=>{${ND}r.noDisc=[2,"org"];const d=document.createElement("div");d.innerHTML=page2(r,"print");const x=d.textContent.replace(/\\s+/g," ");
+    return [d.querySelectorAll(".svc .nds").length,/Цена за организация \\*/.test(x),/Отстъпка 10 % върху 350,00 € \\(без редовете с \\*\\)/.test(x)]})()`),[1,true,true]));
+  T("без процент отстъпка на печат няма звезди",()=>eq(E(`(()=>{${ND}r.noDisc=[2,"org"];r.discountPct=null;return /class="nds"/.test(page2(r,"print"))})()`),false));
+  T("на екрана: бутон с броя и надпис до перото (бланка и форма)",()=>eq(E(`(()=>{${ND}r.noDisc=[2,"org"];return [page2(r,"edit"),mobileForm(r)].map(h=>[/data-act="nodisc"[^>]*>Без отстъпка: 2 пера</.test(h),(h.match(/class="ndt"/g)||[]).length])})()`),[[true,2],[true,2]]));
+  T("офертата и линкът до клиента казват кое е без отстъпка",()=>eq(E(`(()=>{${ND}r.noDisc=[2];return [offerRows(r).filter(x=>/без отстъпка/.test(x.desc)).length,/Отстъпка 10 % \\(върху 550,00 €\\)/.test(buildOfferPrint(r)),offerSnapshot(r).total,offerRows(r).reduce((a,x)=>a+x.amt,0)]})()`),[1,true,945,1000]));
+  T("списъкът за избор съдържа само включените пера",()=>eq(E(`(()=>{${ND}return ndList(r).map(x=>x.k)})()`),["org","doc",1,2]));
   T("закръгляне на стотинки (0,1 + 0,2)",()=>near(E(`(()=>{const r=newRequest();const l=r.lines.find(x=>x.no===1);Object.assign(l,{used:true,qty:1,price:0.1});
       const l2=r.lines.find(x=>x.no===2);Object.assign(l2,{used:true,qty:1,price:0.2});return calc(r).total})()`),0.3,0));
   T("редовете на офертата дават сумата преди отстъпка",()=>{const v=E(`(()=>{const r=sampleRequests()[0];return {rows:offerRows(r).reduce((s,x)=>s+x.amt,0),sub:calc(r).sub}})()`);return near(v.rows,v.sub,0.011)});
@@ -237,6 +249,10 @@ function run(){
     "САНИТАРНА ОБРАБОТКА НА ПОКОЙНИК","Цялостно обличане","Измиване","Грим","Бръснене","Тампонация за транспорт","Частично обличане","Пакетаж - разложено тяло","Подготовка на ковчег",
     "ТРАУРНИ СТОКИ И АКСЕСОАРИ","Ковчег №","Драперия №","Урна","Кръст","Пирамида","Фенер","Одеало, чаршаф, възглавница","Венец","Пиафлора","Аранжиране","Портрет А4/А3 с рамка","Некролози","Ламинат","Траур за врата","Траурен шал, кърпа","Свещи","Комплект за опело","Кетъринг №","Кетъринг №","Алкохол, Безалкохолно","Салон за раздаване общинска такса","Подреждане на салон","Частна зала"];
   for(const m of ["print","edit"])T("Милениум: страница 2 е ред по ред като хартиения договор ("+(m==="print"?"печат":"екран")+")",()=>eq(MF(`const d=document.createElement("div");d.innerHTML=mfPage2(newRequest(),false,"${m}");return [...d.querySelectorAll("[data-p2]")].map(x=>x.textContent.trim())`),PAPER));
+  T("Милениум: перо без отстъпка — сметка, екран, печат",()=>eq(MF(`const r=newRequest();r.orgFee=200;Object.assign(r.lines.find(x=>x.no===132),{used:true,qty:1,price:300});r.discountPct=10;r.noDisc=[132,"org"];
+      const e=mfPage2(r,false,"edit"),p=mfPage2(r,false),f=mobileForm(r);return [calc(r).discount,/>Без отстъпка: 2 пера</.test(e),(e.match(/class="ndt"/g)||[]).length,(p.match(/class="nds"/g)||[]).length,/\\* без отстъпка/.test(p),(f.match(/class="ndt"/g)||[]).length]`),[0,true,2,2,true,2]));
+  for(const br of [false,true])T("Милениум: с пера без отстъпка страница 2 пак е на един лист ("+(br?"с":"без")+" брандировка)",()=>eq(MF(`const r=newRequest();r.orgFee=200;r.doctorOn=true;r.doctorFee=50;for(const n of [132,133,135,124,143])Object.assign(r.lines.find(x=>x.no===n),{used:true,qty:1,price:50});r.discountPct=10;
+      const h=nd=>{r.noDisc=nd;const b=document.createElement("div");b.innerHTML=mfPage2(r,${br});document.body.appendChild(b);const s=b.querySelector(".sheet"),v=s.scrollHeight;b.remove();return v};return h([132,"org","doc"])-h([])`),0));
   T("Милениум: „Забележка“ е и на страница 2, отделно от тази на страница 1",()=>eq(MF(`const r=newRequest();r.notes="ПЪРВА";r.notes2="ВТОРА";const p=mfPage2(r,false),e=mfPage2(r,false,"edit");return [/ВТОРА/.test(p),/ПЪРВА/.test(p),/data-k="notes2"/.test(e),/data-k="notes"/.test(e)]`),[true,false,true,false]));
   T("Милениум: моделът се пише до името и излиза при печат",()=>eq(MF(`const r=newRequest(),i=CATALOG.items.findIndex(x=>x.name==="Ковчег №");Object.assign(r.lines[i],{used:true,price:250,note:"02 уши"});
       return [new RegExp('data-line="'+i+'" data-f="note" value="02 уши"').test(mfPage2(r,false,"edit")),/02 уши/.test(mfPage2(r,false)),/250,00/.test(mfPage2(r,false))]`),[true,true,true]));
