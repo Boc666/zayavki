@@ -289,6 +289,17 @@ table.list td.money,table.list td.num{white-space:nowrap}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel);border:1px solid var(--border-soft);border-radius:var(--r);margin-bottom:16px}
 .kpi{padding:18px 22px;border-right:1px solid var(--border-soft);min-width:0}
 .kpi:last-child{border-right:0}
+table.list tr.wkr td{padding-top:0;white-space:normal}table.list tr:has(+ tr.wkr) td{border-bottom:0;padding-bottom:8px}
+.wkb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--text2)}
+.wkc{border:1px solid var(--border);background:transparent;color:var(--text2);border-radius:99px;padding:6px 13px;font:500 13px var(--ui);cursor:pointer;min-height:34px}
+.wkc.on{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:600}.wkc:disabled{cursor:default;opacity:.75}
+.wkb label{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.wkb .ui-in{width:88px;text-align:right}.wkb b.neg{color:var(--warn)}
+.wkl{flex-basis:100%;height:0}
+.wgp{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:16px}.wgp .f{flex:0 1 180px;min-width:130px}
+.wgw{display:grid;grid-template-columns:1fr auto auto;gap:4px 18px;align-items:center}.wgw .wn{font-size:17px;font-weight:600;color:var(--text);min-width:0;overflow-wrap:anywhere}.wgw .due{text-align:right;font-variant-numeric:tabular-nums}.wgw .due b{font-size:20px}
+.wgw .due small{display:block;color:var(--text3);font-size:12px}.wgs{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13.5px;color:var(--text2);margin-top:10px}.wgs b{color:var(--text);font-variant-numeric:tabular-nums}
+.wgd{margin-top:12px}.wgd summary{cursor:pointer;font-size:13.5px;color:var(--text2);padding:7px 0}
+@media(max-width:560px){.wgw{grid-template-columns:1fr auto}.wgw .btn{grid-column:1/-1;min-height:44px;justify-content:center}.wgp .f{flex:1 1 130px}.wkc{min-height:40px}}
 .kpi .k{font-size:11px;font-weight:600;letter-spacing:.9px;text-transform:uppercase;color:var(--text3)}
 .kpi .v{font:600 26px/1.15 var(--ui);margin-top:8px;font-variant-numeric:tabular-nums;letter-spacing:-.4px;white-space:nowrap}
 .kpi .s{font-size:12px;color:var(--text2);margin-top:5px}
@@ -1496,6 +1507,7 @@ main>section.mx-enter .mx-axis .ev{animation:mxGrow .55s cubic-bezier(.2,.8,.2,1
     <button data-tab="dash"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>Начално табло</button>
     <button data-tab="list"><svg viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Заявки</button>
     <button data-tab="sr"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Стокови разписки</button>
+    <button data-tab="wages"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5 1.6 0 3 .5 4.1 1.3"/><circle cx="17.5" cy="17" r="4"/><path d="M17.5 15v4M16 17h3"/></svg>Заплати</button>
     <button data-tab="cal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="1.5"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="8.5" cy="14.5" r=".9"/><circle cx="12" cy="14.5" r=".9"/><circle cx="15.5" cy="14.5" r=".9"/></svg>Календар</button>
     <button data-tab="wsl"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="1"/><path d="M9 4V3h6v1M9 10.5l1.5 1.5L14 8.5M9 16.5h6"/></svg>Работни листове</button>
     <div class="nsec">Клиенти и помени</div>
@@ -1908,6 +1920,18 @@ main>section.mx-enter .mx-axis .ev{animation:mxGrow .55s cubic-bezier(.2,.8,.2,1
   <div class="card hidden" id="srPrevCard"><h2>Преглед: точно така ще се отпечата</h2><div id="srPrev"></div></div>
 </section>
 
+<!-- ================= ЗАПЛАТИ (модул pay) ================= -->
+<section id="tab-wages" class="hidden">
+  <div class="toolbar">
+    <b class="tb-title">Заплати</b>
+    <span class="spacer"></span>
+    <button class="btn" id="wgWorkers">Работници</button>
+    <button class="btn" id="wgOp">+ Аванс или удръжка</button>
+    <button class="btn dark" id="wgPrint"><svg viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="1"/><path d="M7 14h10v7H7z"/></svg>Печат</button>
+  </div>
+  <div id="wgBody"></div>
+</section>
+
 <section id="tab-necro" class="hidden">
   <div class="toolbar">
     <b class="tb-title">Некролози</b>
@@ -2234,7 +2258,7 @@ if(SITE)try{localStorage.setItem(AG_KEY,SITE)}catch(e){}
 // агенции със собствен адрес: след потвърждение на имейла или смяна на паролата (линковете водят към app.memoriox.eu) се връщат на своя адрес
 const OWN_SITES=["milenium"];
 // допълнителни модули по агенция. firm2: втора фирма (склад, стокови разписки и фактури към тях с отделна поредица); b2b: продажби на други агенции
-const AGENCY_MODS={milenium:["firm2","b2b","mform","calm","welcome","mlogo","inv2"]};
+const AGENCY_MODS={milenium:["firm2","b2b","mform","calm","welcome","mlogo","inv2","pay"]}; // pay: заплати на работниците (само камерата)
 // „тих“ вид (модул calm): без поздрав, без главни разредени етикети, иконки вместо емоджита, без анимация при отваряне
 const calmOn=()=>mod("calm");
 const calmSync=()=>document.documentElement.classList.toggle("mx-calm",calmOn());
@@ -2590,7 +2614,7 @@ function renderFirmSel(){const box=$("#firmSeg");if(!box)return;const on=mod("fi
   box.querySelectorAll("[data-firm]").forEach(b=>{const v=b.dataset.firm==="b"?"b":"",act=v===f;b.classList.toggle("on",act);b.setAttribute("aria-pressed",act);
     b.title=(v==="b"?"Склад, стокови разписки и фактури на ":"Стокови разписки и фактури на ")+firmName(v)})}
 async function setFirm(v){try{await srFlush()}catch(e){}try{localStorage.setItem(firmKey(),v==="b"?"b":"a")}catch(e){}SRID=null;renderFirmSel();
-  const vis=[...document.querySelectorAll("main > section[id^=tab-]:not(.hidden)")].map(x=>x.id.slice(4))[0];if(vis)showTab(vis);toast("Работите като: "+firmName(curFirm()))}
+  const vis=[...document.querySelectorAll("main > section[id^=tab-]:not(.hidden)")].map(x=>x.id.slice(4))[0];if(vis)showTab(vis==="wages"&&!canTab(vis)?"sr":vis);toast("Работите като: "+firmName(curFirm()))}
 const NUM_NAME={nextNo:"request",invNext:"invoice",f2Next:"invoice_b"};
 /* Милениум (модул mlogo): буквата „М“ от логото на Memoriox е първата буква на името, останалите са чертани в същия стил.
    И двете части са картинки. Не ги връщайте към вграден SVG с преливка (url(#…)): при печат екранът е скрит и Chrome/Edge не намират
@@ -3390,10 +3414,10 @@ function showTab(name){
   $$("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===(navOf[name]||name)));
   if(name!=="ws")wsFlush();if(name!=="inv")invFlush();if(name!=="sr")srFlush();
   closeModal();
-  ["dash","list","wsl","clients","partners","fin","edit","catalog","stock","stats","costs","fridge","showcase","settings","ws","inv","sr","necro","users","files","days40","cal"].forEach(t=>$("#tab-"+t).classList.toggle("hidden",t!==name));
+  ["dash","list","wsl","clients","partners","fin","edit","catalog","stock","stats","costs","fridge","showcase","settings","ws","inv","sr","wages","necro","users","files","days40","cal"].forEach(t=>$("#tab-"+t).classList.toggle("hidden",t!==name));
   if(name==="files")renderDocs();if(name==="days40"){renderDays40();renderPomeni()}if(name==="cal")renderCal();if(name==="partners")renderPartners();
   if(name==="stock")renderStock();if(name==="users")renderUsers();
-  if(name==="stats")renderStats();if(name==="costs")renderCosts();if(name==="fridge")renderFridge();if(name==="showcase")renderShowcase();if(name==="necro")renderNecro();if(name==="sr")renderSr();
+  if(name==="stats")renderStats();if(name==="costs")renderCosts();if(name==="fridge")renderFridge();if(name==="showcase")renderShowcase();if(name==="necro")renderNecro();if(name==="sr")renderSr();if(name==="wages")renderWages();
   if(name==="dash")renderDash();if(name==="wsl")renderWsl();if(name==="clients")renderClients();if(name==="fin")renderFin();
   if(name==="list")renderList();if(name==="catalog")renderCatalog();if(name==="settings")renderSettings();
   if(name==="edit"&&!CURRENT)openRequest(newRequest(),true);
@@ -4784,7 +4808,7 @@ async function srForStats(){try{await srFlush();const v=await getMeta("receipts"
 const srIssuedAny=x=>x.lines.some(l=>l.issued&&l.issued.qty>0)||x.orphans.length>0;
 async function renderSr(){await srFlush();await srLoad();
   if(SRID&&!SR.items[SRID])SRID=null;
-  const ed=can("docs","edit"),one=!!SRID;
+  if(payOn())await payLoad();const ed=can("docs","edit"),one=!!SRID;
   $("#srBack").classList.toggle("hidden",!one);$("#srState").classList.toggle("hidden",!one);$("#srPrint").classList.toggle("hidden",!one);
   $("#srDel").classList.toggle("hidden",!one||!ed);
   $("#srRep").classList.toggle("hidden",!!one||!mod("b2b"));
@@ -4805,10 +4829,12 @@ $("#srNew").onclick=async()=>{if(!needEdit("docs","издаване на сто�
 $("#srBack").onclick=async()=>{await srFlush();SRID=null;renderSr()};
 $("#srBody").addEventListener("click",e=>{const tr=e.target.closest("[data-open]");if(tr){SRID=tr.dataset.open;renderSr();return}
   const u=e.target.closest("[data-unlink]");if(u&&SRID){const tr2=u.closest("tr"),inp=tr2&&tr2.querySelector('[data-f="name"]');const l=inp&&SR.items[SRID].lines[+inp.dataset.l];if(l){l.item="";srEditor();srSaveSoon()}return}
-  const b=e.target.closest("[data-del]");if(b&&SRID){const x=SR.items[SRID],l=x.lines.splice(+b.dataset.del,1)[0];
+  const b=e.target.closest("[data-del]");if(b&&SRID){const x=SR.items[SRID];if(wkPaid(x.lines[+b.dataset.del])){toast("По това перо вече е платена заплата. Първо отменете плащането в „Заплати“.",true);return}
+    const l=x.lines.splice(+b.dataset.del,1)[0];
     if(l&&l.issued&&l.issued.qty>0)x.orphans.push(l.issued); // изписаното се връща при следващия печат
     srEditor();srSaveSoon()}});
 $("#srDel").onclick=async()=>{if(!SRID||!needEdit("docs","изтриване на стокови разписки"))return;const x=SR.items[SRID];
+  if(payOn())await payLoad();if((x.lines||[]).some(wkPaid)){alert("По тази разписка вече е платена заплата. Първо отменете плащането в „Заплати“.");return}
   const back=srIssuedAny(x);
   if(x.inv&&String(x.inv.number||"").trim()&&!confirm(`Към тази разписка има издадена фактура № ${x.inv.number}. Фактурата ще изчезне от справките за счетоводителя. Сигурни ли сте?`))return;
   if(!confirm(`Да изтрия ли стокова разписка № ${x.number}? Това не може да се върне.`+(back?"\n\nИзписаната по нея стока ще бъде върната в склада.":"")))return;
@@ -4817,7 +4843,7 @@ $("#srDel").onclick=async()=>{if(!SRID||!needEdit("docs","изтриване н�
 $("#srInv").onclick=openSrInvoice;
 $("#srPrint").onclick=async()=>{if(!SRID||!needEdit("docs","издаване на стокови разписки"))return;const x=SR.items[SRID];
   x.lines.forEach(l=>{if(!(String(l.name||"").trim()||num(l.price)||l.item)&&l.issued&&l.issued.qty>0)x.orphans.push(l.issued)});
-  x.lines=x.lines.filter(l=>String(l.name||"").trim()||num(l.price)||l.item);
+  x.lines=x.lines.filter(l=>String(l.name||"").trim()||num(l.price)||l.item||(l.wk||[]).length);
   if(!x.lines.length){toast("Добавете поне едно перо с цена.",true);x.lines=[{name:"",price:null,item:"",qty:1}];srEditor();return}
   if(x.stock){const bad=x.lines.findIndex(l=>l.item&&!(num(l.qty)>0));if(bad>=0){alert("Невалидно количество на ред "+(bad+1)+".");return}}
   x.number=String(x.number||"").trim()||srNextNo();
@@ -4852,7 +4878,7 @@ function srEditor(){
     <td><input class="ui-in" data-l="${i}" data-f="name" value="${esc(l.name||"")}" placeholder="${x.stock?"напр. Ковчег или Маса":"напр. Маса"}" autocomplete="off" ${dis}>${x.stock&&l.item?srLinkTag(l,ed):""}${st(l)}</td>
     ${x.stock?`<td><input class="ui-in" data-l="${i}" data-f="qty" value="${l.item?numIn(l.qty??1):""}" ${l.item?"":"disabled"} inputmode="decimal" style="text-align:right" ${dis}></td>`:""}
     <td><input class="ui-in" data-l="${i}" data-f="price" value="${numIn(l.price)}" placeholder="0,00" inputmode="decimal" style="text-align:right" ${dis}></td>
-    <td>${ed?`<button type="button" class="btn small ghost" data-del="${i}" title="Махни перото">✕</button>`:""}</td></tr>`).join("")||`<tr><td colspan="${x.stock?5:4}" class="empty">Още няма пера.</td></tr>`}</tbody>
+    <td>${ed?`<button type="button" class="btn small ghost" data-del="${i}" title="Махни перото">✕</button>`:""}</td></tr>${payOn()?wkRowHtml(x,l,i):""}`).join("")||`<tr><td colspan="${x.stock?5:4}" class="empty">Още няма пера.</td></tr>`}</tbody>
   <tfoot><tr><td></td><td ${x.stock?'colspan="2"':""} style="text-align:right"><b>Общо:</b></td><td style="text-align:right"><b id="srSum">${eur(srTotal(x))}</b></td><td></td></tr>
   ${x.stats?`<tr><td></td><td ${x.stock?'colspan="2"':""} style="text-align:right" class="muted">Покупна цена / печалба:</td><td style="text-align:right" class="muted" id="srProfit">${srProfitTxt(x)}</td><td></td></tr>`:""}</tfoot></table>
   ${ed?`<div class="row" style="margin-top:10px;gap:10px;flex-wrap:wrap"><button type="button" class="btn primary small" id="srAdd">+ Добави перо</button><span class="muted" style="font-size:12px">Enter в полето за цена добавя нов ред</span></div>`:""}
@@ -4862,7 +4888,7 @@ function srEditor(){
   srPreview();
 }
 const srProfitTxt=x=>{const c=srCalc(x);return `${eur(c.expenses)} / <b class="${c.profit<0?"neg":"pos"}">${eur(c.profit)}</b>`};
-function srPreview(){const x=SR.items[SRID];if(!x)return;$("#srPrev").innerHTML=buildSrPrint(x);const t=$("#srSum");if(t)t.textContent=eur(srTotal(x));const p=$("#srProfit");if(p)p.innerHTML=srProfitTxt(x)}
+function srPreview(){const x=SR.items[SRID];if(!x)return;$("#srPrev").innerHTML=buildSrPrint(x);const t=$("#srSum");if(t)t.textContent=eur(srTotal(x));const p=$("#srProfit");if(p)p.innerHTML=srProfitTxt(x);wkPaint(x)}
 $("#srBody").addEventListener("input",e=>{const el=e.target,x=SR.items[SRID];if(!x||el.tagName==="SELECT"||el.type==="checkbox")return;
   if(el.dataset.s){x[el.dataset.s]=el.value;if(el.dataset.s==="number")$("#srTitle").textContent="Стокова разписка № "+el.value}
   else if(el.dataset.l!=null){const l=x.lines[+el.dataset.l];if(!l)return;const f=el.dataset.f;l[f]=f==="price"||f==="qty"?num(el.value):el.value;
@@ -4967,6 +4993,136 @@ function buildSrPrint(x){
     <div class="inv-foot"><span>Получил:<span class="sl"></span></span><span>Предал:<span class="sl"></span><small>${esc(x.author||"")}</small></span></div>
   </div>`;
 }
+
+/* =====================================================================
+   ЗАПЛАТИ (модул pay, само „Камера“, само администратор)
+   Кой какво е свършил се пише в стоковата разписка: l.wk=[{k,id,amt}] (k — ключ на
+   тази работа), l.wkS — общо за работниците. Останалото от цената е за камерата.
+   meta "payroll" → {workers:{id:{id,name,off}}, ops:{id:{…}}}, ops.t:
+     adv аванс, ded удръжка → {w,date,amount,note};
+     pay плащане → {w,date,from,to,gross,cash,keys:{k:сума},debts:{opId:приспаднато}}.
+   Една работа е платена точно когато ключът ѝ е в някое плащане → не се плаща два пъти.
+   ===================================================================== */
+let PAY={workers:{},ops:{}},WGP=null;
+const payOn=()=>mod("pay")&&curFirm()==="b"&&isAdmin();
+function payNorm(v){v=isObj(v)?v:{};if(!isObj(v.workers))v.workers={};if(!isObj(v.ops))v.ops={};return v}
+async function payLoad(){try{PAY=payNorm(await getMeta("payroll",null));return true}catch(e){toast("Заплатите не се заредиха: "+e.message,true);return false}}
+// всяка промяна: първо прочитаме последното записано, после променяме и пишем
+async function payWrite(fn,what,details){const P=payNorm(await getMeta("payroll",null));fn(P);await setMeta("payroll",P);PAY=P;audit(what,details)} // при неуспешен запис на екрана остава старото
+const wName=id=>(PAY.workers[id]||{}).name||"(изтрит работник)";
+const wList=()=>Object.values(PAY.workers).filter(w=>!w.off).sort((a,b)=>a.name.localeCompare(b.name,"bg"));
+/* --- кой го е направил: сметки по едно перо --- */
+const wkSum=l=>r2((l.wk||[]).reduce((s,x)=>s+(num(x.amt)||0),0));
+const wkCam=l=>r2((num(l.price)||0)-wkSum(l));
+function wkSet(l,ids,sum){ // дели поравно; остатъкът от стотинки отива при първите
+  if(sum!==undefined)l.wkS=sum;const c=Math.round((num(l.wkS)||0)*100),n=ids.length,old=Object.fromEntries((l.wk||[]).map(x=>[x.id,x.k]));
+  l.wk=ids.map((id,i)=>({k:old[id]||uid(),id,amt:(Math.floor(c/n)+(i<c%n?1:0))/100}))}
+function wkAmt(l,id,amt){const x=(l.wk||[]).find(y=>y.id===id);if(x){x.amt=amt;l.wkS=wkSum(l)}}
+const payOf=k=>Object.values(PAY.ops).find(o=>o.t==="pay"&&o.keys&&o.keys[k]!=null);
+const wkPaid=l=>!!l&&(l.wk||[]).some(x=>payOf(x.k));
+/* --- редът под перото в разписката --- */
+function wkRowHtml(x,l,i){const paid=wkPaid(l),dis=paid?"disabled":"",on=new Set((l.wk||[]).map(w=>w.id)),
+    ws=[...wList(),...(l.wk||[]).filter(w=>!wList().some(z=>z.id===w.id)).map(w=>({id:w.id,name:wName(w.id)}))];
+  return `<tr class="wkr" data-wkr="${i}"><td></td><td colspan="${x.stock?4:3}"><div class="wkb"><span>Кой го направи:</span>
+    ${ws.map(w=>`<button type="button" class="wkc${on.has(w.id)?" on":""}" data-wkw="${esc(w.id)}" aria-pressed="${on.has(w.id)}" ${dis}>${esc(w.name)}</button>`).join("")||`<button type="button" class="btn small" data-wknew>+ Добави работници</button>`}
+    ${on.size?`<span class="wkl"></span><label>За работниците <input class="ui-in" data-wks value="${numIn(l.wkS)}" placeholder="0,00" inputmode="decimal" ${dis}> €</label><span>За камерата <b data-wkcam></b></span>
+      ${on.size>1?`<span class="wkl"></span>${l.wk.map(w=>`<label>${esc(wName(w.id))} <input class="ui-in" data-wka="${esc(w.id)}" value="${numIn(w.amt)}" inputmode="decimal" ${dis}> €</label>`).join("")}`:""}`:""}
+    ${paid?`<span class="wkl"></span><span class="tag ok">заплатата по това перо е платена</span>`:""}</div></td></tr>`}
+function wkPaint(x){$$("#srBody [data-wkr]").forEach(tr=>{const l=x.lines[+tr.dataset.wkr],b=tr.querySelector("[data-wkcam]");if(!l||!b)return;const c=wkCam(l);
+  b.textContent=eur(c)+(c<0?" (повече от цената)":"");b.classList.toggle("neg",c<0)})}
+$("#srBody").addEventListener("click",e=>{const x=SR.items[SRID],b=e.target.closest("[data-wkw],[data-wknew]");if(!b||!x||!payOn())return;
+  if(b.hasAttribute("data-wknew")){wgWorkersModal(()=>srEditor());return}
+  const i=+b.closest("[data-wkr]").dataset.wkr,l=x.lines[i],id=b.dataset.wkw;if(!l||wkPaid(l))return;const ids=(l.wk||[]).map(w=>w.id),had=ids.length;
+  wkSet(l,ids.includes(id)?ids.filter(z=>z!==id):[...ids,id]);srEditor();srSaveSoon();
+  const n=$(`#srBody [data-wkr="${i}"] ${had?`[data-wkw="${id}"]`:"[data-wks]"}`);if(n)n.focus({preventScroll:true})});
+$("#srBody").addEventListener("input",e=>{const el=e.target,tr=el.closest("[data-wkr]"),x=SR.items[SRID];if(!tr||!x||!payOn())return;const l=x.lines[+tr.dataset.wkr];if(!l||wkPaid(l))return;
+  const v=Math.max(0,r2(num(el.value)||0));
+  if(el.hasAttribute("data-wks")){wkSet(l,l.wk.map(w=>w.id),v);tr.querySelectorAll("[data-wka]").forEach(n=>{n.value=numIn(l.wk.find(w=>w.id===n.dataset.wka).amt)})}
+  else if(el.dataset.wka){wkAmt(l,el.dataset.wka,v);tr.querySelector("[data-wks]").value=numIn(l.wkS)}else return;
+  wkPaint(x);srSaveSoon()});
+/* --- сметката за период --- */
+function payItems(S){const out=[];Object.values((S&&S.items)||{}).filter(x=>x&&srFirmOf(x)==="b").forEach(x=>(x.lines||[]).forEach(l=>(l.wk||[]).forEach(w=>
+  out.push({k:w.k,w:w.id,amt:num(w.amt)||0,date:x.date||"",sr:x.id,no:x.number,name:String(l.name||"").trim()||"—",buyer:x.buyerName||""}))));
+  return out.sort((a,b)=>a.date.localeCompare(b.date)||(parseInt(a.no,10)||0)-(parseInt(b.no,10)||0))}
+function payDebts(P,w,to){const done={};Object.values(P.ops).filter(o=>o.t==="pay").forEach(o=>Object.entries(o.debts||{}).forEach(([k,v])=>done[k]=r2((done[k]||0)+v)));
+  return Object.values(P.ops).filter(o=>(o.t==="adv"||o.t==="ded")&&o.w===w&&o.date<=to).map(o=>({id:o.id,t:o.t,date:o.date,left:r2(o.amount-(done[o.id]||0))})).filter(o=>o.left>0).sort((a,b)=>a.date.localeCompare(b.date))}
+function payCalc(S,P,from,to){const all=payItems(S),paid=new Set(Object.values(P.ops).filter(o=>o.t==="pay").flatMap(o=>Object.keys(o.keys||{}))),
+    inP=d=>d>=from&&d<=to,sum=(a,f)=>r2(a.reduce((s,x)=>s+f(x),0)),ops=Object.values(P.ops).filter(o=>inP(o.date));
+  const ids=new Set([...Object.values(P.workers).filter(w=>!w.off).map(w=>w.id),...all.filter(x=>inP(x.date)||!paid.has(x.k)).map(x=>x.w),...ops.map(o=>o.w)]);
+  const rows=[...ids].map(id=>{const mine=all.filter(x=>x.w===id),its=mine.filter(x=>inP(x.date)).map(x=>({...x,paid:paid.has(x.k)})),open=its.filter(x=>!x.paid),D=payDebts(P,id,to),
+      earned=sum(its,x=>x.amt),un=sum(open,x=>x.amt),adv=sum(D.filter(d=>d.t==="adv"),d=>d.left),ded=sum(D.filter(d=>d.t==="ded"),d=>d.left),net=r2(un-adv-ded);
+    return{id,name:(P.workers[id]||{}).name||"(изтрит работник)",n:its.length,items:its,earned,settled:r2(earned-un),un,adv,ded,due:Math.max(0,net),carry:Math.max(0,r2(-net)),before:sum(mine.filter(x=>x.date<from&&!paid.has(x.k)),x=>x.amt)}})
+    .sort((a,b)=>a.name.localeCompare(b.name,"bg"));
+  const lines=Object.values((S&&S.items)||{}).filter(x=>x&&srFirmOf(x)==="b"&&inP(x.date||"")).flatMap(x=>(x.lines||[]).filter(l=>(l.wk||[]).length));
+  const of=(t,f)=>sum(ops.filter(o=>o.t===t),f);
+  return{rows,ops:ops.sort((a,b)=>b.date.localeCompare(a.date)),earned:sum(rows,r=>r.earned),due:sum(rows,r=>r.due),cam:sum(lines,wkCam),cash:of("pay",o=>o.cash),advGiven:of("adv",o=>o.amount),dedMade:of("ded",o=>o.amount)}}
+function payMake(S,P,w,from,to,date){const r=payCalc(S,P,from,to).rows.find(x=>x.id===w),open=r?r.items.filter(x=>!x.paid):[];if(!r||!(r.un>0))return null;
+  let left=r.un;const debts={};for(const d of payDebts(P,w,to)){const t=Math.min(left,d.left);if(t>0){debts[d.id]=r2(t);left=r2(left-t)}}
+  return{id:uid(),t:"pay",w,date,from,to,gross:r.un,cash:left,keys:Object.fromEntries(open.map(x=>[x.k,x.amt])),debts}}
+/* --- екран --- */
+const PAY_T={pay:"Заплата",adv:"Аванс",ded:"Удръжка"};
+const payMonth=k=>{const n=new Date(),d=new Date(n.getFullYear(),n.getMonth()+k,1),e=new Date(n.getFullYear(),n.getMonth()+k+1,0),f=x=>x.getFullYear()+"-"+p2(x.getMonth()+1)+"-"+p2(x.getDate());return{from:f(d),to:f(e)}};
+async function renderWages(){if(!WGP)WGP=payMonth(0);await srFlush();await srLoad();await payLoad();wagesPaint()}
+function wagesPaint(){const{from,to}=WGP,c=payCalc(SR,PAY,from,to),st=(t,v)=>`<span>${t} <b>${v}</b></span>`;
+  $("#wgBody").innerHTML=`<div class="wgp"><label class="f">От<input class="ui-in" type="date" id="wgF" value="${from}"></label><label class="f">До<input class="ui-in" type="date" id="wgT" value="${to}"></label>
+      <button type="button" class="btn" data-wgm="0">Този месец</button><button type="button" class="btn" data-wgm="-1">Миналия месец</button></div>
+  ${from>to?`<div class="notice">Началната дата е след крайната.</div>`:""}
+  <div class="kpis"><div class="kpi"><div class="k">Изработено</div><div class="v">${eur(c.earned)}</div><div class="s">дял на работниците</div></div>
+    <div class="kpi lead"><div class="k">За плащане</div><div class="v">${eur(c.due)}</div><div class="s">след аванси и удръжки</div></div>
+    <div class="kpi"><div class="k">Платено на ръка</div><div class="v">${eur(c.cash)}</div><div class="s">заплати, платени в периода</div></div>
+    <div class="kpi"><div class="k">За камерата</div><div class="v">${eur(c.cam)}</div><div class="s">от същите услуги</div></div></div>
+  ${c.rows.map(r=>`<div class="card"><div class="wgw"><div class="wn" role="heading" aria-level="3">${esc(r.name)}</div><div class="due"><b>${eur(r.due)}</b><small>за получаване</small></div>
+      <button type="button" class="btn ${r.due>0?"primary":""}" data-wgpay="${esc(r.id)}" ${r.un>0?"":"disabled"}>${r.un>0?(r.due>0?"Плати":"Приспадни"):r.settled>0?"Платено":"Няма за плащане"}</button></div>
+    <div class="wgs">${st("Услуги",r.n)}${st("Изработено",eur(r.earned))}${r.settled?st("Вече уредено",eur(r.settled)):""}${r.adv?st("Аванси","− "+eur(r.adv)):""}${r.ded?st("Удръжки","− "+eur(r.ded)):""}${r.carry?st("Остава за приспадане следващия път",eur(r.carry)):""}</div>
+    ${r.before?`<div class="notice" style="margin:12px 0 0">Има неплатени ${eur(r.before)} отпреди ${bgDate(from)}. Не влизат в тази сума.</div>`:""}
+    ${r.items.length?`<details class="wgd"><summary>От кои разписки</summary><table class="list"><thead><tr><th>Дата</th><th>Разписка</th><th>Услуга</th><th>Агенция</th><th class="money">Сума</th><th></th></tr></thead><tbody>
+      ${r.items.map(x=>`<tr class="click" data-wgsr="${esc(x.sr)}" style="cursor:pointer"><td class="num">${bgDate(x.date)}</td><td>№ ${esc(x.no)}</td><td>${esc(x.name)}</td><td>${esc(x.buyer)}</td><td class="money">${eur(x.amt)}</td><td>${x.paid?`<span class="tag ok">платено</span>`:x.amt?"":`<span class="tag">без сума</span>`}</td></tr>`).join("")}</tbody></table></details>`:""}</div>`).join("")
+    ||`<div class="card"><div class="empty">Още няма работници. Натиснете „Работници“ и ги добавете. След това в стоковата разписка отбелязвате кой какво е направил.</div></div>`}
+  <div class="card"><h2>Плащания, аванси и удръжки</h2><div class="wgs" style="margin:0 0 10px">${st("Платено на ръка",eur(c.cash))}${st("Дадени аванси",eur(c.advGiven))}${st("Удръжки",eur(c.dedMade))}</div>
+    ${c.ops.length?`<table class="list"><thead><tr><th>Дата</th><th>Работник</th><th>Вид</th><th class="money">Сума</th><th>Бележка</th><th></th></tr></thead><tbody>
+      ${c.ops.map(o=>`<tr><td class="num">${bgDate(o.date)}</td><td>${esc(wName(o.w))}</td><td>${PAY_T[o.t]||""}</td><td class="money">${eur(o.t==="pay"?o.cash:o.amount)}</td><td class="muted">${o.t==="pay"?`за ${bgDate(o.from)} – ${bgDate(o.to)}${o.gross>o.cash?`, приспаднати ${eur(r2(o.gross-o.cash))}`:""}`:esc(o.note||"")}</td><td style="text-align:right"><button type="button" class="btn small ghost" data-wgdel="${esc(o.id)}">Отмени</button></td></tr>`).join("")}</tbody></table>`:`<div class="empty">Няма записани в този период.</div>`}</div>`;
+  $("#wgF").onchange=$("#wgT").onchange=()=>{const f=$("#wgF").value,t=$("#wgT").value;if(f&&t){WGP={from:f,to:t};wagesPaint()}}}
+$("#wgBody").addEventListener("click",e=>{const q=s=>e.target.closest(s);let b;
+  if(b=q("[data-wgm]")){WGP=payMonth(+b.dataset.wgm);wagesPaint()}
+  else if(b=q("[data-wgpay]"))wgPayModal(b.dataset.wgpay);
+  else if(b=q("[data-wgdel]"))wgUndo(b.dataset.wgdel);
+  else if(b=q("[data-wgsr]")){SRID=b.dataset.wgsr;showTab("sr")}});
+function wgPayModal(w){const{from,to}=WGP,z=payMake(SR,PAY,w,from,to,todayISO());if(!z)return;
+  const D=payDebts(PAY,w,to).filter(d=>z.debts[d.id]),part=t=>r2(D.filter(d=>d.t===t).reduce((s,d)=>s+z.debts[d.id],0)),A=part("adv"),U=part("ded"),row=(t,v,b)=>`<tr><td>${b?`<b>${t}</b>`:t}</td><td class="money">${b?`<b>${v}</b>`:v}</td></tr>`;
+  openModal({title:"Заплата на "+wName(w),body:`<p class="muted" style="margin-top:0">За периода ${bgDate(from)} – ${bgDate(to)}</p><table class="list" style="display:table"><tbody>${row("Изработено, неплатено",eur(z.gross))}${A?row("Приспада се аванс","− "+eur(A)):""}${U?row("Удръжки","− "+eur(U)):""}${row("Дава се на ръка",eur(z.cash),1)}</tbody></table>
+      <label class="f" style="margin-top:14px;max-width:200px">Дата на плащане<input class="ui-in" type="date" id="wgpD" value="${todayISO()}"></label>`,
+    actions:[{label:"Отказ"},{label:"Отбележи като платено",cls:"primary",act:async m=>{const d=m.q("#wgpD").value;if(!d)throw new Error("Изберете дата.");
+      await srFlush();await srLoad();await payWrite(P=>{const n=payMake(SR,P,w,from,to,d);if(!n||n.cash!==z.cash||n.gross!==z.gross)throw new Error("Сметката се е променила междувременно. Затворете и отворете пак.");P.ops[n.id]=n},"Платена заплата",wName(w)+" · "+eur(z.cash));
+      wagesPaint();toast("Заплатата е отбелязана като платена ✔")}}]})}
+async function wgUndo(id){const o=PAY.ops[id];if(!o)return;
+  if(o.t!=="pay"&&Object.values(PAY.ops).some(p=>p.t==="pay"&&p.debts&&p.debts[id])){alert("Тази сума вече е приспадната от заплата. Първо отменете плащането на заплатата.");return}
+  if(!confirm(`Да отменя ли: ${PAY_T[o.t]}, ${wName(o.w)}, ${eur(o.t==="pay"?o.cash:o.amount)}?`+(o.t==="pay"?"\n\nУслугите пак ще станат неплатени.":"")))return;
+  try{await payWrite(P=>{if(o.t!=="pay"&&Object.values(P.ops).some(p=>p.debts&&p.debts[id]))throw new Error("сумата вече е приспадната от заплата.");delete P.ops[id]},"Отменено в заплати",PAY_T[o.t]+" · "+wName(o.w)+" · "+eur(o.t==="pay"?o.cash:o.amount));wagesPaint();toast("Отменено")}catch(e){toast("Не е отменено: "+e.message,true)}}
+$("#wgOp").onclick=()=>{const L=wList();if(!L.length){toast("Първо добавете работници.",true);wgWorkersModal(wagesPaint);return}
+  openModal({title:"Аванс или удръжка",body:`<div class="grid"><label class="f">Вид<select class="ui-in" id="wgoT"><option value="adv">Аванс (дадени пари предварително)</option><option value="ded">Удръжка</option></select></label>
+      <label class="f">Работник<select class="ui-in" id="wgoW">${L.map(w=>`<option value="${esc(w.id)}">${esc(w.name)}</option>`).join("")}</select></label>
+      <label class="f">Сума (€)<input class="ui-in" id="wgoA" inputmode="decimal" placeholder="0,00"></label><label class="f">Дата<input class="ui-in" type="date" id="wgoD" value="${todayISO()}"></label>
+      <label class="f full">Бележка<input class="ui-in" id="wgoN" placeholder="по желание"></label></div><p class="muted" style="margin:12px 0 0">Приспада се сама от следващата заплата.</p>`,
+    actions:[{label:"Отказ"},{label:"Запиши",cls:"primary",act:async m=>{const a=num(m.q("#wgoA").value),o={id:uid(),t:m.q("#wgoT").value,w:m.q("#wgoW").value,date:m.q("#wgoD").value,amount:r2(a||0),note:m.q("#wgoN").value.trim()};
+      if(!(o.amount>0))throw new Error("Въведете сума.");if(!o.date)throw new Error("Изберете дата.");
+      await payWrite(P=>{P.ops[o.id]=o},PAY_T[o.t],wName(o.w)+" · "+eur(o.amount));wagesPaint();toast("Записано ✔")}}]})};
+function wgWorkersModal(after){
+  const row=w=>`<div class="row" style="gap:8px;margin-bottom:8px" data-wid="${esc(w.id)}"><input class="ui-in" style="flex:1" value="${esc(w.name)}" placeholder="Име" aria-label="Име на работника"><button type="button" class="btn small ghost" data-wx>Махни</button></div>`;
+  const m=openModal({title:"Работници",body:`<div id="wgwL">${wList().map(row).join("")||row({id:uid(),name:""})}</div><button type="button" class="btn small" id="wgwA">+ Добави работник</button><p class="muted" style="margin:14px 0 0">Който махнете, няма да се предлага в новите разписки. Старите му услуги и плащания остават.</p>`,
+    actions:[{label:"Отказ"},{label:"Запази",cls:"primary",act:async()=>{const R=[...m.q("#wgwL").children].map(d=>({id:d.dataset.wid,name:d.querySelector("input").value.trim()})).filter(x=>x.name);
+      const low=R.map(x=>x.name.toLowerCase());if(new Set(low).size<low.length)throw new Error("Има двама с едно и също име. Добавете фамилия.");
+      const was=new Set(wList().map(w=>w.id));
+      await payWrite(P=>{R.forEach(x=>{P.workers[x.id]={...P.workers[x.id],id:x.id,name:x.name,off:false}});was.forEach(id=>{if(!R.some(x=>x.id===id)&&P.workers[id])P.workers[id].off=true})},"Променени работници",R.map(x=>x.name).join(", "));
+      if(after)after();toast("Запазено ✔")}}]});
+  m.q("#wgwA").onclick=()=>{m.q("#wgwL").insertAdjacentHTML("beforeend",row({id:uid(),name:""}));m.q("#wgwL").lastElementChild.querySelector("input").focus()};
+  m.q("#wgwL").onclick=e=>{const b=e.target.closest("[data-wx]");if(b)b.closest("[data-wid]").remove()}}
+$("#wgWorkers").onclick=()=>wgWorkersModal(wagesPaint);
+function buildWagesPrint(from,to){const c=payCalc(SR,PAY,from,to),L=c.rows.filter(r=>r.earned||r.adv||r.ded||r.settled),A=firmS("b"),m=v=>v?fmt(v):"–";
+  return `<div class="sheet invp"><div style="font-size:11pt;margin-bottom:4mm">${esc(A.invName||A.agency||"")}</div><div class="inv-title">ЗАПЛАТИ</div><div class="inv-sub">от ${bgDate(from)} до ${bgDate(to)}</div>
+    <table class="inv-t" style="margin-top:6mm"><thead><tr><th>Работник</th><th class="m">Услуги</th><th class="m">Изработено</th><th class="m">Уредено</th><th class="m">Аванси</th><th class="m">Удръжки</th><th class="m">За получаване</th><th style="width:30mm">Подпис</th></tr></thead><tbody>
+    ${L.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td class="m">${r.n}</td><td class="m">${fmt(r.earned)}</td><td class="m">${m(r.settled)}</td><td class="m">${m(r.adv)}</td><td class="m">${m(r.ded)}</td><td class="m"><b>${fmt(r.due)} €</b></td><td></td></tr>`).join("")||`<tr><td colspan="8">Няма услуги за този период.</td></tr>`}</tbody></table>
+    <table class="inv-sum"><tr class="tot"><td>ОБЩО ЗА ПОЛУЧАВАНЕ:</td><td class="m">${fmt(c.due)} €</td></tr></table></div>`}
+$("#wgPrint").onclick=()=>{const{from,to}=WGP;$("#printArea").innerHTML=buildWagesPrint(from,to);audit("Печат на заплати",bgDate(from)+" – "+bgDate(to));const old=document.title;document.title=`Zaplati_${from}_${to}`;printNow(()=>{document.title=old})};
 
 /* =====================================================================
    СТАТИСТИКА — печалба по месеци
@@ -6306,6 +6462,7 @@ $("#btnExport").onclick=async()=>{let data;try{
     users:USERS,auth:CLOUD?null:await getMeta("auth",null),audit:await DB.all("audit"),requests:await DB.all("requests"),
     template:TEMPLATE,clients:await archStore("clients"),events:await archStore("events"),partners:await archStore("partners"),
     receipts:await getMeta("receipts",null), // стоковите разписки, заедно с фактурите към тях
+    payroll:await getMeta("payroll",null), // работници, плащания, аванси и удръжки
     docs:await Promise.all((await DB.all("docs")).map(async d=>({...d,file:await blobToDataUrl(d.file||(await DB.get("docs",d.id)).file)})))};
   }catch(e){alert("Архивът НЕ е свален: "+e.message+"\n\nОпитайте пак.");return}
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:"application/json"}));
@@ -6325,6 +6482,7 @@ $("#importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;e.tar
     if(d.showcase){SHOWCASE=migrateShowcase(d.showcase);await setMeta("showcase",SHOWCASE)}
     if(d.inventory){INVD=migrateInvd(d.inventory);await setMeta("inventory",INVD)}
     if(nr){await srSaved();const cur=(await getMeta("receipts",null))||{};SR={...d.receipts,...cur,items:{...cur.items,...rec}};await setMeta("receipts",SR)} // по-новите разписки остават
+    if(d.payroll&&isObj(d.payroll)){const cur=payNorm(await getMeta("payroll",null)),a=payNorm(d.payroll);PAY={...a,...cur,workers:{...cur.workers,...a.workers},ops:{...cur.ops,...a.ops}};await setMeta("payroll",PAY)}
     if(d.settings){const lb=SETTINGS.lastBackup;SETTINGS=migrateSettings(d.settings);SETTINGS.lastBackup=lb;await setMeta("settings",SETTINGS)}
     if(Array.isArray(d.audit)){if(CLOUD){for(let i=0;i<d.audit.length;i+=300)await DB.putAtomic(d.audit.slice(i,i+300).map(v=>({store:"audit",value:v})))}else for(const x of d.audit)await DB.put("audit",x)}
     if(Array.isArray(d.docs))for(const x of d.docs){if(typeof x.file!=="string"||!x.file.startsWith("data:"))continue; // износът от панела не съдържа самите Word файлове (остават в хранилището)
@@ -6768,7 +6926,7 @@ const AREAS=[ // раздел: [етикет, възможни нива]
 const FLAGS=[["reqdel","Може да изтрива заявки"],["stockadj","Може да прави складови корекции"]];
 const LVL={none:"Няма достъп",view:"Вижда",edit:"Редактира"};
 const DEFAULT_PERMS={dash:"view",req:"edit",ws:"edit",docs:"edit",clients:"view",necro:"edit",stock:"view",files:"view",catalog:"view",fin:"none",reqdel:false,stockadj:false};
-const TAB_AREA={showcase:"admin",partners:"req",cal:"req",dash:"dash",list:"req",edit:"req",wsl:"ws",ws:"ws",inv:"docs",sr:"docs",clients:"clients",necro:"necro",stock:"stock",files:"files",catalog:"catalog",fin:"fin",stats:"fin",costs:"fin",fridge:"req",settings:"admin",users:"admin"};
+const TAB_AREA={showcase:"admin",partners:"req",cal:"req",dash:"dash",list:"req",edit:"req",wsl:"ws",ws:"ws",inv:"docs",sr:"docs",clients:"clients",necro:"necro",stock:"stock",files:"files",catalog:"catalog",fin:"fin",stats:"fin",costs:"fin",fridge:"req",settings:"admin",users:"admin",wages:"admin"};
 const isAdmin=()=>!!ME&&ME.role==="admin";
 function can(area,lvl="view"){
   if(!ME)return false;if((area==="stock"&&lvl==="edit"||area==="stockadj")&&mod("firm2")&&curFirm()!=="b")return false; // складът е на камерата
@@ -6776,7 +6934,7 @@ function can(area,lvl="view"){
   const p=ME.perms||{};if(FLAGS.some(f=>f[0]===area))return !!p[area];
   if(area==="admin")return false;const v=p[area]||"none";return lvl==="edit"?v==="edit":v!=="none";
 }
-const canTab=t=>t==="days40"||can(TAB_AREA[t]||"admin"); // калкулаторът за помени — за всички
+const canTab=t=>t==="wages"?payOn():t==="days40"||can(TAB_AREA[t]||"admin"); // калкулаторът за помени — за всички
 /* собственик: „Настройки на агенцията“ от панела — отваря само нужния раздел, с бутон обратно към детайлите на агенцията */
 const OWN_KEY="mx-own",OWN_T=[["data","Данни и лого"],["tpl","Шаблон на заявката"],["catalog","Услуги и цени"],["users","Потребители и права"]];
 function ownFocus(){if(!(CLOUD&&AG&&AG.owner))return null;try{const o=JSON.parse(sessionStorage.getItem(OWN_KEY)||"null");return o&&o.ag===AG.id?o:null}catch(e){return null}}
@@ -7163,7 +7321,7 @@ function platformShow(P){
       try{const X=await rpc("platform_export_agency",{p_agency:a.id}),by=st=>X.records.filter(r=>r.store===st).map(r=>r.value),meta=k=>{const r=X.records.find(r=>r.store==="meta"&&r.key===k);return r?r.value.value:null};
         // същият формат като „Свали архив“ в агенцията — връща се с „Възстанови от архив“
         const data={app:"pogrebalni-zayavki",version:3,exported:new Date().toISOString(),source:"platform",agency:X.agency,
-          settings:meta("settings"),catalog:meta("catalog"),necro:meta("necro"),inventory:meta("inventory"),template:meta("template"),costs:meta("costs"),fridge:meta("fridge"),showcase:meta("showcase"),receipts:meta("receipts"),
+          settings:meta("settings"),catalog:meta("catalog"),necro:meta("necro"),inventory:meta("inventory"),template:meta("template"),costs:meta("costs"),fridge:meta("fridge"),showcase:meta("showcase"),receipts:meta("receipts"),payroll:meta("payroll"),
           users:X.profiles,audit:by("audit"),requests:by("requests"),clients:by("clients"),events:by("events"),partners:by("partners"),
           docs:by("docs").map(d=>({...d,file:null})),files:X.files,
           note:"Word файловете не са вътре. Остават в хранилището на базата (списъкът е в „files“)."};
@@ -7337,7 +7495,7 @@ function platformShow(P){
 }
 /* ---------- версия: показва се долу в менюто и при вход; ако сайтът е обновен, излиза лента ---------- */
 const APP_VERSION="1.0",APP_DATE="19/11/2026";
-const APP_BUILD="63"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
+const APP_BUILD="64"; // вътрешен номер на сборката: вдига се при всяко публикуване, дори версията да не се сменя (версията остава 1.0 до плащането с карта)
 /* „Какво ново“ — най-новата версия най-отгоре. При всяко публикуване: нов ред тук + APP_VERSION/APP_DATE.
    Пише се на езика на служителите (какво виждат/правят), не технически. */
 const CHANGELOG=[
@@ -7590,6 +7748,10 @@ const HELP=[
  {id:"sr",g:"Работа",t:"Стокови разписки",tab:"sr",q:[
   ["Как се издава?","<b>+ Нова разписка</b>, попълнете получателя, добавете перата и натиснете <b>Печат разписка</b>."],
   ["Какво правят трите отметки?","<b>С данните на агенцията</b>: лого и „Доставчик“. <b>Изписва от склада</b>: намалява наличността. <b>Влиза в статистиката</b>: сумата се брои в отчетите."]]},
+ {id:"wages",g:"Работа",t:"Заплати",tab:"wages",q:[
+  ["Къде се пише кой е работил?","В стоковата разписка, под всяко перо: отмятате хората и пишете колко общо е за работниците. Дели се поравно, а сумата на всеки може да се смени. На отпечатаната разписка не излиза."],
+  ["Как се плаща?","В <b>Заплати</b> изберете от коя до коя дата и натиснете <b>Плати</b> до човека. Авансите и удръжките се приспадат сами. Платеното не може да се плати втори път."],
+  ["Сгреших плащане. Какво да направя?","Долу в <b>Плащания, аванси и удръжки</b> натиснете <b>Отмени</b>. Услугите пак стават неплатени."]]},
  {id:"stock",g:"Документи и склад",t:"Инвентар и склад",tab:"stock",q:[
   ["Как се добавя артикул?","<b>Нов артикул</b>: име, категория и продажна цена. Изберете как се води: „На склад“ (брои се) или „Купува се при нужда“ (без наличност)."],
   ["Как се зарежда стока?","<b>Нова доставка</b>: артикул, количество и покупна цена."],
